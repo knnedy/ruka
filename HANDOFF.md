@@ -26,7 +26,7 @@ Running log of the Linksy → Ruka rebuild. Updated with every commit.
 ## Stage 0 log
 
 - [x] Agent skills config (docs/agents) + this file
-- [ ] Switch to pnpm
+- [x] Switch to pnpm (pnpm 12.18.0; builds allowed: esbuild, sharp, unrs-resolver)
 - [ ] Rename Linksy → Ruka
 - [ ] Scripts + baseline checks
 - [ ] AGENTS.md via Next codemod
