@@ -89,3 +89,6 @@ Tailwind 4.1.16, ESLint 9.38.0, Drizzle ORM 0.44.7, drizzle-kit 0.31.6, Better A
   resolvers). Schemas moved to v4 idioms: `z.url()`, `z.email()`, `{ error }`.
   - Security note for Stage 5: `z.url()` still accepts `javascript:` / `data:` URLs.
   - `src/lib/link-schema.ts` duplicates `links-table/table-schema.ts`; dedupe in Stage 4.
+- [x] 1.6b drizzle-orm 0.44 → 0.45.4 (fixes only). postgres 3.4.7 → 3.4.11 (has v4's security
+  fixes). postgres v4 deferred: full protocol rewrite, open drizzle adapter bug #6686, and the
+  driver choice (postgres-js vs Neon serverless vs node-postgres) is a Stage 3 ADR.
