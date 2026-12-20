@@ -31,3 +31,13 @@ PostgreSQL + Drizzle ORM, Better Auth. Deployed on Vercel. Package manager: pnpm
 
 - Remote is SSH: git@github.com:knnedy/ruka.git
 - Commit messages must not include Co-Authored-By, "Generated with Claude Code", Claude-Session, or any AI attribution trailer.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues on knnedy/ruka (via `gh`). See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.
