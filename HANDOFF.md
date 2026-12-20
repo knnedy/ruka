@@ -58,3 +58,8 @@ Tailwind 4.1.16, ESLint 9.38.0, Drizzle ORM 0.44.7, drizzle-kit 0.31.6, Better A
   Now: typecheck clean, lint 0 errors / 4 warnings (incompatible-library), build green.
   - Bad practice to fix in Stage 4: server actions' try/catch swallows Next's
     DYNAMIC_SERVER_USAGE (`/dashboard/links` logs it during build).
+- [x] 1.1 Next 16.0.1 → 16.5.3, React 19.2.0 → 19.3.1, eslint-config-next 16.5.3 via
+  `@next/codemod upgrade latest --skip-adoption` (feature adoption deferred to Stage 4).
+  Codemod pinned React exactly and added pnpm overrides for @types/react(-dom).
+  New hooks lint errors fixed: `useIsMobile` via `useSyncExternalStore`; color picker
+  ref write moved into an effect. AGENTS.md regenerated for 16.5.

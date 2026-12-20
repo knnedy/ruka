@@ -102,7 +102,9 @@ export const ColorPicker = memo<
 
     // Stable onChange callback that doesn't change on every render
     const onChangeRef = useRef(onChange);
-    onChangeRef.current = onChange;
+    useEffect(() => {
+      onChangeRef.current = onChange;
+    }, [onChange]);
 
     // Memoize callbacks to prevent unnecessary re-renders
     const handleSetHue = useCallback((newHue: number) => {
