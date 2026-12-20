@@ -4,7 +4,7 @@ Running log of the Linksy → Ruka rebuild. Updated with every commit.
 
 ## Stage plan
 
-0. Rename + baseline (in progress)
+0. Rename + baseline (done)
 1. Upgrades (Next 16 verify, shadcn Base UI, deps, auth check)
 2. Competitor research + feature selection
 3. Data model redesign
@@ -31,7 +31,9 @@ Running log of the Linksy → Ruka rebuild. Updated with every commit.
 - [x] Declare `@better-fetch/fetch` (pnpm does not hoist it; build broke without it).
   That commit also carries the `lint` → `eslint .` and new `typecheck` scripts.
 - [x] ESLint flat config for eslint-config-next 16 (FlatCompat crashed); ignore `.claude/`
-- [ ] AGENTS.md via Next codemod
+- [x] AGENTS.md via `@next/codemod agents-md` (docs index for 16.0.1; regenerate after the Next upgrade). `.next-docs/` gitignored.
+
+Stage 0 complete.
 
 ## Baseline (2026-12-21)
 
