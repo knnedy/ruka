@@ -5,7 +5,7 @@ Running log of the Linksy → Ruka rebuild. Updated with every commit.
 ## Stage plan
 
 0. Rename + baseline (done)
-1. Upgrades (Next 16 verify, shadcn Base UI, deps, auth check)
+1. Upgrades (done)
 2. Competitor research + feature selection
 3. Data model redesign
 4. Architecture + file tree
@@ -104,3 +104,9 @@ Tailwind 4.1.16, ESLint 9.38.0, Drizzle ORM 0.44.7, drizzle-kit 0.31.6, Better A
 - [x] 1.6f @types/node 20 → 24 and `engines.node >=24` (target Vercel's Node 24 runtime; confirm
   in Vercel project settings). Deferred: ESLint 10 (eslint-plugin-react, jsx-a11y, import
   declare eslint ≤9), TypeScript 7 (user decision; eslint-config-next also caps TS <6.1).
+- [x] 1.7 Auth check: Better Auth is the only auth library (code, package.json, lockfile).
+- [x] 1.8 Cleanup: lodash → `src/lib/debounce.ts`; removed lodash, @types/lodash,
+  @eslint/eslintrc, @dnd-kit/modifiers. Kept react-icons (brand logos lucide lacks) and
+  @dnd-kit core/sortable (profile link reorder) pending the Stage 2 product decision.
+
+Stage 1 complete. Needs a manual smoke test with `.env.local` + local DB (Base UI swap).

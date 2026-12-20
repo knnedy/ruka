@@ -17,7 +17,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { RGBAValue } from "@/lib/types";
-import { debounce } from "lodash";
+import { debounce } from "@/lib/debounce";
 import { useCallback, useMemo } from "react";
 
 // Reusable Color Button Component
