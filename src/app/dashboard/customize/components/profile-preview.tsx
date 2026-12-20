@@ -266,7 +266,7 @@ export default function ProfilePreview({ theme, profile, links }: Props) {
                   <span
                     className="font-bold text-sm"
                     style={{ color: theme.button.backgroundColor }}>
-                    Linksy
+                    Ruka
                   </span>
                 </div>
               </div>

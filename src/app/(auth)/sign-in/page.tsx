@@ -40,7 +40,7 @@ export default function AuthPage() {
         {/* Auth Card */}
         <Card className="border-border/50 bg-card/80 backdrop-blur-xl shadow-2xl shadow-primary/5">
           <CardHeader className="text-center">
-            <CardTitle className="text-xl font-semibold">Linksy</CardTitle>
+            <CardTitle className="text-xl font-semibold">Ruka</CardTitle>
             <CardDescription className="text-muted-foreground">
               Sign in to your account or create a new one
             </CardDescription>

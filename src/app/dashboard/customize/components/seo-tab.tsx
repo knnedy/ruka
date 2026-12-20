@@ -34,7 +34,7 @@ export default function SEOTab() {
           <Label>Page Title</Label>
           <Input
             id="metaTitle"
-            placeholder="Jenny Kim - Digital Creator | Linksy"
+            placeholder="Jenny Kim - Digital Creator | Ruka"
             maxLength={60}
           />
           <p className="text-xs text-muted-foreground">

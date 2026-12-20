@@ -5,9 +5,9 @@ import { ThemeProvider } from "@/app/components/theme-provider";
 import { Toaster } from "sonner";
 
 export const metadata: Metadata = {
-  title: "Linksy",
+  title: "Ruka",
   description:
-    "Linksy is a link management tool that helps you create beautiful and customizable link pages.",
+    "Ruka is a link management tool that helps you create beautiful and customizable link pages.",
   keywords: [
     "link management",
     "link shortener",

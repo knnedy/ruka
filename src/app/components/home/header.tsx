@@ -51,7 +51,7 @@ export default function Header({ session }: Props) {
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <LinkIcon className="h-5 w-5" />
             </div>
-            <span className="text-xl font-bold tracking-tight">linksy</span>
+            <span className="text-xl font-bold tracking-tight">ruka</span>
           </Link>
         </div>
 
@@ -148,7 +148,7 @@ export default function Header({ session }: Props) {
                         <LinkIcon className="h-5 w-5" />
                       </div>
                       <SheetTitle className="text-xl font-bold tracking-tight">
-                        linksy
+                        ruka
                       </SheetTitle>
                     </Link>
                   </div>

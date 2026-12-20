@@ -317,7 +317,7 @@ export default async function PublicProfile({ params }: Props) {
                   <span
                     className="font-bold text-sm"
                     style={{ color: theme.button.backgroundColor }}>
-                    Linksy
+                    Ruka
                   </span>
                 </div>
               </div>

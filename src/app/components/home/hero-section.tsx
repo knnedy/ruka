@@ -44,7 +44,7 @@ export default function HeroSection() {
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
               Shorten, customize, and track your links in one powerful platform.
-              Take control of your online presence with Linksy.
+              Take control of your online presence with Ruka.
             </p>
           </div>
 
@@ -84,13 +84,13 @@ export default function HeroSection() {
                   <div className="h-3 w-3 rounded-full bg-green-500"></div>
                 </div>
                 <div className="ml-2 text-xs font-medium text-muted-foreground">
-                  linksy.app
+                  ruka.link
                 </div>
               </div>
               <div className="p-1">
                 <Image
                   src="/analytics.png"
-                  alt="Linksy Dashboard Preview"
+                  alt="Ruka Dashboard Preview"
                   width={1200}
                   height={600}
                   className="rounded-lg"

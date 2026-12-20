@@ -66,7 +66,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                     <LinkIcon className="h-5 w-5" />
                   </div>
                   <span className="text-xl font-bold tracking-tight">
-                    linksy
+                    ruka
                   </span>
                 </Link>
               </div>

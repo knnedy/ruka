@@ -19,7 +19,7 @@ export default function Footer() {
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
                 <LinkIcon className="h-5 w-5" />
               </div>
-              <span className="text-xl font-bold tracking-tight">linksy</span>
+              <span className="text-xl font-bold tracking-tight">ruka</span>
             </Link>
             <p className="text-muted-foreground mb-4 max-w-xs">
               Simplify your links, amplify your reach. The all-in-one platform
@@ -180,7 +180,7 @@ export default function Footer() {
         <div className="mt-12 border-t border-border pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-sm text-muted-foreground">
-              © {new Date().getFullYear()} Linksy. All rights reserved.
+              © {new Date().getFullYear()} Ruka. All rights reserved.
             </p>
             <div className="flex gap-4">
               <Link

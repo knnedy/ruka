@@ -34,7 +34,7 @@ export function RecentLinksTable() {
       id: "1",
       originalUrl:
         "https://example.com/very-long-path/blog/article-with-a-very-long-name-123",
-      shortUrl: "linksy.com/r/product",
+      shortUrl: "ruka.link/r/product",
       createdAt: "2023-10-15T14:23:11Z",
       clicks: 856,
       isActive: true,
@@ -42,7 +42,7 @@ export function RecentLinksTable() {
     {
       id: "2",
       originalUrl: "https://another-example.com/path/to/resource",
-      shortUrl: "linksy.com/r/webinar",
+      shortUrl: "ruka.link/r/webinar",
       createdAt: "2023-10-12T09:45:22Z",
       clicks: 532,
       isActive: true,
@@ -51,7 +51,7 @@ export function RecentLinksTable() {
       id: "3",
       originalUrl:
         "https://long-domain-name-for-testing.com/another/long/path/to/test/truncation",
-      shortUrl: "linksy.com/r/event",
+      shortUrl: "ruka.link/r/event",
       createdAt: "2023-10-10T16:12:09Z",
       clicks: 321,
       isActive: true,
@@ -59,7 +59,7 @@ export function RecentLinksTable() {
     {
       id: "4",
       originalUrl: "https://docs.example.com/getting-started",
-      shortUrl: "linksy.com/r/docs",
+      shortUrl: "ruka.link/r/docs",
       createdAt: "2023-10-08T11:34:55Z",
       clicks: 267,
       isActive: true,
@@ -67,7 +67,7 @@ export function RecentLinksTable() {
     {
       id: "5",
       originalUrl: "https://example.com/pricing",
-      shortUrl: "linksy.com/r/pricing",
+      shortUrl: "ruka.link/r/pricing",
       createdAt: "2023-10-05T08:22:37Z",
       clicks: 198,
       isActive: true,

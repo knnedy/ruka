@@ -71,7 +71,7 @@ export default function ProfileTab({ profile, setProfile }: ProfileTabProps) {
           <Label>Username</Label>
           <div className="flex items-center max-w-md">
             <span className="inline-flex items-center px-3 h-9 rounded-l-md border border-r-0 border-input bg-muted text-sm text-muted-foreground">
-              linksy.com/@
+              ruka.link/@
             </span>
             <Input
               id="username"
