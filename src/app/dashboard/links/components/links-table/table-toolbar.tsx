@@ -1,4 +1,5 @@
 import { Table } from "@tanstack/react-table";
+import type { LinksTableFeatures } from "./table-features";
 import { Input } from "@/components/ui/input";
 import TableFacetedFilter from "./table-faceted-filter";
 import { Button } from "@/components/ui/button";
@@ -8,11 +9,11 @@ import { statuses } from "./table-schema";
 import { Link } from "@/server/database/schema";
 
 interface TableToolbarProps {
-  table: Table<Link>;
+  table: Table<LinksTableFeatures, Link>;
 }
 
 export default function TableToolbar({ table }: TableToolbarProps) {
-  const isFiltered = table.getState().columnFilters.length > 0;
+  const isFiltered = table.store.state.columnFilters.length > 0;
   const statusColumn = table.getColumn("status");
 
   return (

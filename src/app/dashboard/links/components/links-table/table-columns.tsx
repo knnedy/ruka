@@ -1,4 +1,5 @@
 import { ColumnDef } from "@tanstack/react-table";
+import type { LinksTableFeatures } from "./table-features";
 import { statuses } from "./table-schema";
 import { Checkbox } from "@/components/ui/checkbox";
 import TableRowActions from "./table-row-actions";
@@ -9,13 +10,15 @@ import { Shield } from "lucide-react";
 import { Link as LinkType } from "@/server/database/schema";
 import Link from "next/link";
 
-export const linksTableColumns: ColumnDef<LinkType>[] = [
+export const linksTableColumns: ColumnDef<LinksTableFeatures, LinkType>[] = [
   {
     id: "select",
     header: ({ table }) => (
       <Checkbox
         checked={table.getIsAllPageRowsSelected()}
-        indeterminate={table.getIsSomePageRowsSelected()}
+        indeterminate={
+          table.getIsSomePageRowsSelected() && !table.getIsAllPageRowsSelected()
+        }
         onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
         aria-label="Select all"
       />
@@ -27,7 +30,6 @@ export const linksTableColumns: ColumnDef<LinkType>[] = [
         aria-label="Select row"
       />
     ),
-    enableSorting: false,
     enableHiding: false,
   },
   {

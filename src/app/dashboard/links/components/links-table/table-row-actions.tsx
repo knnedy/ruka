@@ -9,10 +9,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Copy, MoreHorizontal, Pencil, Trash2, BarChart } from "lucide-react";
 import { Row } from "@tanstack/react-table";
+import type { LinksTableFeatures } from "./table-features";
 import { Link } from "@/server/database/schema";
 
 type TableRowActionsProps = {
-  row: Row<Link>;
+  row: Row<LinksTableFeatures, Link>;
 };
 
 export default function TableRowActions({ row }: TableRowActionsProps) {

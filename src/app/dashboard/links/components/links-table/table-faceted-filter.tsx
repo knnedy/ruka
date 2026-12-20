@@ -1,5 +1,6 @@
 import { ComponentType } from "react";
 import { Column } from "@tanstack/react-table";
+import type { LinksTableFeatures } from "./table-features";
 import { CheckIcon, CirclePlusIcon } from "lucide-react";
 import {
   Popover,
@@ -22,7 +23,7 @@ import { cn } from "@/lib/utils";
 import { Link } from "@/server/database/schema";
 
 interface TableFacetedFilterProps {
-  column: Column<Link>;
+  column: Column<LinksTableFeatures, Link, unknown>;
   name?: string;
   options: {
     label: string;

@@ -1,5 +1,6 @@
 import React from "react";
 import { Table } from "@tanstack/react-table";
+import type { LinksTableFeatures } from "./table-features";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -18,7 +19,7 @@ import { Label } from "@/components/ui/label";
 import { Link } from "@/server/database/schema";
 
 interface TablePaginationProps {
-  table: Table<Link>;
+  table: Table<LinksTableFeatures, Link>;
 }
 
 export default function TablePagination({ table }: TablePaginationProps) {
@@ -34,12 +35,12 @@ export default function TablePagination({ table }: TablePaginationProps) {
             Rows per page
           </Label>
           <Select
-            value={`${table.getState().pagination.pageSize}`}
+            value={`${table.store.state.pagination.pageSize}`}
             onValueChange={(value) => {
               table.setPageSize(Number(value));
             }}>
             <SelectTrigger className="w-20" id="rows-per-page">
-              <SelectValue placeholder={table.getState().pagination.pageSize} />
+              <SelectValue placeholder={table.store.state.pagination.pageSize} />
             </SelectTrigger>
             <SelectContent side="top">
               {[10, 20, 30, 40, 50].map((pageSize) => (
@@ -51,7 +52,7 @@ export default function TablePagination({ table }: TablePaginationProps) {
           </Select>
         </div>
         <div className="flex w-fit items-center justify-center text-sm font-medium">
-          Page {table.getState().pagination.pageIndex + 1} of{" "}
+          Page {table.store.state.pagination.pageIndex + 1} of{" "}
           {table.getPageCount()}
         </div>
         <div className="ml-auto flex items-center gap-2 lg:ml-0">

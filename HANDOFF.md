@@ -96,3 +96,8 @@ Tailwind 4.1.16, ESLint 9.38.0, Drizzle ORM 0.44.7, drizzle-kit 0.31.6, Better A
   react-icons/fa6) and sets `aria-hidden` on icons by default.
 - [x] 1.6d nanoid 5 → 6 (faster; drops Node 18/20 — Vercel must run Node 22+).
 - [x] Removed unused `dashboard/components/data-table.tsx` (shadcn demo, never imported).
+- [x] 1.6e @tanstack/react-table 8 → 9.3. Links table: `useTable` + `table-features.ts`
+  (filtering, faceting, visibility, pagination, selection; sorting dropped as no UI used it),
+  `TFeatures` generics, `VisibilityState` → `ColumnVisibilityState`, state via
+  `table.store.state` in child components. Select-all `indeterminate` now gated on
+  `!getIsAllPageRowsSelected()` (v9 changed `getIsSomePageRowsSelected` semantics).
