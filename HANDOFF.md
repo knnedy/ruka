@@ -76,3 +76,8 @@ Tailwind 4.1.16, ESLint 9.38.0, Drizzle ORM 0.44.7, drizzle-kit 0.31.6, Better A
   - Reverted init side effects: it replaced `src/lib/utils.ts` (deleting app helpers) and
     added a duplicate Geist font loader.
   - Not yet verified in a browser: needs `.env.local` + local DB to smoke-test screens.
+- [x] 1.4 Better Auth 1.3.34 → 1.7.31, @better-fetch/fetch 1.1.18 → 1.3.3. Schema diff
+  (CLI is now the `auth` package): no column changes, so no migration. 1.7 recommends
+  indexes on session.user_id, account.user_id, verification.identifier; folded into Stage 3.
+  - Stage 4 note: proxy calls `/api/auth/get-session` over HTTP; in Next 16 proxy runs on
+    Node, so it can call `auth.api.getSession` directly (or a cookie check) instead.
