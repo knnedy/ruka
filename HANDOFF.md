@@ -94,3 +94,4 @@ Tailwind 4.1.16, ESLint 9.38.0, Drizzle ORM 0.44.7, drizzle-kit 0.31.6, Better A
   driver choice (postgres-js vs Neon serverless vs node-postgres) is a Stage 3 ADR.
 - [x] 1.6c lucide-react 0.503 → 1.x. v1 removed brand icons (footer socials moved to
   react-icons/fa6) and sets `aria-hidden` on icons by default.
+- [x] 1.6d nanoid 5 → 6 (faster; drops Node 18/20 — Vercel must run Node 22+).
