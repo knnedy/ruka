@@ -63,3 +63,5 @@ Tailwind 4.1.16, ESLint 9.38.0, Drizzle ORM 0.44.7, drizzle-kit 0.31.6, Better A
   Codemod pinned React exactly and added pnpm overrides for @types/react(-dom).
   New hooks lint errors fixed: `useIsMobile` via `useSyncExternalStore`; color picker
   ref write moved into an effect. AGENTS.md regenerated for 16.5.
+- [x] 1.2 Tailwind 4.1.16 → 4.3.5 (+ @tailwindcss/postcss), tailwind-merge 3.7.3,
+  tw-animate-css 1.5.0. No code changes needed.
