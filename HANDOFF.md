@@ -81,3 +81,7 @@ Tailwind 4.1.16, ESLint 9.38.0, Drizzle ORM 0.44.7, drizzle-kit 0.31.6, Better A
   indexes on session.user_id, account.user_id, verification.identifier; folded into Stage 3.
   - Stage 4 note: proxy calls `/api/auth/get-session` over HTTP; in Next 16 proxy runs on
     Node, so it can call `auth.api.getSession` directly (or a cookie check) instead.
+- [x] 1.5 Minor/patch bumps: color, date-fns, geist, react-hook-form, react-icons, react-qr-code,
+  recharts 3.11, sonner, drizzle-kit 0.31.11. react-icons 5.7 dropped 6 Simple Icons brands
+  (Canva, Adobe, Heroku, SendGrid, Twilio, Salesforce); those domains now fall back to the globe.
+  Skipped: lodash, @eslint/eslintrc (being removed in 1.8); pnpm itself (tooling, not a dep).
