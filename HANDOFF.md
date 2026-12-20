@@ -92,3 +92,5 @@ Tailwind 4.1.16, ESLint 9.38.0, Drizzle ORM 0.44.7, drizzle-kit 0.31.6, Better A
 - [x] 1.6b drizzle-orm 0.44 → 0.45.4 (fixes only). postgres 3.4.7 → 3.4.11 (has v4's security
   fixes). postgres v4 deferred: full protocol rewrite, open drizzle adapter bug #6686, and the
   driver choice (postgres-js vs Neon serverless vs node-postgres) is a Stage 3 ADR.
+- [x] 1.6c lucide-react 0.503 → 1.x. v1 removed brand icons (footer socials moved to
+  react-icons/fa6) and sets `aria-hidden` on icons by default.

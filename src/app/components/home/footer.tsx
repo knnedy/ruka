@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { LinkIcon } from "lucide-react";
 import {
-  LinkIcon,
-  Facebook,
-  Twitter,
-  Instagram,
-  Linkedin,
-  Github,
-} from "lucide-react";
+  FaFacebook,
+  FaGithub,
+  FaInstagram,
+  FaLinkedin,
+  FaXTwitter,
+} from "react-icons/fa6";
 
 export default function Footer() {
   return (
@@ -32,7 +32,7 @@ export default function Footer() {
                 className="h-9 w-9 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted"
                 render={<Link href="#" aria-label="Facebook" />}
                 nativeButton={false}>
-                <Facebook className="h-4 w-4" />
+                <FaFacebook className="h-4 w-4" />
               </Button>
               <Button
                 variant="ghost"
@@ -40,7 +40,7 @@ export default function Footer() {
                 className="h-9 w-9 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted"
                 render={<Link href="#" aria-label="Twitter" />}
                 nativeButton={false}>
-                <Twitter className="h-4 w-4" />
+                <FaXTwitter className="h-4 w-4" />
               </Button>
               <Button
                 variant="ghost"
@@ -48,7 +48,7 @@ export default function Footer() {
                 className="h-9 w-9 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted"
                 render={<Link href="#" aria-label="Instagram" />}
                 nativeButton={false}>
-                <Instagram className="h-4 w-4" />
+                <FaInstagram className="h-4 w-4" />
               </Button>
               <Button
                 variant="ghost"
@@ -56,7 +56,7 @@ export default function Footer() {
                 className="h-9 w-9 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted"
                 render={<Link href="#" aria-label="LinkedIn" />}
                 nativeButton={false}>
-                <Linkedin className="h-4 w-4" />
+                <FaLinkedin className="h-4 w-4" />
               </Button>
               <Button
                 variant="ghost"
@@ -64,7 +64,7 @@ export default function Footer() {
                 className="h-9 w-9 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted"
                 render={<Link href="#" aria-label="GitHub" />}
                 nativeButton={false}>
-                <Github className="h-4 w-4" />
+                <FaGithub className="h-4 w-4" />
               </Button>
             </div>
           </div>
