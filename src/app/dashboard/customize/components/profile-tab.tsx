@@ -10,13 +10,13 @@ import {
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
-import { ProfileData } from "@/lib/types";
+import { ProfileInfo } from "@/lib/types";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 type ProfileTabProps = {
-  profile: ProfileData;
-  setProfile: React.Dispatch<React.SetStateAction<ProfileData>>;
+  profile: ProfileInfo;
+  setProfile: React.Dispatch<React.SetStateAction<ProfileInfo>>;
 };
 
 export default function ProfileTab({ profile, setProfile }: ProfileTabProps) {

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import { Menu, LogOut, LinkIcon } from "lucide-react";
 import { signOut } from "@/lib/auth-client";
@@ -21,21 +21,19 @@ interface Props {
   session: Session | null;
 }
 
+function subscribeToScroll(onChange: () => void) {
+  window.addEventListener("scroll", onChange, { passive: true });
+  return () => window.removeEventListener("scroll", onChange);
+}
+
 export default function Header({ session }: Props) {
   const router = useRouter();
-  const [isScrolled, setIsScrolled] = useState(false);
+  const isScrolled = useSyncExternalStore(
+    subscribeToScroll,
+    () => window.scrollY > 10,
+    () => false
+  );
   const [isOpen, setIsOpen] = useState(false);
-
-  // Handle scroll effect for transparent to solid header transition
-  const handleScroll = () => {
-    setIsScrolled(window.scrollY > 10);
-  };
-
-  useEffect(() => {
-    handleScroll();
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
 
   return (
     <header

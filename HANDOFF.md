@@ -50,3 +50,11 @@ Tailwind 4.1.16, ESLint 9.38.0, Drizzle ORM 0.44.7, drizzle-kit 0.31.6, Better A
   - links/[linkId]/page.tsx:20 missing `clickData`, `referrerData` props
   - proxy.ts `@better-fetch/fetch` (fixed in stage 0)
 - No `.env`; DB-dependent pages untested at runtime.
+
+## Stage 1 log
+
+- [x] 1.0 Fix pre-existing errors: `ProfileData` → `ProfileInfo`; optional analytics props on
+  link detail; header scroll via `useSyncExternalStore`; sidebar skeleton width via lazy `useState`.
+  Now: typecheck clean, lint 0 errors / 4 warnings (incompatible-library), build green.
+  - Bad practice to fix in Stage 4: server actions' try/catch swallows Next's
+    DYNAMIC_SERVER_USAGE (`/dashboard/links` logs it during build).

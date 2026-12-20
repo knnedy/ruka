@@ -44,8 +44,8 @@ import { useRouter } from "next/navigation";
 
 type Props = {
   link: LinkType;
-  clickData: Array<{ date: string; clicks: number }>;
-  referrerData: Array<{ source: string; clicks: number; percentage: number }>;
+  clickData?: Array<{ date: string; clicks: number }>;
+  referrerData?: Array<{ source: string; clicks: number; percentage: number }>;
 };
 
 export default function LinkPage({
