@@ -28,5 +28,23 @@ Running log of the Linksy → Ruka rebuild. Updated with every commit.
 - [x] Agent skills config (docs/agents) + this file
 - [x] Switch to pnpm (pnpm 12.18.0; builds allowed: esbuild, sharp, unrs-resolver)
 - [x] Rename Linksy → Ruka (UI copy, metadata, package name, interim README). Placeholder domain `ruka.link` — confirm real domain
-- [ ] Scripts + baseline checks
+- [x] Declare `@better-fetch/fetch` (pnpm does not hoist it; build broke without it).
+  That commit also carries the `lint` → `eslint .` and new `typecheck` scripts.
+- [x] ESLint flat config for eslint-config-next 16 (FlatCompat crashed); ignore `.claude/`
 - [ ] AGENTS.md via Next codemod
+
+## Baseline (2026-12-21)
+
+Versions: Node 26.13.0, pnpm 12.18.0, Next 16.0.1, React 19.2.0, TypeScript 5.9.3,
+Tailwind 4.1.16, ESLint 9.38.0, Drizzle ORM 0.44.7, drizzle-kit 0.31.6, Better Auth 1.3.34.
+
+- `pnpm test`: no test runner yet.
+- `pnpm lint`: 2 errors, 4 warnings (pre-existing).
+  - error `react-hooks/set-state-in-effect` src/app/components/home/header.tsx:35
+  - error `react-hooks/purity` (Math.random in render) src/components/ui/sidebar.tsx:611
+  - 4 × `react-hooks/incompatible-library` (react-hook-form `watch`, TanStack Table)
+- `pnpm typecheck` / `pnpm build`: fail on 4 pre-existing type errors.
+  - profile-tab.tsx:13 imports missing `ProfileData` from `@/lib/types`; :99 implicit any
+  - links/[linkId]/page.tsx:20 missing `clickData`, `referrerData` props
+  - proxy.ts `@better-fetch/fetch` (fixed in stage 0)
+- No `.env`; DB-dependent pages untested at runtime.
