@@ -21,8 +21,8 @@ import { useRouter } from "next/navigation";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 
 const signInSchema = z.object({
-  identifier: z.string().min(1, { message: "Email or username is required" }),
-  password: z.string().min(1, { message: "Password is required" }),
+  identifier: z.string().min(1, { error: "Email or username is required" }),
+  password: z.string().min(1, { error: "Password is required" }),
 });
 
 type SignInFormValues = z.infer<typeof signInSchema>;

@@ -5,8 +5,8 @@ import type { ComponentType } from "react";
 export const linkSchema = z.object({
   id: z.string(),
   name: z.string(),
-  originalUrl: z.string().url(),
-  shortUrl: z.string().url(),
+  originalUrl: z.url(),
+  shortUrl: z.url(),
   createdAt: z.string().datetime(),
   clicks: z.number().int().nonnegative(),
   status: z.enum(["active", "inactive", "expired"]),
@@ -45,12 +45,12 @@ export const linkFormSchema = z
       .string()
       .min(1, "Name is required")
       .max(100, "Name must be less than 100 characters"),
-    originalUrl: z.string().url("Please enter a valid URL"),
+    originalUrl: z.url("Please enter a valid URL"),
     customSlug: z
       .string()
       .optional()
       .refine((val) => !val || /^[a-zA-Z0-9-_]+$/.test(val), {
-        message:
+        error:
           "Custom slug can only contain letters, numbers, hyphens, and underscores",
       }),
     description: z
@@ -72,7 +72,7 @@ export const linkFormSchema = z
       return true;
     },
     {
-      message: "Password must be at least 4 characters when link is protected",
+      error: "Password must be at least 4 characters when link is protected",
       path: ["password"],
     }
   );

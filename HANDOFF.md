@@ -85,3 +85,7 @@ Tailwind 4.1.16, ESLint 9.38.0, Drizzle ORM 0.44.7, drizzle-kit 0.31.6, Better A
   recharts 3.11, sonner, drizzle-kit 0.31.11. react-icons 5.7 dropped 6 Simple Icons brands
   (Canva, Adobe, Heroku, SendGrid, Twilio, Salesforce); those domains now fall back to the globe.
   Skipped: lodash, @eslint/eslintrc (being removed in 1.8); pnpm itself (tooling, not a dep).
+- [x] 1.6a zod 3 → 4.6, @hookform/resolvers 5 → 7 (v6/v7 breaks only touch Effect/TypeBox
+  resolvers). Schemas moved to v4 idioms: `z.url()`, `z.email()`, `{ error }`.
+  - Security note for Stage 5: `z.url()` still accepts `javascript:` / `data:` URLs.
+  - `src/lib/link-schema.ts` duplicates `links-table/table-schema.ts`; dedupe in Stage 4.

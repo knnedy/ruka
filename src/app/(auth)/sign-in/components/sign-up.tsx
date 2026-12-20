@@ -30,13 +30,13 @@ import {
 
 // Updated schema to match your database design
 const signUpSchema = z.object({
-  name: z.string().min(2, { message: "Name must be at least 2 characters" }),
+  name: z.string().min(2, { error: "Name must be at least 2 characters" }),
   username: z
     .string()
-    .min(3, { message: "Username must be at least 3 characters" })
-    .max(30, { message: "Username must be no more than 30 characters" })
+    .min(3, { error: "Username must be at least 3 characters" })
+    .max(30, { error: "Username must be no more than 30 characters" })
     .regex(/^[a-zA-Z0-9_-]+$/, {
-      message:
+      error:
         "Username can only contain letters, numbers, underscores, and hyphens",
     })
     .refine(
@@ -45,15 +45,15 @@ const signUpSchema = z.object({
           val.toLowerCase()
         ),
       {
-        message: "This username is reserved",
+        error: "This username is reserved",
       }
     ),
-  email: z.string().email({ message: "Invalid email address" }),
+  email: z.email({ error: "Invalid email address" }),
   password: z
     .string()
-    .min(8, { message: "Password must be at least 8 characters" })
+    .min(8, { error: "Password must be at least 8 characters" })
     .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/, {
-      message:
+      error:
         "Password must contain at least one uppercase letter, one lowercase letter, and one number",
     }),
 });
