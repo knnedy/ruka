@@ -70,18 +70,19 @@ export default function AnalyticsSection() {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-4">
-              <Button asChild size="lg" className="w-full sm:w-auto">
-                <Link href="/signup">Start Tracking Now</Link>
-              </Button>
+              <Button
+                render={<Link href="/signup" />}
+                size="lg"
+                className="w-full sm:w-auto"
+                nativeButton={false}>Start Tracking Now</Button>
               <Button
                 variant="outline"
-                asChild
+                render={<Link href="#pricing" />}
                 size="lg"
-                className="w-full sm:w-auto">
-                <Link href="#pricing">
-                  View Plans
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
+                className="w-full sm:w-auto"
+                nativeButton={false}>
+                View Plans
+                <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </div>
           </div>

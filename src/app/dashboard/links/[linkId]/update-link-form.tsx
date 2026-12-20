@@ -339,22 +339,20 @@ export default function UpdateLinkForm({ link }: Props) {
                   Expiration Date
                 </FormLabel>
                 <Popover>
-                  <PopoverTrigger asChild>
-                    <FormControl>
-                      <Button
-                        variant="outline"
-                        className={cn(
-                          "h-10 justify-start text-left font-normal",
-                          !field.value && "text-muted-foreground"
-                        )}>
-                        {field.value ? (
-                          format(field.value, "PPP")
-                        ) : (
-                          <span>Pick a date</span>
-                        )}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                      </Button>
-                    </FormControl>
+                  <PopoverTrigger render={<FormControl />} nativeButton={false}>
+                    <Button
+                      variant="outline"
+                      className={cn(
+                        "h-10 justify-start text-left font-normal",
+                        !field.value && "text-muted-foreground"
+                      )}>
+                      {field.value ? (
+                        format(field.value, "PPP")
+                      ) : (
+                        <span>Pick a date</span>
+                      )}
+                      <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                    </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0" align="start">
                     <Calendar
@@ -430,19 +428,17 @@ export default function UpdateLinkForm({ link }: Props) {
                       {...field}
                     />
                     <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
-                          onClick={() => setShowPassword(!showPassword)}>
-                          {showPassword ? (
-                            <EyeOff className="h-4 w-4 text-red-600" />
-                          ) : (
-                            <EyeIcon className="h-4 w-4 text-red-600" />
-                          )}
-                        </Button>
+                      <TooltipTrigger render={<Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
+                        onClick={() => setShowPassword(!showPassword)} />}>
+                        {showPassword ? (
+                          <EyeOff className="h-4 w-4 text-red-600" />
+                        ) : (
+                          <EyeIcon className="h-4 w-4 text-red-600" />
+                        )}
                       </TooltipTrigger>
                       <TooltipContent>
                         {showPassword ? "Hide password" : "Show password"}
@@ -490,17 +486,15 @@ export default function UpdateLinkForm({ link }: Props) {
                       className="h-10"
                     />
                     <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={addTag}
-                          disabled={
-                            !tagInput.trim() || tags.includes(tagInput.trim())
-                          }
-                          className="h-10 px-4 bg-transparent">
-                          <Plus className="h-4 w-4" />
-                        </Button>
+                      <TooltipTrigger render={<Button
+                        type="button"
+                        variant="outline"
+                        onClick={addTag}
+                        disabled={
+                          !tagInput.trim() || tags.includes(tagInput.trim())
+                        }
+                        className="h-10 px-4 bg-transparent" />}>
+                        <Plus className="h-4 w-4" />
                       </TooltipTrigger>
                       <TooltipContent>Add tag</TooltipContent>
                     </Tooltip>
@@ -514,15 +508,13 @@ export default function UpdateLinkForm({ link }: Props) {
                           className="gap-1 px-2 py-1">
                           {tag}
                           <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                className="h-auto p-0 text-muted-foreground hover:text-foreground ml-1"
-                                onClick={() => removeTag(tag)}>
-                                <X className="h-3 w-3" />
-                              </Button>
+                            <TooltipTrigger render={<Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              className="h-auto p-0 text-muted-foreground hover:text-foreground ml-1"
+                              onClick={() => removeTag(tag)} />}>
+                              <X className="h-3 w-3" />
                             </TooltipTrigger>
                             <TooltipContent>Remove tag</TooltipContent>
                           </Tooltip>
@@ -543,35 +535,25 @@ export default function UpdateLinkForm({ link }: Props) {
         {/* Actions */}
         <div className="flex gap-3 pt-4">
           <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="submit"
-                disabled={isPending}
-                className="flex items-center gap-2">
-                {isPending ? (
-                  <>
-                    <LoaderCircle className="h-4 w-4 animate-spin" />
-                    Updating...
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="h-4 w-4" />
-                    Save Changes
-                  </>
-                )}
-              </Button>
+            <TooltipTrigger render={<Button type="submit" disabled={isPending} className="flex items-center gap-2" />}>
+              {isPending ? (
+                <>
+                  <LoaderCircle className="h-4 w-4 animate-spin" />
+                  Updating...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="h-4 w-4" />
+                  Save Changes
+                </>
+              )}
             </TooltipTrigger>
             <TooltipContent>Save the changes</TooltipContent>
           </Tooltip>
           <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => form.reset()}>
-                <X className="h-4 w-4 mr-2" />
-                Reset
-              </Button>
+            <TooltipTrigger render={<Button type="button" variant="outline" onClick={() => form.reset()} />}>
+              <X className="h-4 w-4 mr-2" />
+              Reset
             </TooltipTrigger>
             <TooltipContent>Reset to original values</TooltipContent>
           </Tooltip>

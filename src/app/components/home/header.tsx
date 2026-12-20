@@ -99,23 +99,20 @@ export default function Header({ session }: Props) {
               </Button>
               <Button
                 className="bg-gradient-to-r from-blue-600 to-teal-500 hover:from-blue-700 hover:to-teal-600 dark:from-blue-500 dark:to-teal-400 text-white"
-                asChild>
-                <Link href="/dashboard">Get Started</Link>
-              </Button>
+                render={<Link href="/dashboard" />}
+                nativeButton={false}>Get Started</Button>
             </>
           ) : (
             <>
               <Button
                 variant="outline"
                 className="text-muted-foreground hover:text-foreground"
-                asChild>
-                <Link href="/sign-in">Sign In</Link>
-              </Button>
+                render={<Link href="/sign-in" />}
+                nativeButton={false}>Sign In</Button>
               <Button
                 className="bg-gradient-to-r from-blue-600 to-teal-500 hover:from-blue-700 hover:to-teal-600 dark:from-blue-500 dark:to-teal-400 text-white"
-                asChild>
-                <Link href="/dashboard">Get Started</Link>
-              </Button>
+                render={<Link href="/dashboard" />}
+                nativeButton={false}>Get Started</Button>
             </>
           )}
         </div>
@@ -124,14 +121,12 @@ export default function Header({ session }: Props) {
         <div className="md:hidden flex items-center gap-2">
           <ThemeToggle />
           <Sheet open={isOpen} onOpenChange={setIsOpen}>
-            <SheetTrigger asChild>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="text-foreground/70 hover:text-foreground">
-                <span className="sr-only">Toggle menu</span>
-                <Menu className="w-6 h-6" />
-              </Button>
+            <SheetTrigger render={<Button
+              size="sm"
+              variant="ghost"
+              className="text-foreground/70 hover:text-foreground" />}>
+              <span className="sr-only">Toggle menu</span>
+              <Menu className="w-6 h-6" />
             </SheetTrigger>
             <SheetContent side="right" className="w-full max-w-sm p-0">
               <div className="flex flex-col h-full p-6 overflow-y-auto">
@@ -154,64 +149,59 @@ export default function Header({ session }: Props) {
 
                 {/* Mobile Nav Links */}
                 <nav className="flex flex-col gap-6 mb-8">
-                  <SheetClose asChild>
-                    <Link
+                  <SheetClose
+                    render={<Link
                       href="#features"
-                      className="text-lg font-medium text-muted-foreground hover:text-foreground transition-colors">
-                      Features
-                    </Link>
-                  </SheetClose>
-                  <SheetClose asChild>
-                    <Link
+                      className="text-lg font-medium text-muted-foreground hover:text-foreground transition-colors" />}
+                    nativeButton={false}>Features
+                                        </SheetClose>
+                  <SheetClose
+                    render={<Link
                       href="#how-it-works"
-                      className="text-lg font-medium text-muted-foreground hover:text-foreground transition-colors">
-                      How It Works
-                    </Link>
-                  </SheetClose>
-                  <SheetClose asChild>
-                    <Link
+                      className="text-lg font-medium text-muted-foreground hover:text-foreground transition-colors" />}
+                    nativeButton={false}>How It Works
+                                        </SheetClose>
+                  <SheetClose
+                    render={<Link
                       href="#analytics"
-                      className="text-lg font-medium text-muted-foreground hover:text-foreground transition-colors">
-                      Analytics
-                    </Link>
-                  </SheetClose>
-                  <SheetClose asChild>
-                    <Link
+                      className="text-lg font-medium text-muted-foreground hover:text-foreground transition-colors" />}
+                    nativeButton={false}>Analytics
+                                        </SheetClose>
+                  <SheetClose
+                    render={<Link
                       href="#pricing"
-                      className="text-lg font-medium text-muted-foreground hover:text-foreground transition-colors">
-                      Pricing
-                    </Link>
-                  </SheetClose>
+                      className="text-lg font-medium text-muted-foreground hover:text-foreground transition-colors" />}
+                    nativeButton={false}>Pricing
+                                        </SheetClose>
                 </nav>
 
                 {/* Mobile Action Buttons */}
                 <div className="flex flex-col gap-3 mt-auto">
                   {session ? (
-                    <SheetClose asChild>
-                      <Button
-                        onClick={() => {
-                          signOut({
-                            fetchOptions: { onSuccess: () => router.refresh() },
-                          });
-                        }}
-                        className="w-full flex items-center justify-center">
-                        <LogOut className="mr-2 w-4 h-4" />
-                        Sign out
-                      </Button>
+                    <SheetClose render={<Button
+                      onClick={() => {
+                        signOut({
+                          fetchOptions: { onSuccess: () => router.refresh() },
+                        });
+                      }}
+                      className="w-full flex items-center justify-center" />}>
+                      <LogOut className="mr-2 w-4 h-4" />
+                      Sign out
                     </SheetClose>
                   ) : (
                     <>
-                      <SheetClose asChild>
-                        <Button variant="outline" asChild className="w-full">
-                          <Link href="/sign-in">Sign In</Link>
-                        </Button>
+                      <SheetClose render={<Button
+                        variant="outline"
+                        render={<Link href="/sign-in" />}
+                        className="w-full"
+                        nativeButton={false} />}>
+                        <Link href="/sign-in">Sign In</Link>
                       </SheetClose>
-                      <SheetClose asChild>
-                        <Button
-                          className="w-full bg-gradient-to-r from-blue-600 to-teal-500 hover:from-blue-700 hover:to-teal-600 dark:from-blue-500 dark:to-teal-400 text-white"
-                          asChild>
-                          <Link href="/dashboard">Get Started</Link>
-                        </Button>
+                      <SheetClose render={<Button
+                        className="w-full bg-gradient-to-r from-blue-600 to-teal-500 hover:from-blue-700 hover:to-teal-600 dark:from-blue-500 dark:to-teal-400 text-white"
+                        render={<Link href="/dashboard" />}
+                        nativeButton={false} />}>
+                        <Link href="/dashboard">Get Started</Link>
                       </SheetClose>
                     </>
                   )}

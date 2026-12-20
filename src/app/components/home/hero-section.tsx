@@ -49,14 +49,14 @@ export default function HeroSection() {
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4 w-full max-w-md">
-            <Button asChild size="lg">
-              <Link href="/dashboard">Get Started Free</Link>
-            </Button>
-            <Button variant="outline" size="lg" asChild>
-              <Link href="#features">
-                Learn More
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
+            <Button render={<Link href="/dashboard" />} size="lg" nativeButton={false}>Get Started Free</Button>
+            <Button
+              variant="outline"
+              size="lg"
+              render={<Link href="#features" />}
+              nativeButton={false}>
+              Learn More
+              <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </div>
 

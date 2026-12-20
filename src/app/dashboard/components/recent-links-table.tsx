@@ -116,22 +116,16 @@ export function RecentLinksTable() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      asChild
-                      title="Open link">
-                      <a
-                        href={link.originalUrl}
-                        target="_blank"
-                        rel="noopener noreferrer">
-                        <ExternalLink className="h-4 w-4" />
-                        <span className="sr-only">Open</span>
-                      </a>
+                      render={<a href={link.originalUrl} target="_blank" rel="noopener noreferrer" />}
+                      title="Open link"
+                      nativeButton={false}>
+                      <ExternalLink className="h-4 w-4" />
+                      <span className="sr-only">Open</span>
                     </Button>
                     <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreHorizontal className="h-4 w-4" />
-                          <span className="sr-only">More options</span>
-                        </Button>
+                      <DropdownMenuTrigger render={<Button variant="ghost" size="icon" />}>
+                        <MoreHorizontal className="h-4 w-4" />
+                        <span className="sr-only">More options</span>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem>Edit</DropdownMenuItem>

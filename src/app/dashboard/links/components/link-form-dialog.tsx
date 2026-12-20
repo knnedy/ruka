@@ -74,7 +74,7 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
 interface LinkFormDialogProps {
-  trigger?: React.ReactNode;
+  trigger?: React.ReactElement;
 }
 
 export function LinkFormDialog({ trigger }: LinkFormDialogProps) {
@@ -164,7 +164,7 @@ export function LinkFormDialog({ trigger }: LinkFormDialogProps) {
   return (
     <TooltipProvider>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogTrigger asChild>{trigger || defaultTrigger}</DialogTrigger>
+        <DialogTrigger render={trigger ?? defaultTrigger} />
         <DialogContent className="sm:max-w-3xl max-h-[95vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
@@ -355,22 +355,20 @@ export function LinkFormDialog({ trigger }: LinkFormDialogProps) {
                           Expiration Date
                         </FormLabel>
                         <Popover>
-                          <PopoverTrigger asChild>
-                            <FormControl>
-                              <Button
-                                variant="outline"
-                                className={cn(
-                                  "h-10 justify-start text-left font-normal",
-                                  !field.value && "text-muted-foreground"
-                                )}>
-                                {field.value ? (
-                                  format(field.value, "PPP")
-                                ) : (
-                                  <span>Pick a date</span>
-                                )}
-                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                              </Button>
-                            </FormControl>
+                          <PopoverTrigger render={<FormControl />} nativeButton={false}>
+                            <Button
+                              variant="outline"
+                              className={cn(
+                                "h-10 justify-start text-left font-normal",
+                                !field.value && "text-muted-foreground"
+                              )}>
+                              {field.value ? (
+                                format(field.value, "PPP")
+                              ) : (
+                                <span>Pick a date</span>
+                              )}
+                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                            </Button>
                           </PopoverTrigger>
                           <PopoverContent className="w-auto p-0" align="start">
                             <Calendar
@@ -450,21 +448,19 @@ export function LinkFormDialog({ trigger }: LinkFormDialogProps) {
                               {...field}
                             />
                             <Tooltip>
-                              <TooltipTrigger asChild>
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="sm"
-                                  className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
-                                  onClick={() =>
-                                    setShowPassword(!showPassword)
-                                  }>
-                                  {showPassword ? (
-                                    <EyeOff className="h-4 w-4 text-red-600" />
-                                  ) : (
-                                    <Eye className="h-4 w-4 text-red-600" />
-                                  )}
-                                </Button>
+                              <TooltipTrigger render={<Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
+                                onClick={() =>
+                                  setShowPassword(!showPassword)
+                                } />}>
+                                {showPassword ? (
+                                  <EyeOff className="h-4 w-4 text-red-600" />
+                                ) : (
+                                  <Eye className="h-4 w-4 text-red-600" />
+                                )}
                               </TooltipTrigger>
                               <TooltipContent>
                                 {showPassword
@@ -516,18 +512,16 @@ export function LinkFormDialog({ trigger }: LinkFormDialogProps) {
                               className="h-10"
                             />
                             <Tooltip>
-                              <TooltipTrigger asChild>
-                                <Button
-                                  type="button"
-                                  variant="outline"
-                                  onClick={addTag}
-                                  disabled={
-                                    !tagInput.trim() ||
-                                    tags.includes(tagInput.trim())
-                                  }
-                                  className="h-10 px-4">
-                                  <Plus className="h-4 w-4" />
-                                </Button>
+                              <TooltipTrigger render={<Button
+                                type="button"
+                                variant="outline"
+                                onClick={addTag}
+                                disabled={
+                                  !tagInput.trim() ||
+                                  tags.includes(tagInput.trim())
+                                }
+                                className="h-10 px-4" />}>
+                                <Plus className="h-4 w-4" />
                               </TooltipTrigger>
                               <TooltipContent>Add tag</TooltipContent>
                             </Tooltip>
@@ -541,15 +535,13 @@ export function LinkFormDialog({ trigger }: LinkFormDialogProps) {
                                   className="gap-1 px-2 py-1">
                                   {tag}
                                   <Tooltip>
-                                    <TooltipTrigger asChild>
-                                      <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="sm"
-                                        className="h-auto p-0 text-muted-foreground hover:text-foreground ml-1"
-                                        onClick={() => removeTag(tag)}>
-                                        <X className="h-3 w-3" />
-                                      </Button>
+                                    <TooltipTrigger render={<Button
+                                      type="button"
+                                      variant="ghost"
+                                      size="sm"
+                                      className="h-auto p-0 text-muted-foreground hover:text-foreground ml-1"
+                                      onClick={() => removeTag(tag)} />}>
+                                      <X className="h-3 w-3" />
                                     </TooltipTrigger>
                                     <TooltipContent>Remove tag</TooltipContent>
                                   </Tooltip>
@@ -570,37 +562,30 @@ export function LinkFormDialog({ trigger }: LinkFormDialogProps) {
                 {/* Actions */}
                 <div className="flex justify-end space-x-4 pt-4">
                   <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => setOpen(false)}
-                        disabled={isPending}>
-                        <X className="h-4 w-4 mr-2" />
-                        Cancel
-                      </Button>
+                    <TooltipTrigger render={<Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setOpen(false)}
+                      disabled={isPending} />}>
+                      <X className="h-4 w-4 mr-2" />
+                      Cancel
                     </TooltipTrigger>
                     <TooltipContent>Discard changes</TooltipContent>
                   </Tooltip>
 
                   <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        type="submit"
-                        disabled={isPending}
-                        className="flex items-center gap-2">
-                        {isPending ? (
-                          <>
-                            <LoaderCircle className="h-4 w-4 animate-spin" />
-                            Creating...
-                          </>
-                        ) : (
-                          <>
-                            <Save className="h-4 w-4" />
-                            Create Link
-                          </>
-                        )}
-                      </Button>
+                    <TooltipTrigger render={<Button type="submit" disabled={isPending} className="flex items-center gap-2" />}>
+                      {isPending ? (
+                        <>
+                          <LoaderCircle className="h-4 w-4 animate-spin" />
+                          Creating...
+                        </>
+                      ) : (
+                        <>
+                          <Save className="h-4 w-4" />
+                          Create Link
+                        </>
+                      )}
                     </TooltipTrigger>
                     <TooltipContent>Create the short link</TooltipContent>
                   </Tooltip>

@@ -166,10 +166,8 @@ export default function QRCodeGenerator({
         <div className="flex justify-center gap-2">
           <TooltipProvider>
             <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="outline" size="sm" onClick={downloadQRCode}>
-                  <Download className="h-4 w-4" />
-                </Button>
+              <TooltipTrigger render={<Button variant="outline" size="sm" onClick={downloadQRCode} />}>
+                <Download className="h-4 w-4" />
               </TooltipTrigger>
               <TooltipContent>Download QR Code</TooltipContent>
             </Tooltip>
@@ -177,14 +175,12 @@ export default function QRCodeGenerator({
 
           <TooltipProvider>
             <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="outline" size="sm" onClick={copyQRCode}>
-                  {copied ? (
-                    <Check className="h-4 w-4" />
-                  ) : (
-                    <Copy className="h-4 w-4" />
-                  )}
-                </Button>
+              <TooltipTrigger render={<Button variant="outline" size="sm" onClick={copyQRCode} />}>
+                {copied ? (
+                  <Check className="h-4 w-4" />
+                ) : (
+                  <Copy className="h-4 w-4" />
+                )}
               </TooltipTrigger>
               <TooltipContent>
                 {copied ? "Copied!" : "Copy QR Code"}
@@ -195,10 +191,8 @@ export default function QRCodeGenerator({
           {isShareSupported && (
             <TooltipProvider>
               <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="outline" size="sm" onClick={shareQRCode}>
-                    <Share2 className="h-4 w-4" />
-                  </Button>
+                <TooltipTrigger render={<Button variant="outline" size="sm" onClick={shareQRCode} />}>
+                  <Share2 className="h-4 w-4" />
                 </TooltipTrigger>
                 <TooltipContent>Share QR Code</TooltipContent>
               </Tooltip>

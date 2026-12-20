@@ -2,7 +2,7 @@
 
 import Color from "color";
 import { PipetteIcon } from "lucide-react";
-import * as Slider from "@radix-ui/react-slider";
+import { Slider } from "@base-ui/react/slider";
 import {
   type ComponentProps,
   createContext,
@@ -303,10 +303,10 @@ export const ColorPickerHue = memo<ComponentProps<typeof Slider.Root>>(
     const { hue, setHue } = useColorPicker();
 
     const handleValueChange = useCallback(
-      ([value]: number[]) => setHue(value),
+      (value: number | readonly number[]) =>
+        setHue(typeof value === "number" ? value : value[0]),
       [setHue]
     );
-    const hueValue = useMemo(() => [hue], [hue]);
 
     return (
       <Slider.Root
@@ -315,12 +315,14 @@ export const ColorPickerHue = memo<ComponentProps<typeof Slider.Root>>(
         min={0}
         onValueChange={handleValueChange}
         step={1}
-        value={hueValue}
+        value={hue}
         {...props}>
-        <Slider.Track className="relative my-0.5 h-3 w-full grow rounded-full bg-[linear-gradient(90deg,#FF0000,#FFFF00,#00FF00,#00FFFF,#0000FF,#FF00FF,#FF0000)]">
-          <Slider.Range className="absolute h-full rounded-full" />
-        </Slider.Track>
-        <Slider.Thumb className="block h-4 w-4 rounded-full border border-primary/50 bg-background shadow transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50" />
+        <Slider.Control className="flex w-full items-center">
+          <Slider.Track className="relative my-0.5 h-3 w-full grow rounded-full bg-[linear-gradient(90deg,#FF0000,#FFFF00,#00FF00,#00FFFF,#0000FF,#FF00FF,#FF0000)]">
+            <Slider.Indicator className="absolute h-full rounded-full" />
+            <Slider.Thumb className="block h-4 w-4 rounded-full border border-primary/50 bg-background shadow transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50" />
+          </Slider.Track>
+        </Slider.Control>
       </Slider.Root>
     );
   }
@@ -337,10 +339,10 @@ export const ColorPickerAlpha = memo<ComponentProps<typeof Slider.Root>>(
     }, [hue, saturation, lightness]);
 
     const handleValueChange = useCallback(
-      ([value]: number[]) => setAlpha(value),
+      (value: number | readonly number[]) =>
+        setAlpha(typeof value === "number" ? value : value[0]),
       [setAlpha]
     );
-    const alphaValue = useMemo(() => [alpha], [alpha]);
 
     const trackStyle = useMemo(
       () => ({
@@ -359,14 +361,16 @@ export const ColorPickerAlpha = memo<ComponentProps<typeof Slider.Root>>(
         min={0}
         onValueChange={handleValueChange}
         step={1}
-        value={alphaValue}
+        value={alpha}
         {...props}>
-        <Slider.Track
-          className="relative my-0.5 h-3 w-full grow rounded-full"
-          style={trackStyle}>
-          <Slider.Range className="absolute h-full rounded-full" />
-        </Slider.Track>
-        <Slider.Thumb className="block h-4 w-4 rounded-full border border-primary/50 bg-background shadow transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50" />
+        <Slider.Control className="flex w-full items-center">
+          <Slider.Track
+            className="relative my-0.5 h-3 w-full grow rounded-full"
+            style={trackStyle}>
+            <Slider.Indicator className="absolute h-full rounded-full" />
+            <Slider.Thumb className="block h-4 w-4 rounded-full border border-primary/50 bg-background shadow transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50" />
+          </Slider.Track>
+        </Slider.Control>
       </Slider.Root>
     );
   }
@@ -422,7 +426,7 @@ export const ColorPickerOutput = memo<ComponentProps<typeof SelectTrigger>>(
     const { mode, setMode } = useColorPicker();
 
     return (
-      <Select onValueChange={setMode} value={mode}>
+      <Select onValueChange={(m) => m && setMode(m)} value={mode}>
         <SelectTrigger
           className={cn("h-8 w-20 shrink-0 text-xs", className)}
           {...props}>

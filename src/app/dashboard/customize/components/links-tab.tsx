@@ -104,8 +104,8 @@ const SortableLinkItem = ({
 
         <Select
           value={link.displayStyle}
-          onValueChange={(value: "default" | "social") =>
-            onUpdate(link.id.toString(), { displayStyle: value })
+          onValueChange={(value) =>
+            value && onUpdate(link.id.toString(), { displayStyle: value })
           }>
           <SelectTrigger className="w-full">
             <SelectValue />

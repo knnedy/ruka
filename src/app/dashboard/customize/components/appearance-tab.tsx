@@ -234,7 +234,7 @@ export default function AppearanceTab({ theme, setTheme }: AppearanceTabProps) {
                   <Label className="mb-2">Gradient Type</Label>
                   <Select
                     value={theme.background.gradient.type}
-                    onValueChange={handleGradientTypeChange}>
+                    onValueChange={(type) => type && handleGradientTypeChange(type)}>
                     <SelectTrigger className="w-full">
                       <SelectValue />
                     </SelectTrigger>
@@ -275,7 +275,7 @@ export default function AppearanceTab({ theme, setTheme }: AppearanceTabProps) {
                   </Label>
                   <Select
                     value={theme.background.gradient.direction}
-                    onValueChange={handleGradientDirectionChange}>
+                    onValueChange={(dir) => dir && handleGradientDirectionChange(dir)}>
                     <SelectTrigger className="w-full">
                       <SelectValue />
                     </SelectTrigger>

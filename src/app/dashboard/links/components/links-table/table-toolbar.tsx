@@ -2,7 +2,7 @@ import { Table } from "@tanstack/react-table";
 import { Input } from "@/components/ui/input";
 import TableFacetedFilter from "./table-faceted-filter";
 import { Button } from "@/components/ui/button";
-import { Cross2Icon } from "@radix-ui/react-icons";
+import { XIcon } from "lucide-react";
 import { LuSearch } from "react-icons/lu";
 import { statuses } from "./table-schema";
 import { Link } from "@/server/database/schema";
@@ -43,7 +43,7 @@ export default function TableToolbar({ table }: TableToolbarProps) {
             onClick={() => table.resetColumnFilters()}
             className="h-8 px-2 lg:px-3">
             Reset
-            <Cross2Icon className="ml-2 h-4 w-4" />
+            <XIcon className="ml-2 h-4 w-4" />
           </Button>
         )}
       </div>

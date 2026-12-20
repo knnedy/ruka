@@ -30,46 +30,41 @@ export default function Footer() {
                 variant="ghost"
                 size="icon"
                 className="h-9 w-9 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted"
-                asChild>
-                <Link href="#" aria-label="Facebook">
-                  <Facebook className="h-4 w-4" />
-                </Link>
+                render={<Link href="#" aria-label="Facebook" />}
+                nativeButton={false}>
+                <Facebook className="h-4 w-4" />
               </Button>
               <Button
                 variant="ghost"
                 size="icon"
                 className="h-9 w-9 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted"
-                asChild>
-                <Link href="#" aria-label="Twitter">
-                  <Twitter className="h-4 w-4" />
-                </Link>
+                render={<Link href="#" aria-label="Twitter" />}
+                nativeButton={false}>
+                <Twitter className="h-4 w-4" />
               </Button>
               <Button
                 variant="ghost"
                 size="icon"
                 className="h-9 w-9 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted"
-                asChild>
-                <Link href="#" aria-label="Instagram">
-                  <Instagram className="h-4 w-4" />
-                </Link>
+                render={<Link href="#" aria-label="Instagram" />}
+                nativeButton={false}>
+                <Instagram className="h-4 w-4" />
               </Button>
               <Button
                 variant="ghost"
                 size="icon"
                 className="h-9 w-9 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted"
-                asChild>
-                <Link href="#" aria-label="LinkedIn">
-                  <Linkedin className="h-4 w-4" />
-                </Link>
+                render={<Link href="#" aria-label="LinkedIn" />}
+                nativeButton={false}>
+                <Linkedin className="h-4 w-4" />
               </Button>
               <Button
                 variant="ghost"
                 size="icon"
                 className="h-9 w-9 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted"
-                asChild>
-                <Link href="#" aria-label="GitHub">
-                  <Github className="h-4 w-4" />
-                </Link>
+                render={<Link href="#" aria-label="GitHub" />}
+                nativeButton={false}>
+                <Github className="h-4 w-4" />
               </Button>
             </div>
           </div>

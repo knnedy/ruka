@@ -52,7 +52,7 @@ export const ColorPickerModal = ({
   title: string;
   value: string;
   onChange: (color: RGBAValue) => void;
-  children: React.ReactNode;
+  children: React.ReactElement;
 }) => {
   const debouncedOnChange = useMemo(
     () => debounce((newColor: RGBAValue) => onChange(newColor), 16),
@@ -68,7 +68,7 @@ export const ColorPickerModal = ({
 
   return (
     <Dialog>
-      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogTrigger render={children} />
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>

@@ -128,18 +128,16 @@ export default function PricingSection() {
               </CardContent>
               <CardFooter className="pb-8 pt-0">
                 <Button
-                  asChild
+                  render={<Link href={plan.name === "Enterprise" ? "/contact" : "/signup"} />}
                   className={`w-full ${
                     plan.popular
                       ? "bg-primary hover:bg-primary/90 text-primary-foreground"
                       : ""
                   }`}
                   size="lg"
-                  variant={plan.popular ? "default" : "outline"}>
-                  <Link
-                    href={plan.name === "Enterprise" ? "/contact" : "/signup"}>
-                    {plan.cta}
-                  </Link>
+                  variant={plan.popular ? "default" : "outline"}
+                  nativeButton={false}>
+                  {plan.cta}
                 </Button>
               </CardFooter>
             </Card>

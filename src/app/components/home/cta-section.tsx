@@ -20,20 +20,18 @@ export default function CtaSection() {
             </p>
             <div className="mt-8 flex flex-col sm:flex-row justify-center gap-4">
               <Button
-                asChild
+                render={<Link href="/signup" />}
                 size="lg"
-                className="bg-background text-foreground hover:bg-background/90">
-                <Link href="/signup">Get Started Free</Link>
-              </Button>
+                className="bg-background text-foreground hover:bg-background/90"
+                nativeButton={false}>Get Started Free</Button>
               <Button
                 variant="outline"
-                asChild
+                render={<Link href="/demo" />}
                 size="lg"
-                className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10">
-                <Link href="/demo">
-                  Request Demo
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
+                className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10"
+                nativeButton={false}>
+                Request Demo
+                <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </div>
             <p className="mt-4 text-sm text-primary-foreground/60">

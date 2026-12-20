@@ -57,19 +57,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <SidebarMenuItem>
             <SidebarMenuButton
               size="lg"
-              asChild
-              className="data-[slot=sidebar-menu-button]:!p-1.5">
-              {/* Logo & Brand */}
-              <div className="flex items-center gap-2">
-                <Link href="/dashboard" className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                    <LinkIcon className="h-5 w-5" />
-                  </div>
-                  <span className="text-xl font-bold tracking-tight">
-                    ruka
-                  </span>
-                </Link>
+              render={<Link href="/dashboard" />}
+              className="gap-3 data-[slot=sidebar-menu-button]:p-1.5!">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                <LinkIcon className="h-5 w-5" />
               </div>
+              <span className="text-xl font-bold tracking-tight">ruka</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

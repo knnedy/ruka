@@ -135,10 +135,8 @@ export default function LinkPage({
           </p>
         </div>
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="icon">
-              <MoreHorizontal className="h-4 w-4" />
-            </Button>
+          <DropdownMenuTrigger render={<Button variant="outline" size="icon" />}>
+            <MoreHorizontal className="h-4 w-4" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={() => setIsEditing(!isEditing)}>
@@ -231,13 +229,12 @@ export default function LinkPage({
                       {link.originalUrl}
                     </code>
                   </div>
-                  <Button variant="outline" size="icon" asChild>
-                    <a
-                      href={link.originalUrl}
-                      target="_blank"
-                      rel="noopener noreferrer">
-                      <ExternalLink className="h-4 w-4" />
-                    </a>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    render={<a href={link.originalUrl} target="_blank" rel="noopener noreferrer" />}
+                    nativeButton={false}>
+                    <ExternalLink className="h-4 w-4" />
                   </Button>
                 </div>
               </div>

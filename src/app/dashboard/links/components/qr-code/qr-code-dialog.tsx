@@ -17,7 +17,7 @@ import QRCodeGenerator from "./qr-code-generator";
 interface QRCodeDialogProps {
   shortUrl: string;
   originalUrl?: string;
-  trigger?: React.ReactNode;
+  trigger?: React.ReactElement;
 }
 
 export function QRCodeDialog({
@@ -47,7 +47,7 @@ export function QRCodeDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{trigger || defaultTrigger}</DialogTrigger>
+      <DialogTrigger render={trigger ?? defaultTrigger} />
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">

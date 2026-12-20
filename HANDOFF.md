@@ -65,3 +65,14 @@ Tailwind 4.1.16, ESLint 9.38.0, Drizzle ORM 0.44.7, drizzle-kit 0.31.6, Better A
   ref write moved into an effect. AGENTS.md regenerated for 16.5.
 - [x] 1.2 Tailwind 4.1.16 → 4.3.5 (+ @tailwindcss/postcss), tailwind-merge 3.7.3,
   tw-animate-css 1.5.0. No code changes needed.
+- [x] 1.3 shadcn re-init on Base UI (`base-nova`, `@base-ui/react` 1.10). 30 components
+  re-added; all 19 Radix packages removed.
+  - `asChild` → `render` (+ `nativeButton={false}` for links) via a jscodeshift codemod on
+    51 sites, 4 by hand. Checkbox `indeterminate` prop; Select `onValueChange` null guards.
+  - Ported by hand: `form.tsx` FormControl (cloneElement + Base UI `mergeProps`),
+    color-picker sliders (Base UI Slider), Radix icons → lucide.
+  - shadcn init also pulled: `cn` (official shadcn class merger, used by new components),
+    `shadcn` (for `shadcn/tailwind.css`), recharts 2 → 3.8, react-day-picker 9 → 10.
+  - Reverted init side effects: it replaced `src/lib/utils.ts` (deleting app helpers) and
+    added a duplicate Geist font loader.
+  - Not yet verified in a browser: needs `.env.local` + local DB to smoke-test screens.
