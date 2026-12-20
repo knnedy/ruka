@@ -101,3 +101,6 @@ Tailwind 4.1.16, ESLint 9.38.0, Drizzle ORM 0.44.7, drizzle-kit 0.31.6, Better A
   `TFeatures` generics, `VisibilityState` → `ColumnVisibilityState`, state via
   `table.store.state` in child components. Select-all `indeterminate` now gated on
   `!getIsAllPageRowsSelected()` (v9 changed `getIsSomePageRowsSelected` semantics).
+- [x] 1.6f @types/node 20 → 24 and `engines.node >=24` (target Vercel's Node 24 runtime; confirm
+  in Vercel project settings). Deferred: ESLint 10 (eslint-plugin-react, jsx-a11y, import
+  declare eslint ≤9), TypeScript 7 (user decision; eslint-config-next also caps TS <6.1).
