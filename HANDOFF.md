@@ -285,3 +285,7 @@ Stage 4 complete (pending user review).
   password hash; cookie `ruka_unlock` scoped to `/{slug}`. `/[slug]/unlock` page + server action;
   interstitial pages re-check state via `requireOutcome` and bounce back if it changed.
   `CONTINUE_COOKIE` lives in the redirects service (route files can't export extras). Tests: 8 new.
+- [x] 5.8b Interstitial pages `/[slug]/expired|unavailable|blocked|warning` (noindex, placeholder
+  styling). Warning shows Destination + reason via `getWarning` (warned Links only) and a Continue
+  action setting `ruka_continue` (path `/{slug}`, 10 min). Blocked never shows the Destination.
+  Pages render 200 (Next pages can't set 410/451). HTTP-verified on ruka_test. Tests: 3 new.

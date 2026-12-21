@@ -46,3 +46,11 @@ export async function resolveRedirect(request: RedirectRequest): Promise<Redirec
     link: { id: link.id, workspaceId: link.workspaceId, slug: link.slug },
   };
 }
+
+// Only warned Links show their Destination on the warning page; blocked ones never do.
+export async function getWarning(request: { host: string | null; slug: string }) {
+  const slug = normalizeSlug(request.slug);
+  const link = await findLinkForRedirect(request.host?.trim().toLowerCase() ?? "", slug);
+  if (!link || link.flag !== "warned") return null;
+  return { slug, destination: link.destination, reason: link.flagReason };
+}

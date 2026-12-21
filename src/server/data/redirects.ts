@@ -16,6 +16,7 @@ export async function findLinkForRedirect(hostname: string, slug: string) {
       passwordHash: links.passwordHash,
       redirectStatus: links.redirectStatus,
       flag: links.flag,
+      flagReason: links.flagReason,
     })
     .from(links)
     .innerJoin(domains, eq(domains.id, links.domainId))
