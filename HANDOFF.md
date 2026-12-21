@@ -120,3 +120,12 @@ Stage 1 complete. Needs a manual smoke test with `.env.local` + local DB (Base U
   posture, borrowable features, 12 ranked gaps, positioning, v1/v1.1/later shortlist,
   11 open decisions.
 - [ ] 2.4 User runs `/grill-with-docs` (→ GLOSSARY.md, docs/adr), then `/to-spec`.
+- [x] 2.4a `/grill-with-docs` (4 rounds): `GLOSSARY.md` + ADRs 0001–0007 in `docs/adr/`.
+  Decisions not worth an ADR (go into the spec): no payments in v1; email+password only for
+  now; core-first then services (Resend+reset → Google → Web Risk → custom domains → Vercel
+  Blob); free unlimited static QR; Web Risk fails open with recheck; abuse-only limits in
+  Postgres; local storage module; dev geo "unknown"; verification enforced at launch; clean
+  DB reset (no data to keep); short domain configurable; usernames dropped (Handles on Pages);
+  Page editor: split view, drafts + publish, 8–12 themes, rich backgrounds, layouts, Featured
+  Block, logo palette, light/dark, perf budget; click loss tolerated with one retry.
+- [ ] 2.4b User runs `/to-spec`.
