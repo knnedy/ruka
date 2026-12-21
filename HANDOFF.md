@@ -412,3 +412,19 @@ the editor with one Page and lists Pages when there are more (default from the p
   URL, sort, paging, no-match state, first-run "Make your first link". `/links/[id]` is a placeholder
   until 7.5 (UUID-checked; unknown → 404). The header/tab-bar "New link" goes to `/links?new=1`,
   which the dialog in 7.2 handles. Tests: 8 new (179); e2e: Links journey (26/26).
+- [x] 7.2 New and Edit link. Server: `createLink`/`updateLink` take `LinkOptions` (expiry, password,
+  301/302, preview title/description, tags) validated once in `optionValues`; tags via
+  `data/tags.ts` (`setLinkTags`: trimmed, case-insensitively unique, ≤10 × 32 chars, created on the
+  fly); `checkSlug` (shape, reserved, Retired, taken; a Link keeps its own name); tag-only updates
+  skip the row update (Drizzle rejects empty sets). Share preview: `server/preview/fetch.ts` fetches
+  the destination with an SSRF guard: every resolved address checked at connect time
+  (`server/net/ip.ts` blocks private, loopback, link-local, CGNAT, reserved, multicast, documentation,
+  IPv4-mapped/NAT64/6to4/Teredo), IP literals checked per hop (Node skips `lookup` for them), ports
+  80/443 only, no credentials, ≤3 redirects, 4 s, ≤512 KB, HTML only; `parse.ts` reads OG/Twitter/
+  title tags; `services/link-preview.ts` adds a 30/min per-Workspace limit and a 10-minute cache.
+  Spec #24 now real: preview fetchers (Slack, WhatsApp, Facebook, X, LinkedIn, Telegram, Discord…;
+  in-app browsers excluded) get a tiny escaped OG page + meta refresh for Links with a custom preview;
+  everyone else still gets the redirect, and the Click is still recorded. UI: `LinkDialog` via
+  `/links?new=1` and `?edit=<id>` (row pencil): live destination + Slug checks, random name, tags,
+  password, expiry, UTM builder, permanent redirect, custom preview, share-preview card and QR, ⌘↵;
+  Slugs can't be renamed after creation (shared links keep working). Tests: 45 new (224); e2e 27.

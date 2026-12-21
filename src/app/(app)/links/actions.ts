@@ -1,14 +1,57 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { z } from "zod";
 import { action } from "@/server/action";
 import { requireMember } from "@/server/auth/session";
-import { createLink } from "@/server/services/links";
+import { checkDestination } from "@/server/services/link-preview";
+import { checkSlug, createLink, updateLink } from "@/server/services/links";
 
 export const shortenLink = action(z.object({ destination: z.string().trim().min(1, { error: "Paste a link first" }).max(2048) }), async ({ destination }) => {
   const { actor } = await requireMember();
   const link = await createLink(actor, { destination });
+  revalidatePath("/links");
+  return { id: link.id, slug: link.slug };
+});
+
+export const checkDestinationAction = action(z.object({ url: z.string().max(2048) }), async ({ url }) => {
+  const { actor } = await requireMember();
+  return checkDestination(actor, url, await headers());
+});
+
+export const checkSlugAction = action(z.object({ slug: z.string().max(100), linkId: z.uuid().optional() }), async ({ slug, linkId }) => {
+  const { actor } = await requireMember();
+  return checkSlug(actor, slug, linkId);
+});
+
+const saveSchema = z.object({
+  id: z.uuid().optional(),
+  destination: z.string().trim().min(1, { error: "Paste where the link should go" }).max(2048),
+  slug: z.string().trim().max(100).optional(),
+  tags: z.array(z.string().max(64)).max(20).default([]),
+  // null removes a setting; undefined leaves it unchanged.
+  expiresAt: z.iso.datetime({ offset: true }).nullable().optional(),
+  password: z.string().max(200).nullable().optional(),
+  redirectStatus: z.union([z.literal(301), z.literal(302)]).default(302),
+  title: z.string().trim().max(200).nullable().optional(),
+  previewTitle: z.string().max(200).nullable().optional(),
+  previewDescription: z.string().max(300).nullable().optional(),
+});
+
+// Slugs are fixed once created, so Links people have shared keep working.
+export const saveLink = action(saveSchema, async ({ id, slug, expiresAt: rawExpiry, title, ...input }) => {
+  const { actor } = await requireMember();
+  const expiresAt = rawExpiry === undefined ? undefined : rawExpiry === null ? null : new Date(rawExpiry);
+  const link = id
+    ? await updateLink(actor, id, { ...input, expiresAt, title })
+    : await createLink(actor, {
+        ...input,
+        slug: slug || undefined,
+        title: title ?? undefined,
+        expiresAt: expiresAt ?? undefined,
+        password: input.password ?? undefined,
+      });
   revalidatePath("/links");
   return { id: link.id, slug: link.slug };
 });

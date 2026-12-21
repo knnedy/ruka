@@ -20,3 +20,37 @@ test("a new user shortens a link from the empty state and finds it in the list",
   await page.getByRole("searchbox").fill("nothing-like-this");
   await expect(page.getByText("No links match “nothing-like-this”")).toBeVisible();
 });
+
+test("the New link dialog creates a link with options, and edits it", async ({ page, request }) => {
+  await page.goto("/sign-up");
+  await page.getByLabel("Name").fill("Baraka Njoroge");
+  await page.getByLabel("Email").fill(`dialog-${Date.now()}@ruka.test`);
+  await page.getByLabel("Password", { exact: true }).fill("strong pass phrase 1");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.waitForURL(/\/links$/);
+
+  const slug = `e2e-dlg-${Date.now().toString(36)}`;
+  await page.goto("/links?new=1");
+  await page.getByLabel("Where should it go?").fill("https://eventbrite.com/e/winter-rooftop");
+  await page.getByLabel("Short link").fill(slug);
+  await expect(page.getByText(`is free. Once it’s yours`)).toBeVisible();
+  await page.getByLabel("Tags (optional, separated by commas)").fill("events, nye");
+  await page.getByText("Custom social preview").click();
+  await page.getByLabel("Preview title").fill("Tickets are up");
+  await page.getByRole("button", { name: "Create link" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(page.getByText("events, nye")).toBeVisible();
+
+  // Chat apps get the custom card; browsers are redirected.
+  const bot = await request.get(`/${slug}`, { headers: { "user-agent": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)" }, maxRedirects: 0 });
+  expect(bot.status()).toBe(200);
+  expect(await bot.text()).toContain('<meta property="og:title" content="Tickets are up">');
+  const person = await request.get(`/${slug}`, { maxRedirects: 0 });
+  expect(person.status()).toBe(302);
+
+  await page.getByRole("link", { name: new RegExp(`Edit .*/${slug}`) }).click();
+  await expect(page.getByLabel("Short link")).toBeDisabled();
+  await page.getByLabel("Where should it go?").fill("https://eventbrite.com/e/new-years-day");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("eventbrite.com/e/new-years-day")).toBeVisible();
+});

@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { Copy, MoreHorizontal } from "lucide-react";
+import { Copy, Pencil } from "lucide-react";
 import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Arc } from "./arc";
 import { SiteTile } from "./site-tile";
 
 export type LinkRowData = {
   href: string;
+  editHref?: string;
   host: string;
   slug: string;
   destination: string;
@@ -46,9 +47,11 @@ export function LinkRow({ link, onCopy }: { link: LinkRowData; onCopy?: () => vo
           <Copy />
           Copy
         </Button>
-        <Button size="icon-sm" variant="outline" aria-label={`More actions for ${link.host}/${link.slug}`}>
-          <MoreHorizontal />
-        </Button>
+        {link.editHref && (
+          <Link href={link.editHref} scroll={false} className={buttonVariants({ size: "icon-sm", variant: "outline" })} aria-label={`Edit ${link.host}/${link.slug}`}>
+            <Pencil />
+          </Link>
+        )}
       </div>
     </div>
   );

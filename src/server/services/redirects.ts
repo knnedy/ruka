@@ -18,7 +18,7 @@ export type ResolvedLink = { id: string; workspaceId: string; slug: string };
 
 // Gated outcomes carry the Slug only, never the Destination.
 export type RedirectOutcome =
-  | { kind: "redirect"; status: 301 | 302; destination: string; link: ResolvedLink }
+  | { kind: "redirect"; status: 301 | 302; destination: string; link: ResolvedLink; preview?: { title: string | null; description: string | null } }
   | { kind: "password" | "warning" | "blocked" | "paused" | "expired"; slug: string }
   | { kind: "not_found" };
 
@@ -44,6 +44,9 @@ export async function resolveRedirect(request: RedirectRequest): Promise<Redirec
     status: link.redirectStatus === 301 ? 301 : 302,
     destination: link.destination,
     link: { id: link.id, workspaceId: link.workspaceId, slug: link.slug },
+    ...(link.previewTitle || link.previewDescription
+      ? { preview: { title: link.previewTitle, description: link.previewDescription } }
+      : {}),
   };
 }
 

@@ -18,6 +18,8 @@ export async function findLinkForRedirect(hostname: string, slug: string) {
       flag: links.flag,
       flagReason: links.flagReason,
       title: links.title,
+      previewTitle: links.previewTitle,
+      previewDescription: links.previewDescription,
       createdAt: links.createdAt,
     })
     .from(links)

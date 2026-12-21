@@ -10,7 +10,7 @@ export async function lockSlug(tx: Tx, domainId: string, slug: string) {
   await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`${domainId}/${slug}`}, 0))`);
 }
 
-export async function isSlugRetired(tx: Tx, domainId: string, slug: string) {
+export async function isSlugRetired(tx: Db | Tx, domainId: string, slug: string) {
   const [row] = await tx
     .select({ slug: retiredSlugs.slug })
     .from(retiredSlugs)
@@ -18,7 +18,7 @@ export async function isSlugRetired(tx: Tx, domainId: string, slug: string) {
   return Boolean(row);
 }
 
-export async function isSlugInUse(tx: Tx, domainId: string, slug: string) {
+export async function isSlugInUse(tx: Db | Tx, domainId: string, slug: string) {
   const [row] = await tx
     .select({ id: links.id })
     .from(links)

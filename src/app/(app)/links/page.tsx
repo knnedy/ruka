@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { PageHeader } from "@/components/app/app-shell";
 import { FirstLink } from "@/components/links/first-link";
+import { LinkDialog } from "@/components/links/link-dialog";
 import { LinkFilters } from "@/components/links/link-filters";
 import { LinksList } from "@/components/links/links-list";
 import { QuickShorten } from "@/components/links/quick-shorten";
@@ -13,6 +14,9 @@ import { summaryParts } from "@/lib/links/summary";
 import { env } from "@/lib/env";
 import { requireMember } from "@/server/auth/session";
 import { getLinksSummary, listLinks, listTags } from "@/server/services/link-list";
+import { getLink } from "@/server/services/links";
+import { getLinkTagNames } from "@/server/data/tags";
+import { AppError } from "@/server/errors";
 
 export const metadata: Metadata = { title: "Links · Ruka" };
 
@@ -35,6 +39,7 @@ function toRow(l: Row): LinkRowData {
   const inactive = l.status === "paused" || l.expired || l.flag === "blocked";
   return {
     href: `/links/${l.id}`,
+    editHref: `/links?edit=${l.id}`,
     host: l.host,
     slug: l.slug,
     destination: l.destination.replace(/^https?:\/\/(www\.)?/, ""),
@@ -59,7 +64,34 @@ export default async function LinksPage({ searchParams }: { searchParams: Promis
   };
   const [list, summary, tags] = await Promise.all([listLinks(actor, query), getLinksSummary(actor), listTags(actor)]);
 
-  if (list.counts.all === 0) return <FirstLink host={host} />;
+  const editId = sp.edit && /^[0-9a-f-]{36}$/i.test(sp.edit) ? sp.edit : undefined;
+  const editing = editId
+    ? await getLink(actor, editId).catch((e: unknown) => {
+        if (e instanceof AppError && e.code === "not_found") return null;
+        throw e;
+      })
+    : null;
+  const dialog = editing ? (
+    <LinkDialog
+      key={editing.id}
+      host={host}
+      link={{
+        id: editing.id,
+        slug: editing.slug,
+        destination: editing.destination,
+        tags: await getLinkTagNames(editing.id),
+        expiresAt: editing.expiresAt?.toISOString() ?? null,
+        hasPassword: editing.passwordHash !== null,
+        redirectStatus: editing.redirectStatus === 301 ? 301 : 302,
+        previewTitle: editing.previewTitle,
+        previewDescription: editing.previewDescription,
+      }}
+    />
+  ) : sp.new ? (
+    <LinkDialog key="new" host={host} />
+  ) : null;
+
+  if (list.counts.all === 0) return <><FirstLink host={host} />{dialog}</>;
 
   const filtered = Boolean(query.q || query.tagId || query.status !== "all");
   const pages = Math.max(1, Math.ceil(list.total / list.pageSize));
@@ -86,6 +118,7 @@ export default async function LinksPage({ searchParams }: { searchParams: Promis
           {filtered && <Link href="/links" className="mt-1 inline-block text-sm text-ink-2 underline underline-offset-4">Clear filters</Link>}
         </div>
       )}
+      {dialog}
       {pages > 1 && (
         <nav aria-label="Pages" className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
           <span>Page {list.page} of {pages} · {list.total.toLocaleString("en-US")} links</span>
