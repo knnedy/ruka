@@ -1,12 +1,12 @@
-import AnalyticsSection from "./components/home/analytics-section";
-import CtaSection from "./components/home/cta-section";
-import FeaturesSection from "./components/home/features-section";
-import Footer from "./components/home/footer";
-import HeroSection from "./components/home/hero-section";
-import HowItWorksSection from "./components/home/how-it-works-section";
-import Header from "./components/home/header";
-import PricingSection from "./components/home/pricing-section";
-import TestimonialsSection from "./components/home/testimonials-section";
+import AnalyticsSection from "./components/analytics-section";
+import CtaSection from "./components/cta-section";
+import FeaturesSection from "./components/features-section";
+import Footer from "./components/footer";
+import HeroSection from "./components/hero-section";
+import HowItWorksSection from "./components/how-it-works-section";
+import Header from "./components/header";
+import PricingSection from "./components/pricing-section";
+import TestimonialsSection from "./components/testimonials-section";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 

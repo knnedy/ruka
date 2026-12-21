@@ -202,3 +202,7 @@ Stage 3 complete.
   for `+` and `/@handle`), 0009 (data → services → action wrapper, `AppError`, `unstable_rethrow`),
   0010 (active Workspace cookie; idempotent personal Workspace, since Better Auth after-hooks run
   post-commit). Spec #1 said "same transaction"; superseded by ADR 0010.
+- [x] 4.2 Route groups: `(marketing)` landing, `(auth)`, `(app)/dashboard`. Theme provider and
+  toggle moved to `src/components`. Removed Linksy `lib/types.ts` and dead `lib/utils.ts`
+  helpers (only `cn` remains). Added `suppressHydrationWarning` on `<html>` (next-themes).
+  Kept the `i.pravatar.cc` image domain: landing testimonials still use it until the redesign.

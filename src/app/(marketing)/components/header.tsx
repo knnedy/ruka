@@ -7,7 +7,7 @@ import { Menu, LogOut, LinkIcon } from "lucide-react";
 import { signOut } from "@/lib/auth-client";
 import type { Session } from "@/lib/auth";
 import { useRouter } from "next/navigation";
-import ThemeToggle from "@/app/components/theme-toggle";
+import ThemeToggle from "@/components/theme-toggle";
 import {
   Sheet,
   SheetContent,
