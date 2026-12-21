@@ -394,3 +394,21 @@ shell, 6.6 auth, 6.7 visitor pages + 404. Decisions: routes `/links` `/bio` `/qr
 
 Stage 6 complete (pending user review). Not done here, by plan: feature screens (Links, Stats, Bio
 editor, QR, Domains, Settings) in Stage 7; marketing/landing page in Stage 8.
+
+## Stage 7 log (features)
+
+Approved order (2026-12-22): 7.1 Links list, 7.2 New/Edit link with share preview (server-side
+destination fetch, SSRF-guarded), 7.3 uploads, 7.4a–d bio pages, 7.5 Link details, 7.6 tags and
+bulk actions, 7.7 Stats, 7.8 QR codes, 7.9 import/export, 7.10 settings and Domains. `/bio` opens
+the editor with one Page and lists Pages when there are more (default from the plan).
+
+- [x] 7.1 Links list. `services/link-list.ts`: `listLinks` (search slug/destination/title with
+  `%`/`_` escaped; status all/active/paused/expired with counts; tag filter; sort newest or most
+  clicked; 50 per page; all-time and 7-day clicks from the daily `total` rollups), `getLinksSummary`
+  (last 7 UTC days vs the 7 before; busiest Link only when it brought most clicks, and its source
+  only when one source (QR scans, a referrer host or category) brought most of that Link's),
+  `listTags`. `lib/links/summary.ts` turns it into the sentence. `/links`: summary, paste-to-shorten
+  (`shortenLink` action → create, copy, toast), status filters, tag filter, debounced search in the
+  URL, sort, paging, no-match state, first-run "Make your first link". `/links/[id]` is a placeholder
+  until 7.5 (UUID-checked; unknown → 404). The header/tab-bar "New link" goes to `/links?new=1`,
+  which the dialog in 7.2 handles. Tests: 8 new (179); e2e: Links journey (26/26).

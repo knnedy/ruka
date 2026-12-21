@@ -23,11 +23,11 @@ export type LinkRowData = {
 /** One Link: site tile, short link, arc, destination. Actions show on hover and focus. */
 export function LinkRow({ link, onCopy }: { link: LinkRowData; onCopy?: () => void }) {
   return (
-    <div className={cn("group relative grid grid-cols-[34px_minmax(0,1fr)_auto] items-center gap-4 px-[18px] py-[13px] hover:bg-hover focus-within:bg-hover md:grid-cols-[34px_minmax(0,1fr)_110px_110px_88px]", link.inactive && "text-muted-foreground")}>
+    <div className={cn("group relative grid grid-cols-[34px_minmax(0,1fr)_auto] items-center gap-4 px-[18px] py-[13px] hover:bg-hover focus-within:bg-hover md:grid-cols-[34px_minmax(0,1fr)_110px_110px_136px]", link.inactive && "text-muted-foreground")}>
       <SiteTile url={link.destination} className={cn(link.inactive && "opacity-50")} />
       <div className="min-w-0">
         <div className="flex min-w-0 flex-col gap-px md:flex-row md:items-center md:gap-2">
-          <Link href={link.href} className="text-[15px] font-semibold tracking-[-0.01em] text-ink after:absolute after:inset-0 focus-visible:outline-none">
+          <Link href={link.href} className="truncate text-[15px] font-semibold tracking-[-0.01em] text-ink after:absolute after:inset-0 focus-visible:outline-none md:shrink-0">
             <span className="font-normal text-muted-foreground">{link.host}/</span>
             {link.slug}
           </Link>
