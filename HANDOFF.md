@@ -151,3 +151,4 @@ Stage 2 complete.
   defaults, timestamptz, indexes on sessions/accounts `user_id` and `verifications.identifier`.
   Raw IPs: a `session.create.before` hook nulls `ip_address` and a CHECK constraint enforces it.
   Note: `drizzle-kit export` ignores `casing`; preview with `generate` into a temp dir instead.
+- [x] 3.4 `workspaces` and `members` (role enum owner/editor/viewer, unique per workspace+user).
