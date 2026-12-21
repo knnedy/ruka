@@ -19,6 +19,12 @@ export const auth = betterAuth({
       generateId: false,
     },
   },
+  databaseHooks: {
+    session: {
+      // Never store raw IP addresses; rate limiting still reads them from the request.
+      create: { before: async (session) => ({ data: { ...session, ipAddress: null } }) },
+    },
+  },
   plugins: [nextCookies()],
 });
 

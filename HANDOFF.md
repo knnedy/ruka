@@ -147,3 +147,7 @@ Stage 2 complete.
   `db:reset` (tsx script; refuses any non-localhost host or NODE_ENV=production). Removed the
   Linksy `0000` migration and `db:introspect`. Note: run pnpm with `< /dev/null`; pnpm 12 can
   hang on an "agent skills awaiting approval" prompt (@tanstack/react-table).
+- [x] 3.3 Schema split into `src/server/database/schema/` by domain. Auth tables plural with UUIDv7
+  defaults, timestamptz, indexes on sessions/accounts `user_id` and `verifications.identifier`.
+  Raw IPs: a `session.create.before` hook nulls `ip_address` and a CHECK constraint enforces it.
+  Note: `drizzle-kit export` ignores `casing`; preview with `generate` into a temp dir instead.
