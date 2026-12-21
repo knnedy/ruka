@@ -1,0 +1,24 @@
+import { z } from "zod";
+
+// Server configuration, validated once on first import. SKIP_ENV_VALIDATION=1 for CI builds.
+const schema = z.object({
+  DATABASE_URL: z.url(),
+  DATABASE_URL_DIRECT: z.url().optional(),
+  BETTER_AUTH_SECRET: z.string().min(32, "Use at least 32 random characters"),
+  BETTER_AUTH_URL: z.url(),
+  NEXT_PUBLIC_SHORT_DOMAIN: z.string().min(3),
+});
+
+export type Env = z.infer<typeof schema>;
+
+function load(): Env {
+  if (process.env.SKIP_ENV_VALIDATION === "1") return process.env as unknown as Env;
+  const parsed = schema.safeParse(process.env);
+  if (!parsed.success) {
+    const issues = parsed.error.issues.map((i) => `  ${i.path.join(".")}: ${i.message}`);
+    throw new Error(`Invalid environment variables:\n${issues.join("\n")}`);
+  }
+  return parsed.data;
+}
+
+export const env = load();

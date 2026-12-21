@@ -138,3 +138,8 @@ Stage 2 complete.
   server actions, dead lib helpers); placeholder `/dashboard`. Auth is email-only: username
   plugin and fields removed; auth client no longer reads server-only `BETTER_AUTH_URL`.
   Kept shadcn UI primitives and deps (dnd-kit, tanstack table, react-qr-code) for the rebuild.
+- [x] 3.1 Driver `postgres` → `pg` + `@vercel/functions` `attachDatabasePool` (max 5, idle 5s),
+  Drizzle `casing: snake_case`. `src/lib/env.ts` validates server env with zod and fails fast;
+  `SKIP_ENV_VALIDATION=1` bypasses it for builds without secrets. `drizzle.config.ts` loads env
+  via `@next/env` (pinned to Next's version) and prefers `DATABASE_URL_DIRECT`. `.env.example` added.
+  User's `.env` has only `DATABASE_URL`: needs BETTER_AUTH_SECRET, BETTER_AUTH_URL, NEXT_PUBLIC_SHORT_DOMAIN.
