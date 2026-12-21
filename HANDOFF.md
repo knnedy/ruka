@@ -157,3 +157,5 @@ Stage 2 complete.
   analytics and edits; workspace FK RESTRICT so deletion goes through the Slug-retiring service;
   partial index for fail-open safety rechecks), `retired_slugs`, `tags` (case-insensitive unique
   name), `link_tags`. QR style zod schema in `src/lib/qr/style.ts`.
+- [x] 3.6 `link_reports` (reason/status enums), `usage_counters` (workspace+metric+day),
+  `rate_limit_buckets` (hashed key + fixed window, indexed for purge). No Redis.
