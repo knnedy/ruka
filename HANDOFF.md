@@ -152,3 +152,8 @@ Stage 2 complete.
   Raw IPs: a `session.create.before` hook nulls `ip_address` and a CHECK constraint enforces it.
   Note: `drizzle-kit export` ignores `casing`; preview with `generate` into a temp dir instead.
 - [x] 3.4 `workspaces` and `members` (role enum owner/editor/viewer, unique per workspace+user).
+- [x] 3.5 `domains` (lowercase hostname; null workspace = shared), `links` (lowercase Slug unique
+  per Domain, CHECKs for case and 301/302, default 302 because browsers cache 301 and skip
+  analytics and edits; workspace FK RESTRICT so deletion goes through the Slug-retiring service;
+  partial index for fail-open safety rechecks), `retired_slugs`, `tags` (case-insensitive unique
+  name), `link_tags`. QR style zod schema in `src/lib/qr/style.ts`.
