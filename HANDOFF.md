@@ -369,3 +369,15 @@ shell, 6.6 auth, 6.7 visitor pages + 404. Decisions: routes `/links` `/bio` `/qr
   server (signed up a test user): light, dark, account menu, phone tab bar. Playwright 6/6 (sign-up
   now lands on `/links`; workspace name asserted in the account button). Tests: 11 new (168 total).
   Note for 6.6: toasts still use sonner's rich green style.
+- [x] 6.6 Sign in and sign up rebuilt as separate pages (`/sign-in`, `/sign-up`) on `AuthShell`: form
+  left, a static "what Ruka does" showcase right (hidden under `lg`; sample content, aria-hidden).
+  Fixed: labels now reach the inputs (`FormControl` wraps the `Input`/`PasswordInput` directly), real
+  `<form>` submit (Enter works), errors shown inline by Better Auth error code (`INVALID_EMAIL_OR_PASSWORD`,
+  `USER_ALREADY_EXISTS*`, `PASSWORD_TOO_SHORT`; status alone is ambiguous: 422 is also "failed to
+  create user"). Removed the fake Google button (it waited 1.5 s and logged) and the dead "Forgot
+  password?" (both return with the reset/Google work). Password policy: server `minPasswordLength` 12,
+  max 128 (`src/lib/auth/password.ts`), composition rules dropped per NIST SP 800-63B; existing
+  shorter passwords still sign in. Strength meter is length-based. Toasts use the ink style.
+  `react-icons` removed (footer's dead `#` social links dropped; marketing redesign is Stage 8).
+  `@axe-core/playwright` 4.14.1: sign-in and sign-up pass WCAG 2.2 AA in light and dark (axe caught
+  a 4.3:1 grey in the showcase, fixed). e2e 13/13; tests 171.

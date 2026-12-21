@@ -1,13 +1,5 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { LinkIcon } from "lucide-react";
-import {
-  FaFacebook,
-  FaGithub,
-  FaInstagram,
-  FaLinkedin,
-  FaXTwitter,
-} from "react-icons/fa6";
 
 export default function Footer() {
   return (
@@ -25,49 +17,7 @@ export default function Footer() {
               Simplify your links, amplify your reach. The all-in-one platform
               for URL shortening and link management.
             </p>
-            <div className="flex gap-4">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-9 w-9 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted"
-                render={<Link href="#" aria-label="Facebook" />}
-                nativeButton={false}>
-                <FaFacebook className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-9 w-9 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted"
-                render={<Link href="#" aria-label="Twitter" />}
-                nativeButton={false}>
-                <FaXTwitter className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-9 w-9 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted"
-                render={<Link href="#" aria-label="Instagram" />}
-                nativeButton={false}>
-                <FaInstagram className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-9 w-9 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted"
-                render={<Link href="#" aria-label="LinkedIn" />}
-                nativeButton={false}>
-                <FaLinkedin className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-9 w-9 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted"
-                render={<Link href="#" aria-label="GitHub" />}
-                nativeButton={false}>
-                <FaGithub className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
+                      </div>
 
           <div>
             <h3 className="text-sm font-semibold mb-4">Product</h3>

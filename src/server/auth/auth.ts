@@ -5,6 +5,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { env } from "@/lib/env";
 import { ensurePersonalWorkspace } from "@/server/services/workspaces";
+import { PASSWORD_MAX, PASSWORD_MIN } from "@/lib/auth/password";
 
 export const auth = betterAuth({
   secret: env.BETTER_AUTH_SECRET,
@@ -15,6 +16,8 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
+    minPasswordLength: PASSWORD_MIN,
+    maxPasswordLength: PASSWORD_MAX,
   },
   advanced: {
     database: {

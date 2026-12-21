@@ -38,7 +38,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange>
           {children}
-          <Toaster richColors />
+          <Toaster position="bottom-right" toastOptions={{ className: "!rounded-xl !border-line-2 !bg-ink !text-bg !font-sans" }} />
         </ThemeProvider>
       </body>
     </html>

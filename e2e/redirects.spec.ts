@@ -5,12 +5,11 @@ const reached = (slug: string) => new RegExp(`\\?reached=${slug}$`);
 
 test("a new user signs up, and their Link redirects and records Clicks", async ({ page, browser }) => {
   const email = `e2e-${Date.now()}@ruka.test`;
-  await page.goto("/sign-in");
-  await page.getByRole("tab", { name: "Sign Up" }).click();
-  await page.getByPlaceholder("John", { exact: true }).fill("Wanjiru Kamau");
-  await page.getByPlaceholder("john@example.com").fill(email);
-  await page.getByPlaceholder("Create a strong password").fill("Strong-pass-1");
-  await page.getByRole("button", { name: "Create Account" }).click();
+  await page.goto("/sign-up");
+  await page.getByLabel("Name").fill("Wanjiru Kamau");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill("strong pass phrase 1");
+  await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/links$/);
   await expect(page.getByRole("button", { name: /Wanjiru's workspace/ })).toBeVisible();
 
