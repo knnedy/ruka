@@ -6,7 +6,7 @@ Running log of the Linksy → Ruka rebuild. Updated with every commit.
 
 0. Rename + baseline (done)
 1. Upgrades (done)
-2. Competitor research + feature selection (in progress)
+2. Competitor research + feature selection (done)
 3. Data model redesign
 4. Architecture + file tree
 5. Core redirect path + correctness, security, tests, CI
@@ -128,4 +128,6 @@ Stage 1 complete. Needs a manual smoke test with `.env.local` + local DB (Base U
   DB reset (no data to keep); short domain configurable; usernames dropped (Handles on Pages);
   Page editor: split view, drafts + publish, 8–12 themes, rich backgrounds, layouts, Featured
   Block, logo palette, light/dark, perf budget; click loss tolerated with one retry.
-- [ ] 2.4b User runs `/to-spec`.
+- [x] 2.4b `/to-spec`: spec published as GitHub issue #1 (label ready-for-agent). Seams: service layer (Vitest + real Postgres) and thin Playwright.
+
+Stage 2 complete.
