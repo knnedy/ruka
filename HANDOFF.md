@@ -178,3 +178,5 @@ Stage 2 complete.
   `NEXT_PUBLIC_SHORT_DOMAIN`, 3 Links (one paused), a Retired slug `old`, a tag and a published
   Page `dev`. Sign-up does not create a Workspace yet (Stage 5 service).
 - [ ] 3.10 User: add env vars, run `pnpm db:reset && pnpm db:migrate && pnpm db:seed`, sign in.
+- [x] Removed React Scan (`<script>` from unpkg in the root layout, ran in production for every
+  visitor). If wanted for profiling later, load it only in development.
