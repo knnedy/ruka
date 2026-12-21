@@ -22,7 +22,6 @@ import {
   Eye,
   EyeOff,
   User,
-  AtSign,
   ArrowRight,
   Shield,
   Mail,
@@ -31,23 +30,6 @@ import {
 // Updated schema to match your database design
 const signUpSchema = z.object({
   name: z.string().min(2, { error: "Name must be at least 2 characters" }),
-  username: z
-    .string()
-    .min(3, { error: "Username must be at least 3 characters" })
-    .max(30, { error: "Username must be no more than 30 characters" })
-    .regex(/^[a-zA-Z0-9_-]+$/, {
-      error:
-        "Username can only contain letters, numbers, underscores, and hyphens",
-    })
-    .refine(
-      (val) =>
-        !["admin", "api", "www", "root", "support", "help"].includes(
-          val.toLowerCase()
-        ),
-      {
-        error: "This username is reserved",
-      }
-    ),
   email: z.email({ error: "Invalid email address" }),
   password: z
     .string()
@@ -68,13 +50,12 @@ export default function SignUp() {
 
   const form = useForm<SignUpFormValues>({
     resolver: zodResolver(signUpSchema),
-    defaultValues: { name: "", username: "", email: "", password: "" },
+    defaultValues: { name: "", email: "", password: "" },
   });
 
   async function onSubmit(data: SignUpFormValues) {
     await signUp.email({
       name: data.name,
-      username: data.username,
       email: data.email,
       password: data.password,
       callbackURL: "/dashboard",
@@ -102,7 +83,6 @@ export default function SignUp() {
   return (
     <Form {...form}>
       <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-3">
           <FormField
             name="name"
             render={({ field }) => (
@@ -124,35 +104,6 @@ export default function SignUp() {
               </FormItem>
             )}
           />
-
-          <FormField
-            name="username"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-sm font-medium text-foreground">
-                  Username
-                </FormLabel>
-                <FormControl>
-                  <div className="relative group">
-                    <Input
-                      placeholder="johnny"
-                      className="pl-10 bg-background/50 border-border/50 backdrop-blur-sm transition-all duration-200 group-hover:border-border focus:border-primary focus:bg-background"
-                      {...field}
-                      onChange={(e) => {
-                        const value = e.target.value
-                          .toLowerCase()
-                          .replace(/\s/g, "");
-                        field.onChange(value);
-                      }}
-                    />
-                    <AtSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  </div>
-                </FormControl>
-                <FormMessage className="text-xs" />
-              </FormItem>
-            )}
-          />
-        </div>
 
         <FormField
           name="email"

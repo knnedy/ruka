@@ -131,3 +131,10 @@ Stage 1 complete. Needs a manual smoke test with `.env.local` + local DB (Base U
 - [x] 2.4b `/to-spec`: spec published as GitHub issue #1 (label ready-for-agent). Seams: service layer (Vitest + real Postgres) and thin Playwright.
 
 Stage 2 complete.
+
+## Stage 3 log (data model)
+
+- [x] 3.0 Removed Linksy feature code (dashboard, customize, link screens, `[username]` profile,
+  server actions, dead lib helpers); placeholder `/dashboard`. Auth is email-only: username
+  plugin and fields removed; auth client no longer reads server-only `BETTER_AUTH_URL`.
+  Kept shadcn UI primitives and deps (dnd-kit, tanstack table, react-qr-code) for the rebuild.

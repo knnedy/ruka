@@ -16,20 +16,16 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { signIn } from "@/lib/auth-client";
-import { Eye, EyeOff, Mail, AtSign, ArrowRight, Shield } from "lucide-react";
+import { Eye, EyeOff, Mail, ArrowRight, Shield } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 
 const signInSchema = z.object({
-  identifier: z.string().min(1, { error: "Email or username is required" }),
+  email: z.email({ error: "Enter a valid email address" }),
   password: z.string().min(1, { error: "Password is required" }),
 });
 
 type SignInFormValues = z.infer<typeof signInSchema>;
-
-function isEmail(value: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-}
 
 export default function SignIn() {
   const router = useRouter();
@@ -38,53 +34,30 @@ export default function SignIn() {
 
   const form = useForm<SignInFormValues>({
     resolver: zodResolver(signInSchema),
-    defaultValues: { identifier: "", password: "" },
+    defaultValues: { email: "", password: "" },
   });
 
   async function onSubmit(data: SignInFormValues) {
-    const emailLogin = isEmail(data.identifier);
-    if (emailLogin) {
-      await signIn.email(
-        {
-          email: data.identifier,
-          password: data.password,
-          callbackURL: "/dashboard",
+    await signIn.email(
+      {
+        email: data.email,
+        password: data.password,
+        callbackURL: "/dashboard",
+      },
+      {
+        onRequest: () => setIsLoading(true),
+        onResponse: () => setIsLoading(false),
+        onError: (ctx) => {
+          toast.error(ctx.error.message);
         },
-        {
-          onRequest: () => setIsLoading(true),
-          onResponse: () => setIsLoading(false),
-          onError: (ctx) => {
-            toast.error(ctx.error.message);
-          },
-          onSuccess: () => {
-            setIsLoading(false);
-            form.reset();
-            toast.success("Sign in successful");
-            router.push("/dashboard");
-          },
-        }
-      );
-    } else {
-      await signIn.username(
-        {
-          username: data.identifier,
-          password: data.password,
+        onSuccess: () => {
+          setIsLoading(false);
+          form.reset();
+          toast.success("Sign in successful");
+          router.push("/dashboard");
         },
-        {
-          onRequest: () => setIsLoading(true),
-          onResponse: () => setIsLoading(false),
-          onError: (ctx) => {
-            toast.error(ctx.error.message);
-          },
-          onSuccess: () => {
-            setIsLoading(false);
-            form.reset();
-            toast.success("Sign in successful");
-            router.push("/dashboard");
-          },
-        }
-      );
-    }
+      }
+    );
   }
 
   return (
@@ -92,26 +65,22 @@ export default function SignIn() {
       <div className="space-y-4">
         {/* Identifier Field */}
         <FormField
-          name="identifier"
+          name="email"
           render={({ field }) => (
             <FormItem>
               <FormLabel className="text-sm font-medium text-foreground">
-                Email or Username
+                Email
               </FormLabel>
               <FormControl>
                 <div className="relative group">
                   <Input
-                    placeholder="Enter your email or username"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="you@example.com"
                     className="pl-10 bg-background/50 border-border/50 backdrop-blur-sm transition-all duration-200 group-hover:border-border focus:border-primary focus:bg-background"
                     {...field}
                   />
-                  <div className="absolute left-3 top-1/2 -translate-y-1/2">
-                    {isEmail(field.value || "") ? (
-                      <Mail className="h-4 w-4 text-muted-foreground" />
-                    ) : (
-                      <AtSign className="h-4 w-4 text-muted-foreground" />
-                    )}
-                  </div>
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 </div>
               </FormControl>
               <FormMessage className="text-xs" />
