@@ -1,12 +1,16 @@
 import "server-only";
 import { normalizeSlug, SLUG_MAX } from "@/lib/links/slug";
 import { findLinkForRedirect } from "@/server/data/redirects";
+import { verifyUnlockToken } from "./unlock";
+
+// Set when a visitor chooses to continue past a warning; scoped to that Link's path.
+export const CONTINUE_COOKIE = "ruka_continue";
 
 export type RedirectRequest = {
   host: string | null;
   slug: string;
-  // Set by the route from the visitor's cookies.
-  unlocked?: boolean;
+  // Read by the route from the visitor's cookies.
+  unlockToken?: string | null;
   warningAccepted?: boolean;
 };
 
@@ -33,7 +37,7 @@ export async function resolveRedirect(request: RedirectRequest): Promise<Redirec
   if (link.status === "paused") return { kind: "paused", slug };
   if (link.expiresAt && link.expiresAt.getTime() <= Date.now()) return { kind: "expired", slug };
   if (link.flag === "warned" && !request.warningAccepted) return { kind: "warning", slug };
-  if (link.passwordHash && !request.unlocked) return { kind: "password", slug };
+  if (link.passwordHash && !verifyUnlockToken(request.unlockToken, link)) return { kind: "password", slug };
 
   return {
     kind: "redirect",

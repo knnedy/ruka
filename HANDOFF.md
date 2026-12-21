@@ -277,3 +277,11 @@ Stage 4 complete (pending user review).
   country (`KE/Nairobi`). `getLinkStats(actor, linkId, {from, to, includeBots})` returns totals,
   daily timeseries and top-10 breakdowns per dimension from rollups; range visitors = sum of daily
   uniques. Tests: 6 new (110 total).
+- [x] 5.8a Rate limits (`services/rate-limits.ts`): Postgres fixed windows keyed by
+  HMAC(day secret, scope|IP) for low-volume endpoints; redirects use a per-instance in-memory
+  limiter (300/min per visitor, HMAC with a per-process key) → 429, deliberately not a DB write
+  per Click. Password gate: `unlockLink` (10 attempts / 15 min per Link+visitor, Better Auth
+  `verifyPassword`) returns a 1 h token HMAC-signed with the auth secret and bound to the current
+  password hash; cookie `ruka_unlock` scoped to `/{slug}`. `/[slug]/unlock` page + server action;
+  interstitial pages re-check state via `requireOutcome` and bounce back if it changed.
+  `CONTINUE_COOKIE` lives in the redirects service (route files can't export extras). Tests: 8 new.

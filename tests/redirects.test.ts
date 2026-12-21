@@ -4,6 +4,8 @@ import db from "@/server/db";
 import { links } from "@/server/db/schema";
 import { createLink, deleteLink, updateLink } from "@/server/services/links";
 import { resolveRedirect } from "@/server/services/redirects";
+import { unlockLink } from "@/server/services/unlock";
+import { visit } from "./support/requests";
 import { createMember } from "./support/factories";
 
 const host = "ruka.test";
@@ -84,7 +86,8 @@ describe("resolveRedirect", () => {
     const { actor, link } = await makeLink();
     await updateLink(actor, link.id, { password: "open-sesame" });
     expect(await resolveRedirect({ host, slug: "promo" })).toEqual({ kind: "password", slug: "promo" });
-    expect((await resolveRedirect({ host, slug: "promo", unlocked: true })).kind).toBe("redirect");
+    const { token } = await unlockLink({ host, slug: "promo", password: "open-sesame", headers: visit().headers });
+    expect((await resolveRedirect({ host, slug: "promo", unlockToken: token })).kind).toBe("redirect");
   });
 
   it("never exposes the Destination for gated outcomes", async () => {

@@ -8,7 +8,7 @@ export function utcDay(date: Date) {
   return date.toISOString().slice(0, 10);
 }
 
-async function secretFor(day: string) {
+export async function daySecret(day: string) {
   await db
     .insert(visitorKeySecrets)
     .values({ day, secret: randomBytes(32).toString("base64") })
@@ -23,7 +23,13 @@ export function clientIp(headers: Headers) {
 
 // HMAC of IP, user agent and Workspace under the day's secret; the IP itself is discarded (ADR 0002).
 export async function visitorKey(input: { headers: Headers; workspaceId: string; day: string }) {
-  const secret = await secretFor(input.day);
+  const secret = await daySecret(input.day);
   const material = [clientIp(input.headers), input.headers.get("user-agent") ?? "", input.workspaceId].join("|");
   return createHmac("sha256", Buffer.from(secret, "base64")).update(material).digest("hex").slice(0, 32);
+}
+
+// A per-day pseudonym for the visitor's IP within a scope; used as a rate-limit key.
+export async function scopedIpHash(scope: string, headers: Headers, day: string) {
+  const secret = await daySecret(day);
+  return createHmac("sha256", Buffer.from(secret, "base64")).update(`${scope}|${clientIp(headers)}`).digest("hex").slice(0, 32);
 }

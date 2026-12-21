@@ -2,7 +2,9 @@ import { after } from "next/server";
 import { notFound } from "next/navigation";
 import type { NextRequest } from "next/server";
 import { recordClickSafely } from "@/server/services/analytics";
-import { resolveRedirect, type RedirectOutcome } from "@/server/services/redirects";
+import { allowRedirect } from "@/server/services/rate-limits";
+import { CONTINUE_COOKIE, resolveRedirect, type RedirectOutcome } from "@/server/services/redirects";
+import { UNLOCK_COOKIE } from "@/server/services/unlock";
 
 // Short Links resolve here (ADR 0008). App routes always take precedence over this segment.
 const INTERSTITIAL: Record<Exclude<RedirectOutcome["kind"], "redirect" | "not_found">, string> = {
@@ -17,8 +19,16 @@ const INTERSTITIAL: Record<Exclude<RedirectOutcome["kind"], "redirect" | "not_fo
 const NO_STORE = { "Cache-Control": "private, no-store", "Referrer-Policy": "strict-origin-when-cross-origin" };
 
 async function handle(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
+  if (!allowRedirect(request.headers)) {
+    return new Response("Too many requests", { status: 429, headers: { ...NO_STORE, "Retry-After": "60" } });
+  }
   const { slug } = await params;
-  const outcome = await resolveRedirect({ host: request.headers.get("host"), slug });
+  const outcome = await resolveRedirect({
+    host: request.headers.get("host"),
+    slug,
+    unlockToken: request.cookies.get(UNLOCK_COOKIE)?.value,
+    warningAccepted: request.cookies.get(CONTINUE_COOKIE)?.value === "1",
+  });
 
   if (outcome.kind === "not_found") notFound();
   if (outcome.kind === "redirect") {
