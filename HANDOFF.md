@@ -271,3 +271,9 @@ Stage 4 complete (pending user review).
   extra preview/AI/monitor tokens, isbot. Owner visits detected from the session cookie inside
   `after()` only (`disableRefresh`). Not yet: datacenter IP ranges (needs a maintained list).
   HTTP-verified on ruka_test; p50 3.7 ms with recording. Tests: 24 new (104 total).
+- [x] 5.7 Rollups (`server/analytics/rollups.ts`): event, `daily_visitors` dedupe and every
+  `daily_link_stats` dimension row are written in one transaction (retries can't double count).
+  Owner visits skip rollups; bots only add `bot_clicks`. Region/city values are prefixed with the
+  country (`KE/Nairobi`). `getLinkStats(actor, linkId, {from, to, includeBots})` returns totals,
+  daily timeseries and top-10 breakdowns per dimension from rollups; range visitors = sum of daily
+  uniques. Tests: 6 new (110 total).
