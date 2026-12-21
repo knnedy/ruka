@@ -15,6 +15,7 @@ import {
 import type { QrStyle } from "@/lib/qr/style";
 import { users } from "./auth";
 import { createdAt, id, updatedAt } from "./columns";
+import { uploads } from "./uploads";
 import { workspaces } from "./workspaces";
 
 // Hostnames are stored lowercase. A null workspace means a shared Ruka Domain.
@@ -58,6 +59,7 @@ export const links = pgTable(
     redirectStatus: smallint().notNull().default(302),
     previewTitle: text(),
     previewDescription: text(),
+    previewImageId: uuid().references(() => uploads.id, { onDelete: "set null" }),
     flag: linkFlag().notNull().default("none"),
     flagReason: text(),
     flaggedAt: timestamp({ withTimezone: true }),

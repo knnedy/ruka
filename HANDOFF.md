@@ -159,3 +159,10 @@ Stage 2 complete.
   name), `link_tags`. QR style zod schema in `src/lib/qr/style.ts`.
 - [x] 3.6 `link_reports` (reason/status enums), `usage_counters` (workspace+metric+day),
   `rate_limit_buckets` (hashed key + fixed window, indexed for purge). No Redis.
+- [x] 3.7 (moved before analytics, which references Pages) `uploads` (purpose enum, storage key)
+  and `pages` (lowercase unique Handle, `draft` + `published` jsonb, `published_at`). Change from
+  plan: layout, Theme, SEO and footer live inside the document so nothing goes live before
+  Publish. zod `pageDocumentSchema` in `src/lib/pages/document.ts`: six Block types, link
+  Blocks hold a `linkId` only, https-only embeds, schedule order, unique Block IDs, Theme with
+  overrides and six background kinds. Block → Link refs are JSON (no FK): render skips missing.
+  `links.preview_image_id` → uploads.
