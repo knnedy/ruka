@@ -300,3 +300,17 @@ Stage 4 complete (pending user review).
   unset); `vercel.json` cron daily 03:00 UTC; local `pnpm db:maintenance`. Renamed
   `useThreatChecker` → `setThreatChecker` (hooks lint). New optional env: `CRON_SECRET` (set it on
   Vercel). Tests: 5 new (133 total).
+- [x] 5.10 Playwright 1.66 (`playwright.config.ts`, `e2e/`): builds and starts the app on :3100
+  against its own `ruka_e2e_test` (recreated by global setup; Vitest wipes `ruka_test`). Journeys:
+  sign up → Workspace → Link redirects, owner + stranger Clicks recorded after the response;
+  expired page; password gate (wrong, right, remembered); warning Continue; `+` inspector with
+  report; unknown Slug 404. 6/6 passing twice. Chromium doesn't apply `route()` interception to
+  redirected navigations, so test Destinations point at the test server (`/sign-in?reached=…`),
+  inserted directly. CI: `.github/workflows/ci.yml` (Postgres 18 service, Node 24, pnpm from
+  `packageManager`): lint, typecheck, Vitest, build, Playwright; traces uploaded on failure. Runs on
+  pushes to main and on PRs. Action majors (checkout v5, setup-node v5, pnpm/action-setup v4,
+  upload-artifact v4): medium confidence they're the newest; first CI run will confirm.
+- Found for the auth redesign: sign-up/sign-in `FormLabel`s aren't associated with their inputs
+  (`FormControl` wraps a div), so screen readers get unlabeled fields.
+
+Stage 5 complete (pending user review).
