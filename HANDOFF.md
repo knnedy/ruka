@@ -166,3 +166,10 @@ Stage 2 complete.
   Blocks hold a `linkId` only, https-only embeds, schedule order, unique Block IDs, Theme with
   overrides and six background kinds. Block → Link refs are JSON (no FK): render skips missing.
   `links.preview_image_id` → uploads.
+- [x] 3.8 `analytics_events` (renamed from `click_events`: holds Clicks and Page views). CHECK:
+  a Click has `link_id` only, a Page view `page_id` only; `via_page_id` (SET NULL) keeps Page
+  Clicks in Link history if the Page is deleted. BRIN on `occurred_at` for retention purges.
+  Rollups `daily_link_stats` / `daily_page_stats` (Link|Page, day, dimension, value) with
+  clicks/views, visitors, bot counts; `daily_visitors` dedupes uniques per day (visitors are
+  counted in every dimension on their first event that day, an accepted approximation);
+  `visitor_key_secrets` one base64 secret per day (drizzle 0.45 has no bytea).
