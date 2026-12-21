@@ -1,5 +1,5 @@
 import { betterFetch } from "@better-fetch/fetch";
-import type { auth } from "@/lib/auth";
+import type { auth } from "@/server/auth/auth";
 import { NextRequest, NextResponse } from "next/server";
 
 type Session = typeof auth.$Infer.Session;

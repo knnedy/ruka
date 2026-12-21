@@ -11,7 +11,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:reset": "tsx scripts/db-reset.ts",
-    "db:seed": "tsx scripts/db-seed.ts",
+    "db:seed": "tsx --conditions=react-server scripts/db-seed.ts",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
@@ -44,6 +44,7 @@
     "react-icons": "^5.7.0",
     "react-qr-code": "^2.2.0",
     "recharts": "3.11.3",
+    "server-only": "^0.0.1",
     "shadcn": "^4.24.1",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3",

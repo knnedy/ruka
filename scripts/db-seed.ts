@@ -15,10 +15,10 @@ async function main() {
 
   // Imported after the env is loaded, since both validate it on import.
   const { eq } = await import("drizzle-orm");
-  const { auth } = await import("@/lib/auth");
+  const { auth } = await import("@/server/auth/auth");
   const { pageDocumentSchema } = await import("@/lib/pages/document");
-  const { default: db } = await import("@/server/database");
-  const s = await import("@/server/database/schema");
+  const { default: db } = await import("@/server/db");
+  const s = await import("@/server/db/schema");
 
   try {
     const [existing] = await db.select().from(s.users).where(eq(s.users.email, SEED_EMAIL));

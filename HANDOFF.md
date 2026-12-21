@@ -206,3 +206,9 @@ Stage 3 complete.
   toggle moved to `src/components`. Removed Linksy `lib/types.ts` and dead `lib/utils.ts`
   helpers (only `cn` remains). Added `suppressHydrationWarning` on `<html>` (next-themes).
   Kept the `i.pravatar.cc` image domain: landing testimonials still use it until the redesign.
+- [x] 4.3 `src/server/database` → `src/server/db`; `src/lib/auth.ts` → `src/server/auth/auth.ts`.
+  `server-only` on db, auth, session and action modules; scripts run with
+  `tsx --conditions=react-server` (tests will need the same condition or an alias).
+  `server/auth/session.ts` (`getSession` cached per request, `requireSession`),
+  `server/errors.ts` (`AppError`), `server/action.ts` (zod parse → handler → result, with
+  `unstable_rethrow`). `(app)/layout.tsx` requires a session for the whole group.

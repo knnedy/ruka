@@ -5,7 +5,7 @@ import { useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import { Menu, LogOut, LinkIcon } from "lucide-react";
 import { signOut } from "@/lib/auth-client";
-import type { Session } from "@/lib/auth";
+import type { Session } from "@/server/auth/auth";
 import { useRouter } from "next/navigation";
 import ThemeToggle from "@/components/theme-toggle";
 import {

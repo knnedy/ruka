@@ -7,13 +7,10 @@ import HowItWorksSection from "./components/how-it-works-section";
 import Header from "./components/header";
 import PricingSection from "./components/pricing-section";
 import TestimonialsSection from "./components/testimonials-section";
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
+import { getSession } from "@/server/auth/session";
 
 export default async function Home() {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
+  const session = await getSession();
   return (
     <div className="flex min-h-screen flex-col">
       <Header session={session} />

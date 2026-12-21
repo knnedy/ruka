@@ -1,4 +1,5 @@
-import db from "@/server/database";
+import "server-only";
+import db from "@/server/db";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
