@@ -4,6 +4,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { env } from "@/lib/env";
+import { ensurePersonalWorkspace } from "@/server/services/workspaces";
 
 export const auth = betterAuth({
   secret: env.BETTER_AUTH_SECRET,
@@ -21,6 +22,18 @@ export const auth = betterAuth({
     },
   },
   databaseHooks: {
+    user: {
+      create: {
+        // Runs after sign-up commits; requireMember() retries if this fails (ADR 0010).
+        after: async (user) => {
+          try {
+            await ensurePersonalWorkspace(user);
+          } catch (error) {
+            console.error("Personal Workspace bootstrap failed", error);
+          }
+        },
+      },
+    },
     session: {
       // Never store raw IP addresses; rate limiting still reads them from the request.
       create: { before: async (session) => ({ data: { ...session, ipAddress: null } }) },

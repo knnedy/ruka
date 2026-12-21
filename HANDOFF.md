@@ -212,3 +212,8 @@ Stage 3 complete.
   `server/auth/session.ts` (`getSession` cached per request, `requireSession`),
   `server/errors.ts` (`AppError`), `server/action.ts` (zod parse → handler → result, with
   `unstable_rethrow`). `(app)/layout.tsx` requires a session for the whole group.
+- [x] 4.4 `server/data/workspaces.ts` (memberships, create with owner, per-user advisory lock),
+  `server/services/workspaces.ts` (`ensurePersonalWorkspace`, idempotent and concurrency-safe,
+  named "<first name>'s workspace"), `requireMember()` returns user, `Actor`, Workspace and
+  memberships (cookie `ruka_workspace` trusted only if a member). Better Auth `user.create.after`
+  bootstraps the Workspace; seed now uses it. Needs user check: new sign-up shows its Workspace.

@@ -1,6 +1,6 @@
 import { loadEnvConfig } from "@next/env";
 
-// Local-only dev data: one user, Workspace, shared Domain, a few Links and a published Page.
+// Local-only dev data: one user (with their personal Workspace), shared Domain, a few Links and a published Page.
 loadEnvConfig(process.cwd());
 
 const SEED_EMAIL = "dev@ruka.test";
@@ -32,8 +32,10 @@ async function main() {
     });
 
     await db.transaction(async (tx) => {
-      const [workspace] = await tx.insert(s.workspaces).values({ name: "Dev Workspace" }).returning();
-      await tx.insert(s.members).values({ workspaceId: workspace.id, userId: user.id, role: "owner" });
+      // The sign-up hook created the personal Workspace (ADR 0010).
+      const [membership] = await tx.select().from(s.members).where(eq(s.members.userId, user.id));
+      if (!membership) throw new Error("Sign-up did not create a personal Workspace");
+      const workspace = { id: membership.workspaceId };
 
       const hostname = (process.env.NEXT_PUBLIC_SHORT_DOMAIN ?? "localhost:3000").toLowerCase();
       const [domain] = await tx.insert(s.domains).values({ hostname }).returning();
