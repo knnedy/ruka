@@ -6,7 +6,7 @@ Running log of the Linksy → Ruka rebuild. Updated with every commit.
 
 0. Rename + baseline (done)
 1. Upgrades (done)
-2. Competitor research + feature selection
+2. Competitor research + feature selection (in progress)
 3. Data model redesign
 4. Architecture + file tree
 5. Core redirect path + correctness, security, tests, CI
@@ -110,3 +110,13 @@ Tailwind 4.1.16, ESLint 9.38.0, Drizzle ORM 0.44.7, drizzle-kit 0.31.6, Better A
   @dnd-kit core/sortable (profile link reorder) pending the Stage 2 product decision.
 
 Stage 1 complete. Needs a manual smoke test with `.env.local` + local DB (Base UI swap).
+
+## Stage 2 log
+
+- [x] 2.1 Research: 4 parallel source files in `docs/research/sources/` (short-link SaaS,
+  link-in-bio, OSS + privacy + safety, user voice + trends). Gaps: Reddit/G2/Capterra blocked,
+  Bio.link 403.
+- [x] 2.2–2.3 Synthesis in `docs/research/competitors.md`: landscape matrix, pricing, privacy
+  posture, borrowable features, 12 ranked gaps, positioning, v1/v1.1/later shortlist,
+  11 open decisions.
+- [ ] 2.4 User runs `/grill-with-docs` (→ GLOSSARY.md, docs/adr), then `/to-spec`.
