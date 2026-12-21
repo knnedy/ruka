@@ -195,3 +195,10 @@ Stage 3 complete.
   do it with the design system in Stage 6 or at the Stage 8 polish.
 - Both use impeccable for direction/critique/polish and emil-design-eng for motion; light and
   dark; prefers-reduced-motion respected.
+
+## Stage 4 log (architecture)
+
+- [x] 4.1 ADRs 0008 (redirect route handler; nested interstitials `/abc/unlock` etc.; rewrites
+  for `+` and `/@handle`), 0009 (data → services → action wrapper, `AppError`, `unstable_rethrow`),
+  0010 (active Workspace cookie; idempotent personal Workspace, since Better Auth after-hooks run
+  post-commit). Spec #1 said "same transaction"; superseded by ADR 0010.
