@@ -246,7 +246,7 @@ Stage 4 complete (pending user review).
   IPs incl. decimal form, no localhost/.local/.internal/.test etc.), not Ruka's own hosts,
   look-alike domains (mixed Latin/Cyrillic/Greek in a label, or all Latin-lookalike letters),
   known shorteners. Stored normalised (lowercase host, punycode). Threat checker is pluggable
-  (`useThreatChecker`), local blocklist for now; block → rejected, warn → flag "warned",
+  (`setThreatChecker`), local blocklist for now; block → rejected, warn → flag "warned",
   unknown/throws → created with `safety_checked_at` null (fail open, recheck later). Tests: 33.
 - [x] 5.4 Link lifecycle: `getLink`, `updateLink` (re-vets Destination, future-only expiry, password
   4–128 hashed with Better Auth's scrypt `hashPassword`, 301/302, previews), `setLinkStatus`,
@@ -293,3 +293,10 @@ Stage 4 complete (pending user review).
   visitor): short URL, Destination and title (hidden for password and blocked), status, created
   date, report form. `reportLink` (5/hour per visitor): one open report per visitor per Link via a
   per-day pseudonymous `reporter_key`; no IP stored. HTTP-verified. Tests: 7 new (128 total).
+- [x] 5.9 `runMaintenance(now)` (`services/maintenance.ts`): batched delete of events > 13 months,
+  rollups > 25 months, past-day visitor-key secrets and `daily_visitors`, rate-limit windows
+  > 1 day; rechecks up to 200 fail-open Links (block → blocked, warn → warned, unknown → left).
+  `GET /api/cron/maintenance` needs `Authorization: Bearer $CRON_SECRET` (timing-safe; 401 if
+  unset); `vercel.json` cron daily 03:00 UTC; local `pnpm db:maintenance`. Renamed
+  `useThreatChecker` → `setThreatChecker` (hooks lint). New optional env: `CRON_SECRET` (set it on
+  Vercel). Tests: 5 new (133 total).

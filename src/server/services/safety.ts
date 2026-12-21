@@ -96,7 +96,7 @@ const localChecker: ThreatChecker = {
 let activeChecker: ThreatChecker = localChecker;
 
 // Swap the checker (tests, or the Web Risk integration); null restores the local blocklist.
-export function useThreatChecker(checker: ThreatChecker | null) {
+export function setThreatChecker(checker: ThreatChecker | null) {
   activeChecker = checker ?? localChecker;
 }
 

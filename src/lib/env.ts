@@ -9,6 +9,8 @@ const schema = z.object({
   NEXT_PUBLIC_SHORT_DOMAIN: z.string().min(3),
   // Development only: "COUNTRY/REGION/CITY" used when there are no Vercel location headers.
   DEV_FAKE_GEO: z.string().optional(),
+  // Vercel sends it as a bearer token to cron routes.
+  CRON_SECRET: z.string().min(16).optional(),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 });
 

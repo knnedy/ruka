@@ -14,6 +14,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:reset": "tsx scripts/db-reset.ts",
     "db:seed": "tsx --conditions=react-server scripts/db-seed.ts",
+    "db:maintenance": "tsx --conditions=react-server scripts/maintenance.ts",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {

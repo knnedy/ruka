@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { AppError } from "@/server/errors";
 import { createLink } from "@/server/services/links";
-import { useThreatChecker } from "@/server/services/safety";
+import { setThreatChecker } from "@/server/services/safety";
 import { createMember } from "./support/factories";
 
 async function destinationError(destination: string) {
@@ -16,7 +16,7 @@ async function destinationError(destination: string) {
 }
 
 describe("createLink: Destination validation", () => {
-  afterEach(() => useThreatChecker(null));
+  afterEach(() => setThreatChecker(null));
 
   it.each([
     "javascript:alert(1)",
@@ -90,7 +90,7 @@ describe("createLink: Destination validation", () => {
 });
 
 describe("createLink: threat checks", () => {
-  afterEach(() => useThreatChecker(null));
+  afterEach(() => setThreatChecker(null));
 
   it("records when a Destination passed the threat check", async () => {
     const { actor } = await createMember();
@@ -100,14 +100,14 @@ describe("createLink: threat checks", () => {
   });
 
   it("fails open when the checker is unavailable, leaving the Link to be rechecked", async () => {
-    useThreatChecker({ check: async () => "unknown" });
+    setThreatChecker({ check: async () => "unknown" });
     const { actor } = await createMember();
     const link = await createLink(actor, { destination: "https://example.com/" });
     expect(link.safetyCheckedAt).toBeNull();
   });
 
   it("fails open when the checker throws", async () => {
-    useThreatChecker({
+    setThreatChecker({
       check: async () => {
         throw new Error("network down");
       },
