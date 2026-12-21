@@ -359,3 +359,13 @@ shell, 6.6 auth, 6.7 visitor pages + 404. Decisions: routes `/links` `/bio` `/qr
   `buttonStyle` gains `glass` (JSON document, no migration). Removed unused `react-qr-code`.
   Verified in the built app (light/dark) on a throwaway route; both styled QR codes decode with
   jsQR at 192px and 96px. Tests: 24 new (157 total).
+- [x] 6.5 App shell (`src/components/app/`): `AppShell` (232px sidebar with logo, nav, account
+  menu; under `md` a fixed bottom `TabBar` with Links, Bio page, New, Stats, Settings), `PageHeader`
+  (title, recap line, actions), `AccountMenu` (Appearance: light/dark/device; Sign out). Routes
+  `/links` `/bio` `/qr` `/stats` `/domains` `/settings` (shells; screens land with their features in
+  Stage 7); `/dashboard` redirects to `/links`; proxy matcher covers all of them; auth callbacks and
+  marketing links point at `/links`. Reserved Slugs gain `links`, `bio`, `qr`, `stats`, `domains`; a
+  new test reserves every top-level route that serves a page or route handler. Checked in the e2e
+  server (signed up a test user): light, dark, account menu, phone tab bar. Playwright 6/6 (sign-up
+  now lands on `/links`; workspace name asserted in the account button). Tests: 11 new (168 total).
+  Note for 6.6: toasts still use sonner's rich green style.

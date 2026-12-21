@@ -99,7 +99,7 @@ export default function Header({ session }: Props) {
               </Button>
               <Button
                 className="bg-gradient-to-r from-blue-600 to-teal-500 hover:from-blue-700 hover:to-teal-600 dark:from-blue-500 dark:to-teal-400 text-white"
-                render={<Link href="/dashboard" />}
+                render={<Link href="/links" />}
                 nativeButton={false}>Get Started</Button>
             </>
           ) : (
@@ -111,7 +111,7 @@ export default function Header({ session }: Props) {
                 nativeButton={false}>Sign In</Button>
               <Button
                 className="bg-gradient-to-r from-blue-600 to-teal-500 hover:from-blue-700 hover:to-teal-600 dark:from-blue-500 dark:to-teal-400 text-white"
-                render={<Link href="/dashboard" />}
+                render={<Link href="/links" />}
                 nativeButton={false}>Get Started</Button>
             </>
           )}
@@ -199,9 +199,9 @@ export default function Header({ session }: Props) {
                       </SheetClose>
                       <SheetClose render={<Button
                         className="w-full bg-gradient-to-r from-blue-600 to-teal-500 hover:from-blue-700 hover:to-teal-600 dark:from-blue-500 dark:to-teal-400 text-white"
-                        render={<Link href="/dashboard" />}
+                        render={<Link href="/links" />}
                         nativeButton={false} />}>
-                        <Link href="/dashboard">Get Started</Link>
+                        <Link href="/links">Get Started</Link>
                       </SheetClose>
                     </>
                   )}

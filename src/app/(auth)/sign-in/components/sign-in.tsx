@@ -42,7 +42,7 @@ export default function SignIn() {
       {
         email: data.email,
         password: data.password,
-        callbackURL: "/dashboard",
+        callbackURL: "/links",
       },
       {
         onRequest: () => setIsLoading(true),
@@ -54,7 +54,7 @@ export default function SignIn() {
           setIsLoading(false);
           form.reset();
           toast.success("Sign in successful");
-          router.push("/dashboard");
+          router.push("/links");
         },
       }
     );

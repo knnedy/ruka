@@ -49,7 +49,7 @@ export default function HeroSection() {
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4 w-full max-w-md">
-            <Button render={<Link href="/dashboard" />} size="lg" nativeButton={false}>Get Started Free</Button>
+            <Button render={<Link href="/links" />} size="lg" nativeButton={false}>Get Started Free</Button>
             <Button
               variant="outline"
               size="lg"

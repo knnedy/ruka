@@ -58,7 +58,7 @@ export default function SignUp() {
       name: data.name,
       email: data.email,
       password: data.password,
-      callbackURL: "/dashboard",
+      callbackURL: "/links",
       fetchOptions: {
         onRequest: () => {
           setIsLoading(true);
@@ -74,7 +74,7 @@ export default function SignUp() {
           setIsLoading(false);
           form.reset();
           toast.success("Account created successfully");
-          router.push("/dashboard");
+          router.push("/links");
         },
       },
     });
