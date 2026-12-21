@@ -235,3 +235,9 @@ Stage 4 complete (pending user review).
   First tests: personal Workspace on sign-up; concurrent bootstrap creates exactly one. The race
   test first passed even without the advisory lock (pool connections opened serially); it now
   warms 5 connections and was verified to fail 3/3 without the lock and pass 3/3 with it.
+- [x] 5.2 `createLink` (service) with Slug policy in `src/lib/links/slug.ts` (lowercase, 3–50 of
+  a-z 0-9 - _, no leading/trailing - or _, reserved words incl. every top-level route, checked
+  first). Generated Slugs: nanoid 7 chars a-z0-9, up to 5 attempts. Per Domain+Slug advisory lock
+  so a concurrent delete can't let a Retired slug be reissued; unique index backs "taken".
+  `requireRole()` re-reads membership from the DB (editor+ to create). `getSharedDomain()` has no
+  memo (a stale in-memory row broke after truncation; one indexed query instead). Tests: 20 new.
