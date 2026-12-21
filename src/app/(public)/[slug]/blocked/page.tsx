@@ -8,10 +8,10 @@ export const metadata: Metadata = { title: "Link blocked", robots: { index: fals
 export default async function BlockedPage({ params }: { params: Promise<{ slug: string }> }) {
   await requireOutcome((await params).slug, "blocked");
   return (
-    <Interstitial title="This Link has been blocked">
-      <p className="text-muted-foreground">
-        Ruka blocked it because it leads somewhere harmful, such as a phishing or malware site.
-      </p>
-    </Interstitial>
+    <Interstitial
+      icon="blocked"
+      title="We blocked this link"
+      description="It was checked and leads somewhere harmful, such as a phishing or malware site."
+    />
   );
 }

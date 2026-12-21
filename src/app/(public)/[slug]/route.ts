@@ -1,5 +1,4 @@
 import { after } from "next/server";
-import { notFound } from "next/navigation";
 import type { NextRequest } from "next/server";
 import { recordClickSafely } from "@/server/services/analytics";
 import { allowRedirect } from "@/server/services/rate-limits";
@@ -30,7 +29,10 @@ async function handle(request: NextRequest, { params }: { params: Promise<{ slug
     warningAccepted: request.cookies.get(CONTINUE_COOKIE)?.value === "1",
   });
 
-  if (outcome.kind === "not_found") notFound();
+  if (outcome.kind === "not_found") {
+    // Route handlers can't render the 404 page, so a page does (with a 404 status).
+    return new Response(null, { status: 302, headers: { ...NO_STORE, Location: `/${encodeURIComponent(slug)}/missing` } });
+  }
   if (outcome.kind === "redirect") {
     // Recorded after the response is sent: the redirect never waits on analytics.
     const visit = { method: request.method, url: request.url, headers: new Headers(request.headers) };

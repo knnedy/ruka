@@ -381,3 +381,16 @@ shell, 6.6 auth, 6.7 visitor pages + 404. Decisions: routes `/links` `/bio` `/qr
   `react-icons` removed (footer's dead `#` social links dropped; marketing redesign is Stage 8).
   `@axe-core/playwright` 4.14.1: sign-in and sign-up pass WCAG 2.2 AA in light and dark (axe caught
   a 4.3:1 grey in the showcase, fixed). e2e 13/13; tests 171.
+- [x] 6.7 Visitor pages on the arc: `Interstitial` (icon tile, title, one sentence, one next step,
+  footer "Short link by Ruka · Report this link" → `/slug+`) and `DestinationBox`. Password ("Open
+  link"), warning ("Go back" via router, "Continue anyway"), link check ("Where this link goes":
+  short link + arc, destination, status, created date, Continue, report form), expired ("This link has
+  ended"), paused, blocked, rate-limited. Copy now says "link" in lowercase. New `app/not-found.tsx`
+  (dotted arc landing on nothing). Route handlers can't render it, so unknown Slugs now 302 (no-store)
+  to `/slug/missing`, a page that calls `notFound()` and returns the 404 with the designed page.
+  Form errors use `aria-live` (not `role="alert"`, which collides with Next's route announcer). axe:
+  password, expired, warning, blocked, link check and 404 pass WCAG 2.2 AA in light and dark (paused
+  shares the frame; the e2e seeder has no paused state). e2e 25/25; tests 171.
+
+Stage 6 complete (pending user review). Not done here, by plan: feature screens (Links, Stats, Bio
+editor, QR, Domains, Settings) in Stage 7; marketing/landing page in Stage 8.

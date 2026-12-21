@@ -22,32 +22,32 @@ export function ReportForm({ slug }: { slug: string }) {
       reason: String(form.get("reason")) as (typeof REASONS)[number][0],
       details: String(form.get("details") ?? "") || undefined,
     });
-    return result.ok ? { ok: true, message: "Thanks. We'll review this Link." } : { ok: false, message: result.error.message };
+    return result.ok ? { ok: true, message: "Thanks. We'll review this link." } : { ok: false, message: result.error.message };
   }, null);
 
-  if (state?.ok) return <p role="status">{state.message}</p>;
+  if (state?.ok) return <p role="status" className="rounded-xl bg-ok/10 px-3 py-2.5 text-sm text-ok">{state.message}</p>;
   return (
-    <form action={submit} className="flex flex-col gap-3">
+    <form action={submit} className="mt-3 flex flex-col gap-3 border-t pt-5">
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium">What&rsquo;s wrong with it?</legend>
+        <legend className="mb-1 text-[15px] font-bold">Something wrong with it?</legend>
         {REASONS.map(([value, label], i) => (
-          <label key={value} className="flex items-center gap-2 text-sm">
-            <input type="radio" name="reason" value={value} defaultChecked={i === 0} />
+          <label key={value} className="flex items-center gap-2.5 text-sm">
+            <input type="radio" name="reason" value={value} defaultChecked={i === 0} className="size-4 accent-ink" />
             {label}
           </label>
         ))}
       </fieldset>
-      <label htmlFor="details" className="text-sm font-medium">
+      <label htmlFor="details" className="text-[13.5px] font-semibold">
         Details (optional)
       </label>
       <Textarea id="details" name="details" maxLength={1000} rows={3} />
       {state && (
-        <p role="alert" className="text-sm text-destructive">
+        <p aria-live="polite" className="text-[13px] text-danger">
           {state.message}
         </p>
       )}
       <Button type="submit" variant="outline" disabled={pending}>
-        {pending ? "Sending…" : "Report this Link"}
+        {pending ? "Sending…" : "Report this link"}
       </Button>
     </form>
   );

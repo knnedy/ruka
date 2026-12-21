@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { Interstitial } from "@/components/interstitial/interstitial";
+import { DestinationBox, Interstitial } from "@/components/interstitial/interstitial";
 import { getWarning } from "@/server/services/redirects";
 import { requireOutcome } from "@/server/visitor-request";
-import { ContinueButton } from "./continue-button";
+import { WarningActions } from "./continue-button";
 
-export const metadata: Metadata = { title: "Warning", robots: { index: false } };
+export const metadata: Metadata = { title: "Check where this goes", robots: { index: false } };
 
 export default async function WarningPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -15,12 +15,9 @@ export default async function WarningPage({ params }: { params: Promise<{ slug: 
   if (!warning) notFound();
 
   return (
-    <Interstitial title="Be careful with this Link">
-      <p className="text-muted-foreground">
-        {warning.reason ?? "It has been reported as possibly unsafe."} It leads to:
-      </p>
-      <p className="break-all rounded-md border p-3 font-mono text-sm">{warning.destination}</p>
-      <ContinueButton slug={warning.slug} />
+    <Interstitial icon="warn" title="Check where this goes" description={warning.reason ?? "This link was reported as possibly unsafe."} reportSlug={warning.slug}>
+      <DestinationBox url={warning.destination} />
+      <WarningActions slug={warning.slug} />
     </Interstitial>
   );
 }

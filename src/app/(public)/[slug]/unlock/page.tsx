@@ -9,8 +9,7 @@ export default async function UnlockPage({ params }: { params: Promise<{ slug: s
   const { slug } = await params;
   const outcome = await requireOutcome(slug, "password");
   return (
-    <Interstitial title="This Link needs a password">
-      <p className="text-muted-foreground">Ask whoever shared it for the password.</p>
+    <Interstitial icon="lock" title="This link needs a password" description="Ask whoever shared it for the password." reportSlug={outcome.slug}>
       <UnlockForm slug={outcome.slug} />
     </Interstitial>
   );

@@ -33,7 +33,7 @@ test("an expired Link explains itself instead of erroring", async ({ page }) => 
   await seedLink({ slug: "e2e-old", expired: true });
   await page.goto("/e2e-old");
   await expect(page).toHaveURL(/\/e2e-old\/expired$/);
-  await expect(page.getByRole("heading", { name: "This Link has expired" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "This link has ended" })).toBeVisible();
 });
 
 test("a password Link lets visitors through only with the password", async ({ page }) => {
@@ -42,11 +42,11 @@ test("a password Link lets visitors through only with the password", async ({ pa
   await expect(page).toHaveURL(/\/e2e-vault\/unlock$/);
 
   await page.getByLabel("Password").fill("wrong");
-  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Open link" }).click();
   await expect(page.getByText("That password isn't right.")).toBeVisible();
 
   await page.getByLabel("Password").fill("open-sesame");
-  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Open link" }).click();
   await expect(page).toHaveURL(reached("e2e-vault"));
 
   // The unlock is remembered for this Link.
@@ -65,16 +65,17 @@ test("a warned Link shows its Destination and lets visitors continue", async ({ 
 test("adding + shows where a Link goes, and visitors can report it", async ({ page }) => {
   await seedLink({ slug: "e2e-check" });
   await page.goto("/e2e-check+");
-  await expect(page.getByRole("heading", { name: "Where does this Link go?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Where this link goes" })).toBeVisible();
   await expect(page.getByText(destinationFor("e2e-check"))).toBeVisible();
 
   await page.getByLabel("Spam").check();
-  await page.getByRole("button", { name: "Report this Link" }).click();
-  await expect(page.getByRole("status")).toHaveText("Thanks. We'll review this Link.");
+  await page.getByRole("button", { name: "Report this link" }).click();
+  await expect(page.getByRole("status")).toHaveText("Thanks. We'll review this link.");
   expect(await reportsFor("e2e-check")).toEqual([{ reason: "spam" }]);
 });
 
 test("unknown Slugs get a 404", async ({ page }) => {
   const response = await page.goto("/e2e-nothing-here");
   expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "Nothing at this link" })).toBeVisible();
 });

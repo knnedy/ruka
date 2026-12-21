@@ -15,18 +15,18 @@ export function UnlockForm({ slug }: { slug: string }) {
   }, null);
 
   return (
-    <form action={submit} className="flex flex-col gap-3">
-      <label htmlFor="password" className="text-sm font-medium">
+    <form action={submit} className="flex flex-col gap-2.5">
+      <label htmlFor="password" className="text-[13.5px] font-semibold">
         Password
       </label>
-      <Input id="password" name="password" type="password" autoComplete="off" required autoFocus />
+      <Input id="password" name="password" type="password" autoComplete="off" required autoFocus aria-describedby={error ? "password-error" : undefined} aria-invalid={error ? true : undefined} />
       {error && (
-        <p role="alert" className="text-sm text-destructive">
+        <p id="password-error" aria-live="polite" className="text-[13px] text-danger">
           {error}
         </p>
       )}
-      <Button type="submit" disabled={pending}>
-        {pending ? "Checking…" : "Continue"}
+      <Button type="submit" variant="brand" size="lg" className="mt-1" disabled={pending}>
+        {pending ? "Checking…" : "Open link"}
       </Button>
     </form>
   );
