@@ -1,0 +1,25 @@
+import "server-only";
+import { and, eq } from "drizzle-orm";
+import db from "@/server/db";
+import { domains, links } from "@/server/db/schema";
+
+// The hot path: one indexed query on hostname + Slug (both stored lowercase).
+export async function findLinkForRedirect(hostname: string, slug: string) {
+  const [row] = await db
+    .select({
+      id: links.id,
+      workspaceId: links.workspaceId,
+      slug: links.slug,
+      destination: links.destination,
+      status: links.status,
+      expiresAt: links.expiresAt,
+      passwordHash: links.passwordHash,
+      redirectStatus: links.redirectStatus,
+      flag: links.flag,
+    })
+    .from(links)
+    .innerJoin(domains, eq(domains.id, links.domainId))
+    .where(and(eq(domains.hostname, hostname), eq(links.slug, slug)))
+    .limit(1);
+  return row;
+}

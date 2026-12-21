@@ -1,0 +1,44 @@
+import "server-only";
+import { normalizeSlug, SLUG_MAX } from "@/lib/links/slug";
+import { findLinkForRedirect } from "@/server/data/redirects";
+
+export type RedirectRequest = {
+  host: string | null;
+  slug: string;
+  // Set by the route from the visitor's cookies.
+  unlocked?: boolean;
+  warningAccepted?: boolean;
+};
+
+export type ResolvedLink = { id: string; workspaceId: string; slug: string };
+
+// Gated outcomes carry the Slug only, never the Destination.
+export type RedirectOutcome =
+  | { kind: "redirect"; status: 301 | 302; destination: string; link: ResolvedLink }
+  | { kind: "password" | "warning" | "blocked" | "paused" | "expired"; slug: string }
+  | { kind: "not_found" };
+
+const SLUG_SHAPE = /^[a-z0-9_-]+$/;
+
+// Decides what a request for a Link gets. Never touches the auth session (spec: redirect path).
+export async function resolveRedirect(request: RedirectRequest): Promise<RedirectOutcome> {
+  const slug = normalizeSlug(request.slug);
+  const hostname = request.host?.trim().toLowerCase();
+  if (!hostname || slug.length > SLUG_MAX || !SLUG_SHAPE.test(slug)) return { kind: "not_found" };
+
+  const link = await findLinkForRedirect(hostname, slug);
+  if (!link) return { kind: "not_found" };
+
+  if (link.flag === "blocked") return { kind: "blocked", slug };
+  if (link.status === "paused") return { kind: "paused", slug };
+  if (link.expiresAt && link.expiresAt.getTime() <= Date.now()) return { kind: "expired", slug };
+  if (link.flag === "warned" && !request.warningAccepted) return { kind: "warning", slug };
+  if (link.passwordHash && !request.unlocked) return { kind: "password", slug };
+
+  return {
+    kind: "redirect",
+    status: link.redirectStatus === 301 ? 301 : 302,
+    destination: link.destination,
+    link: { id: link.id, workspaceId: link.workspaceId, slug: link.slug },
+  };
+}

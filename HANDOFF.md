@@ -254,3 +254,11 @@ Stage 4 complete (pending user review).
   Links are `not_found`. `services/limits.ts` holds every limit; daily Link allowance (100, 500
   after 30 days) is consumed in the insert's transaction (failed attempts cost nothing, UTC day).
   Tags and Slug renames are not in Stage 5. Tests: 12 new (67 total).
+- [x] 5.5 `resolveRedirect` (service; one indexed hostname+Slug join; precedence blocked → paused
+  → expired → warning → password → redirect; gated outcomes carry the Slug only) and the root
+  `(public)/[slug]/route.ts` (GET+HEAD, exact 301/302, `Cache-Control: private, no-store`,
+  relative `Location` to `/{slug}/unlock|warning|blocked|unavailable|expired`; 404 via `notFound()`).
+  Paused Links get their own `unavailable` interstitial. Verified over HTTP with `next start` on
+  ruka_test. Latency (local, full HTTP through Next+Postgres, 300 req): p50 3.6 ms, p95 6.7 ms,
+  p99 10.3 ms, so no hot-Link cache (it would also delay pauses/blocks); recheck on Neon after
+  deploy. Tests: 13 new (80 total).

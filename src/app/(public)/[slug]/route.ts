@@ -1,0 +1,31 @@
+import { notFound } from "next/navigation";
+import type { NextRequest } from "next/server";
+import { resolveRedirect, type RedirectOutcome } from "@/server/services/redirects";
+
+// Short Links resolve here (ADR 0008). App routes always take precedence over this segment.
+const INTERSTITIAL: Record<Exclude<RedirectOutcome["kind"], "redirect" | "not_found">, string> = {
+  password: "unlock",
+  warning: "warning",
+  blocked: "blocked",
+  paused: "unavailable",
+  expired: "expired",
+};
+
+// Never cached by browsers or CDNs: edits, pauses and blocks must apply on the next click.
+const NO_STORE = { "Cache-Control": "private, no-store", "Referrer-Policy": "strict-origin-when-cross-origin" };
+
+async function handle(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const outcome = await resolveRedirect({ host: request.headers.get("host"), slug });
+
+  if (outcome.kind === "not_found") notFound();
+  if (outcome.kind === "redirect") {
+    return new Response(null, { status: outcome.status, headers: { ...NO_STORE, Location: outcome.destination } });
+  }
+  // Relative, so it resolves against whatever host the visitor used.
+  const location = `/${outcome.slug}/${INTERSTITIAL[outcome.kind]}`;
+  return new Response(null, { status: 302, headers: { ...NO_STORE, Location: location } });
+}
+
+export const GET = handle;
+export const HEAD = handle;
