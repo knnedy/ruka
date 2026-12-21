@@ -225,3 +225,13 @@ Stage 3 complete.
   `sign-in`, `sign-up`, `api` and every other top-level route.
 
 Stage 4 complete (pending user review).
+
+## Stage 5 log (core redirect path, tests, CI)
+
+- [x] 5.1 Vitest 5.1 (`vitest.config.mts`, native `resolve.tsconfigPaths`, `server-only` aliased to
+  an empty module). Global setup drops/creates the test DB (`TEST_DATABASE_URL`, else
+  `DATABASE_URL` renamed `ruka_test`; refuses names not ending `_test`) and runs migrations;
+  each test truncates all tables. Files run serially. `createMember()` signs up via Better Auth.
+  First tests: personal Workspace on sign-up; concurrent bootstrap creates exactly one. The race
+  test first passed even without the advisory lock (pool connections opened serially); it now
+  warms 5 connections and was verified to fail 3/3 without the lock and pass 3/3 with it.
