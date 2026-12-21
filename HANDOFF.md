@@ -143,3 +143,7 @@ Stage 2 complete.
   `SKIP_ENV_VALIDATION=1` bypasses it for builds without secrets. `drizzle.config.ts` loads env
   via `@next/env` (pinned to Next's version) and prefers `DATABASE_URL_DIRECT`. `.env.example` added.
   User's `.env` has only `DATABASE_URL`: needs BETTER_AUTH_SECRET, BETTER_AUTH_URL, NEXT_PUBLIC_SHORT_DOMAIN.
+- [x] 3.2 `db:migrate` now runs versioned migrations (`drizzle-kit migrate`, was `push`). Added
+  `db:reset` (tsx script; refuses any non-localhost host or NODE_ENV=production). Removed the
+  Linksy `0000` migration and `db:introspect`. Note: run pnpm with `< /dev/null`; pnpm 12 can
+  hang on an "agent skills awaiting approval" prompt (@tanstack/react-table).
