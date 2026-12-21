@@ -11,6 +11,8 @@ const schema = z.object({
   DEV_FAKE_GEO: z.string().optional(),
   // Vercel sends it as a bearer token to cron routes.
   CRON_SECRET: z.string().min(16).optional(),
+  // Where the local storage module keeps uploads (development; Vercel Blob replaces it later).
+  LOCAL_STORAGE_DIR: z.string().default(".storage"),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 });
 

@@ -16,6 +16,7 @@ export function testDatabaseUrl(nameOverride?: string) {
 
 // Values the app's env schema needs, fixed for tests.
 export const testEnv = {
+  LOCAL_STORAGE_DIR: `${process.env.TMPDIR ?? "/tmp"}/ruka-test-storage`,
   BETTER_AUTH_SECRET: "test-secret-test-secret-test-secret-0000",
   BETTER_AUTH_URL: "http://localhost:3000",
   NEXT_PUBLIC_SHORT_DOMAIN: "ruka.test",

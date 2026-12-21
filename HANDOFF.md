@@ -428,3 +428,12 @@ the editor with one Page and lists Pages when there are more (default from the p
   `/links?new=1` and `?edit=<id>` (row pencil): live destination + Slug checks, random name, tags,
   password, expiry, UTM builder, permanent redirect, custom preview, share-preview card and QR, ⌘↵;
   Slugs can't be renamed after creation (shared links keep working). Tests: 45 new (224); e2e 27.
+- [x] 7.3 Uploads. `server/storage` (put/get/delete/url; local disk under `LOCAL_STORAGE_DIR`,
+  default gitignored `.storage/`; keys `<workspace>/<uuid>.webp` only). `services/uploads.ts`:
+  PNG/JPEG/WebP only (no SVG: scripts), ≤5 MB, decoded with sharp (fakes rejected, ≤40 MP),
+  rotated, resized per purpose (avatar 400² crop, cover 1600×600, social 1200×630, others fit),
+  re-encoded to WebP 82 (drops EXIF/GPS), row in `uploads`. `GET /api/files/[...key]` (immutable,
+  nosniff, `default-src 'none'`); `POST /api/uploads` (session required, Content-Length checked
+  before reading, so Server Actions keep their 1 MB limit); `lib/upload-client.ts`. `sharp` 0.35.6
+  made a direct dependency (already installed via Next). Production note: Vercel has no persistent
+  disk, so uploads need the Vercel Blob swap (services phase) before deploy. Tests: 5 new (229).
