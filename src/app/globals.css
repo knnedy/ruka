@@ -121,3 +121,9 @@
     @apply font-sans;
   }
 }
+
+/* Animated Page backgrounds drift slowly; off under reduced motion (motion-safe). */
+@keyframes ruka-drift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}

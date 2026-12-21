@@ -1,5 +1,5 @@
 import { AA_TEXT, blend, contrast } from "@/lib/color/contrast";
-import type { PageBackground } from "./document";
+import type { PageBackground, PageDocument } from "./document";
 
 // Registries the Page document's `baseThemeId` and `fontId` are checked against.
 export const pageFonts = {
@@ -135,4 +135,19 @@ export function checkPageContrast(theme: Pick<PageThemePreset, "palette" | "back
   return pairs
     .map(([pair, fg, bg]) => ({ pair, ratio: Math.round(contrast(fg, bg) * 100) / 100 }))
     .filter((r) => r.ratio < AA_TEXT);
+}
+
+/** The preset with a document's overrides applied: what visitors actually see. */
+export function effectiveTheme(doc: PageDocument): PageThemePreset & { avatarShape: "circle" | "rounded" | "square" | "hidden" } {
+  const base = getPageTheme(doc.theme.baseThemeId);
+  const o = doc.theme.overrides ?? {};
+  return {
+    ...base,
+    palette: { ...base.palette, ...(o.palette?.light ?? {}) },
+    background: o.background ?? base.background,
+    buttonStyle: o.buttonStyle ?? base.buttonStyle,
+    buttonShape: o.buttonShape ?? base.buttonShape,
+    fontId: o.fontId && o.fontId in pageFonts ? (o.fontId as PageFontId) : base.fontId,
+    avatarShape: o.avatarShape ?? "circle",
+  };
 }

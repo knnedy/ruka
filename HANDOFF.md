@@ -437,3 +437,20 @@ the editor with one Page and lists Pages when there are more (default from the p
   before reading, so Server Actions keep their 1 MB limit); `lib/upload-client.ts`. `sharp` 0.35.6
   made a direct dependency (already installed via Next). Production note: Vercel has no persistent
   disk, so uploads need the Vercel Blob swap (services phase) before deploy. Tests: 5 new (229).
+- [x] 7.4a Bio pages: service and public page. `services/pages.ts`: create (Handle = Slug rules +
+  reserved words, unique, 3 per Workspace under an advisory lock), list, get (draft, published,
+  `hasChanges`), `saveDraft` (zod document; Link and image Blocks must belong to the Workspace;
+  returns contrast warnings, never blocks), publish (draft → published snapshot), discard (back to
+  published), rename, delete, `getPublishedPage`/`resolveRefs` (Link targets `/slug?via=<page>`,
+  inactive Links hidden; upload URLs). `readDocument` maps unknown theme/font IDs to defaults (the
+  Stage 3 seed used "default"; seed now uses "paper"). Analytics: `recordPageView` (+ rollups into
+  `daily_page_stats`), Clicks with `?via=<page>` get surface "page" + `via_page_id` (same Workspace
+  only) and add to the Page's daily clicks. `/@handle` renders `BioPage` (shared with the editor
+  preview): 12 themes + overrides (background kinds incl. pattern/mesh/image/animated, button
+  style/shape, font, avatar shape), list/grid/hero layouts, Link/Heading/Text/Social/Embed/Image
+  Blocks, featured, sensitive (tap to show), schedules, hidden, footer; embeds are click-to-play via
+  youtube-nocookie/Spotify/SoundCloud embed URLs; fonts self-hosted with next/font (no Google
+  requests from visitors); metadata from SEO settings; page view recorded in `after()`.
+  Deviation from spec #92: themes are complete looks (Night is dark, Paper is light) rather than
+  light/dark pairs; `palette.dark` overrides are stored but not applied yet. Tests: 10 new (239);
+  e2e: public Page journey with axe (29/29).

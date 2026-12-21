@@ -57,7 +57,7 @@ async function main() {
 
       const document = pageDocumentSchema.parse({
         profile: { displayName: "Dev User", bio: "Testing Ruka Pages locally." },
-        theme: { baseThemeId: "default" },
+        theme: { baseThemeId: "paper" },
         seo: { indexable: false },
         blocks: [
           { id: crypto.randomUUID(), type: "heading", text: "Links" },

@@ -75,3 +75,33 @@ export function reportsFor(slug: string) {
     return rows as { reason: string }[];
   });
 }
+
+// A published Page with the given document, inserted directly (the editor arrives with 7.4b).
+export function seedPage(page: { handle: string; workspaceId?: string; document: unknown }) {
+  return withClient(async (c) => {
+    const ws = page.workspaceId ?? (await c.query("insert into workspaces (name) values ('E2E pages') returning id")).rows[0].id;
+    const { rows } = await c.query(
+      "insert into pages (workspace_id, handle, name, draft, published, published_at) values ($1, $2, $2, $3, $3, now()) returning id",
+      [ws, page.handle, JSON.stringify(page.document)],
+    );
+    return { id: rows[0].id as string, workspaceId: ws as string };
+  });
+}
+
+export function linkIdFor(slug: string) {
+  return withClient(async (c) => (await c.query("select id from links where slug = $1", [slug])).rows[0]?.id as string);
+}
+
+export function pageEventsFor(handle: string) {
+  return withClient(async (c) => {
+    const { rows } = await c.query(
+      `select e.kind, e.surface from analytics_events e join pages p on p.id = coalesce(e.page_id, e.via_page_id) where p.handle = $1 order by e.occurred_at`,
+      [handle],
+    );
+    return rows as { kind: string; surface: string }[];
+  });
+}
+
+export function workspaceIdForLink(slug: string) {
+  return withClient(async (c) => (await c.query("select workspace_id from links where slug = $1", [slug])).rows[0]?.workspace_id as string);
+}

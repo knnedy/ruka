@@ -1,7 +1,7 @@
 import "server-only";
 import { sql } from "drizzle-orm";
 import type { Tx } from "@/server/data/workspaces";
-import { analyticsEvents, dailyLinkStats, dailyVisitors } from "@/server/db/schema";
+import { analyticsEvents, dailyLinkStats, dailyPageStats, dailyVisitors } from "@/server/db/schema";
 
 type Event = typeof analyticsEvents.$inferSelect;
 type Dimension = (typeof dailyLinkStats.$inferInsert)["dimension"];
@@ -60,6 +60,55 @@ export async function addClickToRollups(tx: Tx, event: Event, day: string) {
         clicks: sql`${dailyLinkStats.clicks} + excluded.clicks`,
         visitors: sql`${dailyLinkStats.visitors} + excluded.visitors`,
         botClicks: sql`${dailyLinkStats.botClicks} + excluded.bot_clicks`,
+      },
+    });
+}
+
+// A Click on a Page's Link button also counts toward that Page's daily total.
+export async function addPageClickToRollups(tx: Tx, event: Event, day: string) {
+  if (event.isOwner || event.isBot || !event.viaPageId) return;
+  await tx
+    .insert(dailyPageStats)
+    .values({ pageId: event.viaPageId, workspaceId: event.workspaceId, day, dimension: "total", value: "", clicks: 1 })
+    .onConflictDoUpdate({
+      target: [dailyPageStats.pageId, dailyPageStats.day, dailyPageStats.dimension, dailyPageStats.value],
+      set: { clicks: sql`${dailyPageStats.clicks} + 1` },
+    });
+}
+
+// Page views: same dimensions and visitor rule as Clicks, counted per Page.
+export async function addPageViewToRollups(tx: Tx, event: Event, day: string) {
+  if (event.isOwner || !event.pageId) return;
+  let firstVisitToday = false;
+  if (!event.isBot) {
+    const inserted = await tx
+      .insert(dailyVisitors)
+      .values({ subjectId: event.pageId, day, visitorKey: event.visitorKey })
+      .onConflictDoNothing()
+      .returning({ day: dailyVisitors.day });
+    firstVisitToday = inserted.length > 0;
+  }
+  const rows = dimensionValues(event)
+    .filter((pair): pair is [Dimension, string] => pair[1] !== null && pair[0] !== "surface")
+    .map(([dimension, value]) => ({
+      pageId: event.pageId!,
+      workspaceId: event.workspaceId,
+      day,
+      dimension,
+      value,
+      views: event.isBot ? 0 : 1,
+      visitors: firstVisitToday ? 1 : 0,
+      botViews: event.isBot ? 1 : 0,
+    }));
+  await tx
+    .insert(dailyPageStats)
+    .values(rows)
+    .onConflictDoUpdate({
+      target: [dailyPageStats.pageId, dailyPageStats.day, dailyPageStats.dimension, dailyPageStats.value],
+      set: {
+        views: sql`${dailyPageStats.views} + excluded.views`,
+        visitors: sql`${dailyPageStats.visitors} + excluded.visitors`,
+        botViews: sql`${dailyPageStats.botViews} + excluded.bot_views`,
       },
     });
 }
