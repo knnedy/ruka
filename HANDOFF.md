@@ -173,3 +173,8 @@ Stage 2 complete.
   clicks/views, visitors, bot counts; `daily_visitors` dedupes uniques per day (visitors are
   counted in every dimension on their first event that day, an accepted approximation);
   `visitor_key_secrets` one base64 secret per day (drizzle 0.45 has no bytea).
+- [x] 3.9 `drizzle/migrations/0000_init.sql`: 21 tables, 11 enums. `db:seed` (local-only) signs
+  up `dev@ruka.test` through Better Auth, then adds a Workspace, shared Domain from
+  `NEXT_PUBLIC_SHORT_DOMAIN`, 3 Links (one paused), a Retired slug `old`, a tag and a published
+  Page `dev`. Sign-up does not create a Workspace yet (Stage 5 service).
+- [ ] 3.10 User: add env vars, run `pnpm db:reset && pnpm db:migrate && pnpm db:seed`, sign in.
