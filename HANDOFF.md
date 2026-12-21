@@ -330,3 +330,11 @@ shell, 6.6 auth, 6.7 visitor pages + 404. Decisions: routes `/links` `/bio` `/qr
   outcome note on `docs/research/ui-direction.md`. Contrast measured: the prototype orange
   `#F2542D` fails as text and under white text (3.45, dark 2.84), so tokens add `brand-fill`
   `#D43C14` (white 4.71) and `brand-ink`; `muted` darkened to `#6B6B72` (4.89 on bg).
+- [x] 6.2 Tokens in `globals.css`: Ruka tokens (`bg`, `surface`, `sunken`, `hover`, `ink`, `ink-2`,
+  `line`, `line-2`, `brand`, `brand-fill`, `brand-ink`, `brand-soft`, `ok`, `warn`, `danger`) as
+  Tailwind colours, with shadcn's names mapped onto them so existing components keep working
+  (`primary` = ink, `muted-foreground` = muted, `ring` = ink, charts = brand/ink/line-2/ok/warn).
+  Light + `.dark`; radius scale 8–28px. Schibsted Grotesk via `next/font/google`
+  (`--font-schibsted`); `geist` removed. Checked in the built app: sign-in renders with the new
+  font and palette in light and dark. Found for 6.6: sign-in shows "Continue with Google" though
+  auth is email + password only for now.

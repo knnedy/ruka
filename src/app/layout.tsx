@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
-import { GeistSans } from "geist/font/sans";
+import { Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "sonner";
 
+const schibsted = Schibsted_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-schibsted",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Ruka",
   description:
-    "Ruka is a link management tool that helps you create beautiful and customizable link pages.",
+    "Short links, QR codes and a bio page, with stats that don't track people.",
   keywords: [
     "link management",
     "link shortener",
@@ -24,8 +30,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${GeistSans.className} antialiased`}>
+    <html lang="en" className={schibsted.variable} suppressHydrationWarning>
+      <body className="antialiased">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
