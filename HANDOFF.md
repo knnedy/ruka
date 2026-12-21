@@ -177,7 +177,10 @@ Stage 2 complete.
   up `dev@ruka.test` through Better Auth, then adds a Workspace, shared Domain from
   `NEXT_PUBLIC_SHORT_DOMAIN`, 3 Links (one paused), a Retired slug `old`, a tag and a published
   Page `dev`. Sign-up does not create a Workspace yet (Stage 5 service).
-- [ ] 3.10 User: add env vars, run `pnpm db:reset && pnpm db:migrate && pnpm db:seed`, sign in.
+- [x] 3.10 User added env vars, ran reset + migrate + seed, and signed in successfully.
+- [x] Removed `.env.example` (user's choice). Required vars are the zod schema in `src/lib/env.ts`.
+
+Stage 3 complete.
 - [x] Removed React Scan (`<script>` from unpkg in the root layout, ran in production for every
   visitor). If wanted for profiling later, load it only in development.
 
@@ -188,5 +191,7 @@ Stage 2 complete.
   import/export, settings, Workspace switcher. Placeholder `/dashboard` until then.
 - **Auth screens:** sign-in and sign-up redesigned in Stage 6 alongside the tokens, then extended
   with verification, forgot/reset password and Google sign-in in the services phase.
+- **Logo and favicon:** new Ruka logo and favicon later (current `favicon.ico` is Linksy's);
+  do it with the design system in Stage 6 or at the Stage 8 polish.
 - Both use impeccable for direction/critique/polish and emil-design-eng for motion; light and
   dark; prefers-reduced-motion respected.
