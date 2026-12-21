@@ -22,9 +22,8 @@ PostgreSQL + Drizzle ORM, Better Auth. Deployed on Vercel. Package manager: pnpm
 
 ## UI
 
-- New design system built from scratch: tokens in globals.css (@theme), documented in docs/design-system.md.
-- impeccable: design direction, critique, audit, polish. emil-design-eng: motion and interaction.
-- PRODUCT.md and DESIGN.md (from impeccable init) win if the skills disagree.
+- Design system "the arc": tokens in globals.css (@theme); docs/design-system.md is the source of truth (ADR 0011).
+- emil-design-eng for motion and interaction polish. The design doc wins if a skill disagrees.
 - Tailwind v4 canonical classes. Respect prefers-reduced-motion. Light and dark.
 
 ## Git

@@ -314,3 +314,19 @@ Stage 4 complete (pending user review).
   (`FormControl` wraps a div), so screen readers get unlabeled fields.
 
 Stage 5 complete (pending user review).
+
+## Stage 6 log (design system: "the arc")
+
+Direction chosen after five design rounds (Postmark, violet/lime, five concepts, then the arc);
+prototypes of all 14 screens in light, dark and phone: https://claude.ai/artifact/MPrQUCpyDC4LP3xCi7153m
+(sources in `../ruka-design/site`). Ruka is a portfolio project for now: no plans, limits or pricing
+copy. Approved plan: 6.1 docs, 6.2 tokens + fonts, 6.3 primitives, 6.4 Ruka components, 6.5 app
+shell, 6.6 auth, 6.7 visitor pages + 404. Decisions: routes `/links` `/bio` `/qr` `/stats` `/domains`
+`/settings` (`/dashboard` redirects); add qrcode-generator (replaces react-qr-code) and
+@axe-core/playwright; remove geist and react-icons; landing page deferred to Stage 8.
+
+- [x] 6.1 `docs/design-system.md` (tokens, type, arc rules, components, writing, motion, banned
+  "AI look"), ADR 0011, CLAUDE.md UI section now points at the design doc (impeccable dropped),
+  outcome note on `docs/research/ui-direction.md`. Contrast measured: the prototype orange
+  `#F2542D` fails as text and under white text (3.45, dark 2.84), so tokens add `brand-fill`
+  `#D43C14` (white 4.71) and `brand-ink`; `muted` darkened to `#6B6B72` (4.89 on bg).
