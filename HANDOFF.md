@@ -289,3 +289,7 @@ Stage 4 complete (pending user review).
   styling). Warning shows Destination + reason via `getWarning` (warned Links only) and a Continue
   action setting `ruka_continue` (path `/{slug}`, 10 min). Blocked never shows the Destination.
   Pages render 200 (Next pages can't set 410/451). HTTP-verified on ruka_test. Tests: 3 new.
+- [x] 5.8c `+` inspector (`services/inspector.ts`, page at `(public)/inspect/[slug]`, 60/min per
+  visitor): short URL, Destination and title (hidden for password and blocked), status, created
+  date, report form. `reportLink` (5/hour per visitor): one open report per visitor per Link via a
+  per-day pseudonymous `reporter_key`; no IP stored. HTTP-verified. Tests: 7 new (128 total).
