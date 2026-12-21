@@ -8,6 +8,7 @@ import { isUniqueViolation } from "@/server/db/errors";
 import { AppError } from "@/server/errors";
 import { requireRole } from "./access";
 import { getSharedDomain } from "./domains";
+import { checkDestinationShape, checkThreat } from "./safety";
 
 const generateSlug = customAlphabet(GENERATED_SLUG_ALPHABET, GENERATED_SLUG_LENGTH);
 const GENERATE_ATTEMPTS = 5;
@@ -23,23 +24,25 @@ function slugError(code: "invalid" | "conflict", message: string) {
   return new AppError(code, message, { slug: [message] });
 }
 
-// Temporary shape check; URL safety rules replace it in the next step.
-function checkDestination(destination: string) {
-  let url: URL;
-  try {
-    url = new URL(destination);
-  } catch {
-    throw new AppError("invalid", "Enter a full URL.", { destination: ["Enter a full URL."] });
-  }
-  if (url.protocol !== "https:" && url.protocol !== "http:") {
-    throw new AppError("invalid", "Use an http or https URL.", { destination: ["Use an http or https URL."] });
-  }
-  return url.toString();
+function destinationError(message: string) {
+  return new AppError("invalid", message, { destination: [message] });
+}
+
+async function vetDestination(raw: string) {
+  const shape = checkDestinationShape(raw);
+  if (!shape.ok) throw destinationError(shape.message);
+  const verdict = await checkThreat(shape.url);
+  if (verdict === "block") throw destinationError("That URL has been flagged as harmful.");
+  return {
+    destination: shape.url,
+    flag: verdict === "warn" ? ("warned" as const) : ("none" as const),
+    safetyCheckedAt: verdict === "unknown" ? null : new Date(),
+  };
 }
 
 export async function createLink(actor: Actor, input: CreateLinkInput) {
   await requireRole(actor, "editor");
-  const destination = checkDestination(input.destination);
+  const vetted = await vetDestination(input.destination);
   const domain = await getSharedDomain();
 
   const custom = input.slug === undefined ? undefined : normalizeSlug(input.slug);
@@ -58,7 +61,7 @@ export async function createLink(actor: Actor, input: CreateLinkInput) {
         workspaceId: actor.workspaceId,
         domainId: domain.id,
         slug,
-        destination,
+        ...vetted,
         title: input.title,
         description: input.description,
         createdById: actor.userId,

@@ -241,3 +241,10 @@ Stage 4 complete (pending user review).
   so a concurrent delete can't let a Retired slug be reissued; unique index backs "taken".
   `requireRole()` re-reads membership from the DB (editor+ to create). `getSharedDomain()` has no
   memo (a stale in-memory row broke after truncation; one indexed query instead). Tests: 20 new.
+- [x] 5.3 URL safety in `server/services/safety.ts` (server-only: uses `node:url` domainToUnicode).
+  Structural rules always block: http/https only, ≤2048 chars, no credentials, public host (no
+  IPs incl. decimal form, no localhost/.local/.internal/.test etc.), not Ruka's own hosts,
+  look-alike domains (mixed Latin/Cyrillic/Greek in a label, or all Latin-lookalike letters),
+  known shorteners. Stored normalised (lowercase host, punycode). Threat checker is pluggable
+  (`useThreatChecker`), local blocklist for now; block → rejected, warn → flag "warned",
+  unknown/throws → created with `safety_checked_at` null (fail open, recheck later). Tests: 33.
