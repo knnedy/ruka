@@ -180,3 +180,13 @@ Stage 2 complete.
 - [ ] 3.10 User: add env vars, run `pnpm db:reset && pnpm db:migrate && pnpm db:seed`, sign in.
 - [x] Removed React Scan (`<script>` from unpkg in the root layout, ran in production for every
   visitor). If wanted for profiling later, load it only in development.
+
+## Committed scope: screen redesigns (user request, 2026-12-21)
+
+- **Dashboard:** rebuilt from scratch on the new design system (Stage 6), not restyled Linksy
+  screens: Links list and editor, Link analytics, Pages and the split-view Page editor, QR,
+  import/export, settings, Workspace switcher. Placeholder `/dashboard` until then.
+- **Auth screens:** sign-in and sign-up redesigned in Stage 6 alongside the tokens, then extended
+  with verification, forgot/reset password and Google sign-in in the services phase.
+- Both use impeccable for direction/critique/polish and emil-design-eng for motion; light and
+  dark; prefers-reduced-motion respected.
