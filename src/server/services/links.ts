@@ -2,12 +2,22 @@ import "server-only";
 import { customAlphabet } from "nanoid";
 import { GENERATED_SLUG_ALPHABET, GENERATED_SLUG_LENGTH, normalizeSlug, slugProblem } from "@/lib/links/slug";
 import type { Actor } from "@/server/auth/session";
-import { insertLink, isSlugInUse, isSlugRetired, lockSlug } from "@/server/data/links";
+import { hashPassword } from "better-auth/crypto";
+import {
+  findWorkspaceLink,
+  insertLink,
+  isSlugInUse,
+  isSlugRetired,
+  lockSlug,
+  retireAndDeleteLink,
+  updateLinkRow,
+} from "@/server/data/links";
 import db from "@/server/db";
 import { isUniqueViolation } from "@/server/db/errors";
 import { AppError } from "@/server/errors";
 import { requireRole } from "./access";
 import { getSharedDomain } from "./domains";
+import { consumeDaily, dailyLinkAllowance } from "./limits";
 import { checkDestinationShape, checkThreat } from "./safety";
 
 const generateSlug = customAlphabet(GENERATED_SLUG_ALPHABET, GENERATED_SLUG_LENGTH);
@@ -57,6 +67,7 @@ export async function createLink(actor: Actor, input: CreateLinkInput) {
       await lockSlug(tx, domain.id, slug);
       if (await isSlugRetired(tx, domain.id, slug)) return "retired" as const;
       if (await isSlugInUse(tx, domain.id, slug)) return "taken" as const;
+      await consumeDaily(tx, actor.workspaceId, "links_created", await dailyLinkAllowance(tx, actor.workspaceId));
       return insertLink(tx, {
         workspaceId: actor.workspaceId,
         domainId: domain.id,
@@ -78,4 +89,68 @@ export async function createLink(actor: Actor, input: CreateLinkInput) {
     if (custom) throw slugError("conflict", "That Slug is taken.");
   }
   throw new AppError("conflict", "Couldn't generate a free Slug. Try again.");
+}
+
+export const LINK_PASSWORD_MIN = 4;
+export const LINK_PASSWORD_MAX = 128;
+
+export type UpdateLinkInput = {
+  destination?: string;
+  title?: string | null;
+  description?: string | null;
+  expiresAt?: Date | null;
+  password?: string | null;
+  redirectStatus?: 301 | 302;
+  previewTitle?: string | null;
+  previewDescription?: string | null;
+};
+
+async function requireWorkspaceLink(actor: Actor, id: string) {
+  const link = await findWorkspaceLink(db, actor.workspaceId, id);
+  if (!link) throw new AppError("not_found", "That Link doesn't exist.");
+  return link;
+}
+
+export async function getLink(actor: Actor, id: string) {
+  await requireRole(actor, "viewer");
+  return requireWorkspaceLink(actor, id);
+}
+
+export async function updateLink(actor: Actor, id: string, input: UpdateLinkInput) {
+  await requireRole(actor, "editor");
+  await requireWorkspaceLink(actor, id);
+
+  const { destination, password, expiresAt, ...rest } = input;
+  const values: Parameters<typeof updateLinkRow>[2] = { ...rest };
+  if (destination !== undefined) Object.assign(values, await vetDestination(destination));
+  if (expiresAt !== undefined) {
+    if (expiresAt && expiresAt.getTime() <= Date.now()) {
+      throw new AppError("invalid", "Choose an expiry in the future.", { expiresAt: ["Choose an expiry in the future."] });
+    }
+    values.expiresAt = expiresAt;
+  }
+  if (password !== undefined) {
+    if (password !== null && (password.length < LINK_PASSWORD_MIN || password.length > LINK_PASSWORD_MAX)) {
+      const message = `Use ${LINK_PASSWORD_MIN}–${LINK_PASSWORD_MAX} characters.`;
+      throw new AppError("invalid", message, { password: [message] });
+    }
+    values.passwordHash = password === null ? null : await hashPassword(password);
+  }
+  return db.transaction((tx) => updateLinkRow(tx, id, values));
+}
+
+export async function setLinkStatus(actor: Actor, id: string, status: "active" | "paused") {
+  await requireRole(actor, "editor");
+  await requireWorkspaceLink(actor, id);
+  return db.transaction((tx) => updateLinkRow(tx, id, { status }));
+}
+
+// The Slug is retired in the same transaction, so it can never be issued again (ADR 0004).
+export async function deleteLink(actor: Actor, id: string) {
+  await requireRole(actor, "editor");
+  const link = await requireWorkspaceLink(actor, id);
+  await db.transaction(async (tx) => {
+    await lockSlug(tx, link.domainId, link.slug);
+    await retireAndDeleteLink(tx, link);
+  });
 }

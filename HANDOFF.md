@@ -248,3 +248,9 @@ Stage 4 complete (pending user review).
   known shorteners. Stored normalised (lowercase host, punycode). Threat checker is pluggable
   (`useThreatChecker`), local blocklist for now; block → rejected, warn → flag "warned",
   unknown/throws → created with `safety_checked_at` null (fail open, recheck later). Tests: 33.
+- [x] 5.4 Link lifecycle: `getLink`, `updateLink` (re-vets Destination, future-only expiry, password
+  4–128 hashed with Better Auth's scrypt `hashPassword`, 301/302, previews), `setLinkStatus`,
+  `deleteLink` (Slug retired in the same transaction under the Slug lock). Other Workspaces'
+  Links are `not_found`. `services/limits.ts` holds every limit; daily Link allowance (100, 500
+  after 30 days) is consumed in the insert's transaction (failed attempts cost nothing, UTC day).
+  Tags and Slug renames are not in Stage 5. Tests: 12 new (67 total).

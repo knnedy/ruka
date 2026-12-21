@@ -1,7 +1,7 @@
 import "server-only";
 import { and, eq, sql } from "drizzle-orm";
 import { links, retiredSlugs } from "@/server/db/schema";
-import type { Tx } from "./workspaces";
+import type { Db, Tx } from "./workspaces";
 
 export type NewLink = typeof links.$inferInsert;
 
@@ -29,4 +29,22 @@ export async function isSlugInUse(tx: Tx, domainId: string, slug: string) {
 export async function insertLink(tx: Tx, values: NewLink) {
   const [link] = await tx.insert(links).values(values).returning();
   return link;
+}
+
+export async function findWorkspaceLink(client: Db | Tx, workspaceId: string, id: string) {
+  const [link] = await client
+    .select()
+    .from(links)
+    .where(and(eq(links.id, id), eq(links.workspaceId, workspaceId)));
+  return link;
+}
+
+export async function updateLinkRow(tx: Tx, id: string, values: Partial<NewLink>) {
+  const [link] = await tx.update(links).set(values).where(eq(links.id, id)).returning();
+  return link;
+}
+
+export async function retireAndDeleteLink(tx: Tx, link: { id: string; domainId: string; slug: string }) {
+  await tx.insert(retiredSlugs).values({ domainId: link.domainId, slug: link.slug }).onConflictDoNothing();
+  await tx.delete(links).where(eq(links.id, link.id));
 }
