@@ -11,4 +11,6 @@ export const serverEnv = {
   BETTER_AUTH_URL: BASE_URL,
   NEXT_PUBLIC_SHORT_DOMAIN: `localhost:${PORT}`,
   PORT: String(PORT),
+  // Many sign-ups from one IP in a few seconds would trip the 3-per-10s auth limit.
+  AUTH_RATE_LIMIT: "off",
 };

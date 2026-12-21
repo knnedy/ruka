@@ -9,6 +9,9 @@ import {
   type LinkSort,
   type LinkStatusFilter,
 } from "@/server/data/link-list";
+import { and, desc, eq } from "drizzle-orm";
+import db from "@/server/db";
+import { links } from "@/server/db/schema";
 import { requireRole } from "./access";
 
 export const LINKS_PAGE_SIZE = 50;
@@ -85,4 +88,16 @@ export async function getLinksSummary(actor: Actor, now = new Date()) {
 export async function listTags(actor: Actor) {
   await requireRole(actor, "viewer");
   return listWorkspaceTags(actor.workspaceId);
+}
+
+/** Links for pickers (Page editor): newest first, with whether each still redirects. */
+export async function listLinkOptions(actor: Actor, now = new Date()) {
+  await requireRole(actor, "viewer");
+  const rows = await db
+    .select({ id: links.id, slug: links.slug, destination: links.destination, status: links.status, expiresAt: links.expiresAt, flag: links.flag })
+    .from(links)
+    .where(and(eq(links.workspaceId, actor.workspaceId)))
+    .orderBy(desc(links.createdAt))
+    .limit(500);
+  return rows.map((l) => ({ id: l.id, slug: l.slug, destination: l.destination, active: l.status === "active" && l.flag !== "blocked" && !(l.expiresAt && l.expiresAt <= now) }));
 }

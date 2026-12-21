@@ -454,3 +454,19 @@ the editor with one Page and lists Pages when there are more (default from the p
   Deviation from spec #92: themes are complete looks (Night is dark, Paper is light) rather than
   light/dark pairs; `palette.dark` overrides are stored but not applied yet. Tests: 10 new (239);
   e2e: public Page journey with axe (29/29).
+- [x] 7.4b–c Page editor (content, design and settings in one commit; the editor needed all three).
+  `/bio`: claim a Page (address form), open the only Page, or list up to 3 with "New page".
+  `/bio/[id]` in a new `(editor)` route group (full screen, members only). `PageEditor`: autosave
+  ~1 s after the last change, only when the document validates (otherwise says what to fix), undo/
+  redo (buttons, ⌘Z/⇧⌘Z; history via a ref so updaters stay pure), Publish, Discard (confirm),
+  phone/desktop preview rendering `BioPage`. Content: photo, name, bio; Blocks with dnd-kit
+  (pointer + keyboard) plus Move up/down; Link Blocks pick a Link or shorten one inline; Heading,
+  Text, Social, Embed (validated, click-to-play note), Image (alt text, optional Link); featured,
+  sensitive, hidden, schedule. Async callbacks patch the latest Block (fixed a race that reset the
+  button text after an inline shorten). Design: 12 themes, background kinds, button style/shape,
+  font, colours, avatar shape, layout (+ cover photo), "Colours from my photo" (in-browser dominant
+  colour → AA-adjusted palette), live contrast notice. Settings: address and name, SEO, indexable,
+  footer, delete. Found: Better Auth limits sign-in/sign-up to 3 per 10 s per IP (default special
+  rule), which the growing e2e suite tripped; `AUTH_RATE_LIMIT=off` (env, e2e server only, ignored
+  when `VERCEL_ENV=production`). Deploy note: Better Auth's limiter is in-memory by default; use its
+  database storage on Vercel. e2e: editor journey (30/30).

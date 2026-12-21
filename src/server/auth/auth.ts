@@ -19,6 +19,8 @@ export const auth = betterAuth({
     minPasswordLength: PASSWORD_MIN,
     maxPasswordLength: PASSWORD_MAX,
   },
+  // The e2e suite signs up many users from one IP; production always keeps the limit.
+  rateLimit: env.AUTH_RATE_LIMIT === "off" && process.env.VERCEL_ENV !== "production" ? { enabled: false } : undefined,
   advanced: {
     database: {
       generateId: false,
