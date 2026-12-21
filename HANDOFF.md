@@ -217,3 +217,11 @@ Stage 3 complete.
   named "<first name>'s workspace"), `requireMember()` returns user, `Actor`, Workspace and
   memberships (cookie `ruka_workspace` trusted only if a member). Better Auth `user.create.after`
   bootstraps the Workspace; seed now uses it. Needs user check: new sign-up shows its Workspace.
+- [x] 4.5 Proxy is a cookie-presence check (`getSessionCookie`) on `/dashboard/*` only; no HTTP
+  session fetch, no `/@username` rewrite. `next.config` beforeFiles rewrites: `/@:handle` → `/p/:handle`,
+  `/:slug+` → `/inspect/:slug` (patterns verified with Next's path-to-regexp). Placeholder
+  `(public)/p/[handle]` and `(public)/inspect/[slug]` return 404. Removed `@better-fetch/fetch`
+  (Better Auth ships its own). Reserved Slugs/Handles must include `p`, `inspect`, `dashboard`,
+  `sign-in`, `sign-up`, `api` and every other top-level route.
+
+Stage 4 complete (pending user review).
