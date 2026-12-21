@@ -262,3 +262,12 @@ Stage 4 complete (pending user review).
   ruka_test. Latency (local, full HTTP through Next+Postgres, 300 req): p50 3.6 ms, p95 6.7 ms,
   p99 10.3 ms, so no hot-Link cache (it would also delay pauses/blocks); recheck on Neon after
   deploy. Tests: 13 new (80 total).
+- [x] 5.6 Click recording (`services/analytics.ts` + `server/analytics/{geo,bots,referrers,visitors}.ts`),
+  run from the route with `after()` and one retry. Stores Vercel country/region/city (decoded;
+  `DEV_FAKE_GEO=KE/30/Nairobi` outside production), device/browser/OS via Next's `userAgent()`,
+  referrer host + category (search/social/email/ai/other/direct; `utm_source=chatgpt.com` → ai),
+  UTM from the short URL, `?qr=1` → surface "qr". Visitor key = HMAC-SHA256(IP|UA|Workspace) under
+  a per-day secret; IP discarded. Bots stored flagged with a reason: HEAD, prefetch, empty UA,
+  extra preview/AI/monitor tokens, isbot. Owner visits detected from the session cookie inside
+  `after()` only (`disableRefresh`). Not yet: datacenter IP ranges (needs a maintained list).
+  HTTP-verified on ruka_test; p50 3.7 ms with recording. Tests: 24 new (104 total).

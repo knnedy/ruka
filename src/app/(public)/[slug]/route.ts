@@ -1,5 +1,7 @@
+import { after } from "next/server";
 import { notFound } from "next/navigation";
 import type { NextRequest } from "next/server";
+import { recordClickSafely } from "@/server/services/analytics";
 import { resolveRedirect, type RedirectOutcome } from "@/server/services/redirects";
 
 // Short Links resolve here (ADR 0008). App routes always take precedence over this segment.
@@ -20,6 +22,9 @@ async function handle(request: NextRequest, { params }: { params: Promise<{ slug
 
   if (outcome.kind === "not_found") notFound();
   if (outcome.kind === "redirect") {
+    // Recorded after the response is sent: the redirect never waits on analytics.
+    const visit = { method: request.method, url: request.url, headers: new Headers(request.headers) };
+    after(() => recordClickSafely({ link: outcome.link, request: visit }));
     return new Response(null, { status: outcome.status, headers: { ...NO_STORE, Location: outcome.destination } });
   }
   // Relative, so it resolves against whatever host the visitor used.
