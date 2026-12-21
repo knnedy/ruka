@@ -338,3 +338,11 @@ shell, 6.6 auth, 6.7 visitor pages + 404. Decisions: routes `/links` `/bio` `/qr
   (`--font-schibsted`); `geist` removed. Checked in the built app: sign-in renders with the new
   font and palette in light and dark. Found for 6.6: sign-in shows "Continue with Google" though
   auth is email + password only for now.
+- [x] 6.3 Primitives restyled on the tokens: Button (default = ink, new `brand` = `brand-fill` with
+  white text, outline, secondary, ghost, soft destructive, underlined link; 36px default, 32 sm,
+  44 lg; 2px ink focus ring with offset), Input (40px, surface, ink border + sunken halo on focus),
+  Badge (pill; new `live` with brand dot, `ok`, `warn`), Dialog (20px radius, line ring, float
+  shadow), Tabs (sunken track, surface active: also the segmented filter), Card (line ring, 20px
+  padding, bold 15.5px title), Switch (surface thumb). Checked in the built app on a throwaway
+  preview route (removed), light and dark. Label bug: `FormControl` puts the id on its direct
+  child, and the auth forms wrap an input group, so the fix lands in 6.6.
