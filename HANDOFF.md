@@ -346,3 +346,16 @@ shell, 6.6 auth, 6.7 visitor pages + 404. Decisions: routes `/links` `/bio` `/qr
   padding, bold 15.5px title), Switch (surface thumb). Checked in the built app on a throwaway
   preview route (removed), light and dark. Label bug: `FormControl` puts the id on its direct
   child, and the auth forms wrap an input group, so the fix lands in 6.6.
+- [x] 6.4 Ruka components (`src/components/ruka/`): `Logo`/`LogoMark`, `Arc` (decorative, or
+  labelled "goes to"), `SiteTile`, `LinkRow` (client; actions on hover and focus-within; status pill
+  only when set; collapses on phones), `QrCode`. Logic in `src/lib`: `color/contrast.ts` (WCAG
+  luminance, contrast, blend), `links/site-color.ts` (hostname → one of 10 tile colours, all ≥4.5
+  with white; `www.` ignored), `qr/render.ts` (qrcode-generator 2.0.4, error correction H, rounded
+  modules, rounded finders, centre cleared for the Ruka tile at <10% of dark modules; nothing cleared
+  from version 7 up, where the centre holds an alignment pattern), `pages/themes.ts` (registries:
+  12 themes, 6 fonts; `checkPageContrast` covers text, muted text, buttons by style incl. glass
+  blended over each gradient end, and avatar). Prototype colours for Ember, Dune and Lagoon failed
+  AA and were adjusted. Page document: `baseThemeId`/`fontId` now validated against the registries;
+  `buttonStyle` gains `glass` (JSON document, no migration). Removed unused `react-qr-code`.
+  Verified in the built app (light/dark) on a throwaway route; both styled QR codes decode with
+  jsQR at 192px and 96px. Tests: 24 new (157 total).

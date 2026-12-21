@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { pageFonts, pageThemes } from "./themes";
 
 // The Page document: the editor writes it as a draft; Publish copies it to the live snapshot.
 const hex = z.string().regex(/^#[0-9a-f]{6}$/i, { error: "Use a 6-digit hex colour" });
@@ -34,17 +35,19 @@ export const pageBackgroundSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("animated"), colors: z.array(hex).min(2).max(4) }),
 ]);
 
-// Theme and font IDs are checked against the registries from the design system (Stage 6).
+const themeIds = new Set<string>(pageThemes.map((t) => t.id));
+
+// Theme and font IDs must exist in the registries in ./themes (docs/design-system.md).
 export const pageThemeSchema = z.object({
-  baseThemeId: z.string().min(1).max(40),
+  baseThemeId: z.string().refine((id) => themeIds.has(id), { error: "Unknown theme" }),
   colorScheme: z.enum(["system", "light", "dark"]).default("system"),
   overrides: z
     .object({
       palette: z.object({ light: palette.partial(), dark: palette.partial() }).partial(),
       background: pageBackgroundSchema,
-      buttonStyle: z.enum(["fill", "outline", "soft", "shadow"]),
+      buttonStyle: z.enum(["fill", "outline", "soft", "shadow", "glass"]),
       buttonShape: z.enum(["square", "rounded", "pill"]),
-      fontId: z.string().min(1).max(40),
+      fontId: z.string().refine((id) => id in pageFonts, { error: "Unknown font" }),
       avatarShape: z.enum(["circle", "rounded", "square", "hidden"]),
       motion: z.enum(["full", "subtle", "none"]),
     })
