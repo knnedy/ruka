@@ -634,3 +634,10 @@ changed code, CI runs everything; no new UI tests until the app is complete.
   `domains` (claims, checks, default, root, absolute bio hrefs, removal, account deletion). Checked
   at 320–1440, light and dark, with a second signed-in device and real Host headers. e2e
   `settings.spec.ts` and `domains.spec.ts` added, not run.
+- [x] Jump menu (2026-12-23, user asked: the sidebar search did almost nothing). ⌘K / Ctrl K,
+  `/`, the sidebar box or the phone header's search button open it. It searches this Workspace's
+  Links (slug, destination, title; exact and prefix matches first) and link in bio Pages on the
+  server as you type (`services/jump.ts`, `jumpSearchAction`), shows recent Links when empty,
+  and offers Create (new link, new QR code via `/qr?new=1`, add a domain) and Go to. Enter opens;
+  ⌘/Ctrl+Enter copies a Link's short address. Stale answers are dropped and Enter waits for the
+  current results. Tests `jump.test.ts`; e2e `jump.spec.ts` added, not run.

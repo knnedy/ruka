@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import { Logo } from "@/components/ruka/logo";
 import { AccountMenu } from "./account-menu";
 import { SidebarNav } from "./sidebar-nav";
-import { SidebarSearch } from "./sidebar-search";
+import { JumpMenu } from "./jump-menu";
+import { MobileSearch, SidebarSearch } from "./sidebar-search";
 import { TabBar } from "./tab-bar";
 
 type Tag = { id: string; name: string; color: string | null; count: number };
@@ -27,11 +28,12 @@ export function AppShell({ user, workspace, linkCount, tags, children }: { user:
       <div className="flex min-h-0 flex-col md:py-2 md:pr-2">
         <header className="flex items-center gap-3 px-4 pt-3 md:hidden">
           <Link href="/links"><Logo className="text-xl" /></Link>
-          <div className="ml-auto"><AccountMenu name={user.name} detail={user.email} image={user.image} compact /></div>
+          <div className="ml-auto flex items-center gap-1"><MobileSearch /><AccountMenu name={user.name} detail={user.email} image={user.image} compact /></div>
         </header>
         <main className="min-h-0 flex-1 overflow-y-auto bg-surface pb-24 md:rounded-[14px] md:pb-0 md:shadow-[0_0_0_1px_var(--line),0_1px_2px_rgb(0_0_0/0.04)]">{children}</main>
       </div>
       <TabBar />
+      <JumpMenu />
     </div>
   );
 }

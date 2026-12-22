@@ -12,9 +12,9 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { DEFAULT_QR_STYLE } from "@/lib/qr/style";
 
 /** Pick a link, or paste one to shorten, and open its QR code in the designer. */
-export function NewQr({ links, codeIds, rangeQuery, label = "New QR code" }: { links: EditorLink[]; codeIds: string[]; rangeQuery: string; label?: string }) {
+export function NewQr({ links, codeIds, rangeQuery, label = "New QR code", startOpen = false }: { links: EditorLink[]; codeIds: string[]; rangeQuery: string; label?: string; startOpen?: boolean }) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   const [pending, start] = useTransition();
   const used = new Set(codeIds);
   const go = (id: string) => router.push(`/qr?${rangeQuery}code=${id}`, { scroll: false });

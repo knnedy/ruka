@@ -152,3 +152,15 @@ export async function listWorkspaceTags(workspaceId: string) {
     .groupBy(tags.id)
     .orderBy(asc(tags.name));
 }
+
+/** Links matching a few typed letters, exact Slug first; the newest when nothing is typed. */
+export async function searchLinkRows(workspaceId: string, term: string, limit: number) {
+  const like = `%${escapeLike(term)}%`;
+  return db
+    .select({ id: links.id, slug: links.slug, host: domains.hostname, destination: links.destination, title: links.title, previewTitle: links.previewTitle, hasQr: sql<boolean>`${links.qrStyle} is not null` })
+    .from(links)
+    .innerJoin(domains, eq(domains.id, links.domainId))
+    .where(and(eq(links.workspaceId, workspaceId), term ? or(ilike(links.slug, like), ilike(links.destination, like), ilike(links.title, like), ilike(links.previewTitle, like)) : undefined))
+    .orderBy(...(term ? [sql`${links.slug} = ${term.toLowerCase()} desc`, sql`${links.slug} ilike ${`${escapeLike(term)}%`} desc`, sql`length(${links.slug})`] : []), desc(links.createdAt))
+    .limit(limit);
+}

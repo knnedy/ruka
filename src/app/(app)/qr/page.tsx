@@ -44,7 +44,7 @@ export default async function QrCodesPage({ searchParams }: { searchParams: Prom
     <>
       <PageHeader
         title="QR codes"
-        actions={<NewQr links={options} codeIds={codes.map((x) => x.id)} rangeQuery={rangeQuery} />}
+        actions={<NewQr key={String(sp.new)} startOpen={sp.new === "1"} links={options} codeIds={codes.map((x) => x.id)} rangeQuery={rangeQuery} />}
         recap={codes.length === 0 ? "Every short link can be a QR code you style, print and track." : (
           <span className="text-[14px] text-ink-2">
             <b>{fmt(totals.scans)} {totals.scans === 1 ? "scan" : "scans"} in the last {RANGE_LABEL[range]}</b>
