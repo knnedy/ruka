@@ -519,3 +519,9 @@ changed code, CI runs everything; no new UI tests until the app is complete.
   shown in the toolbar), instead of a fixed 330px frame that needed scrolling; dnd-kit gets a stable
   `id` so its a11y IDs match between server and client (hydration warning). Checked on the built app
   at 1366×768 and 1440×900.
+- [x] Editor zoom and phone testing. Preview is a phone browser's visible area (390×760); Fit picks
+  the largest scale that fits (40–125%), and a toolbar control (−, menu with Fit/50–150%, +) overrides
+  it, saved per browser in localStorage (`useSyncExternalStore`, server renders Fit); the canvas
+  scrolls when zoomed past fit. Dev on a phone: `allowedDevOrigins` and Better Auth
+  `trustedOrigins` (development only) include this machine's LAN IPv4 addresses from
+  `lib/dev-origins.ts`, plus any in `DEV_ORIGINS` (comma-separated hostnames).

@@ -4,12 +4,15 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { env } from "@/lib/env";
+import { lanHosts } from "@/lib/dev-origins";
 import { ensurePersonalWorkspace } from "@/server/services/workspaces";
 import { PASSWORD_MAX, PASSWORD_MIN } from "@/lib/auth/password";
 
 export const auth = betterAuth({
   secret: env.BETTER_AUTH_SECRET,
   baseURL: env.BETTER_AUTH_URL,
+  // Dev only: sign-in from a phone on the LAN sends that address as its Origin.
+  trustedOrigins: env.NODE_ENV === "development" ? lanHosts().map((h) => `http://${h}:${new URL(env.BETTER_AUTH_URL).port || "3000"}`) : [],
   database: drizzleAdapter(db, {
     provider: "pg",
     usePlural: true,

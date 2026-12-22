@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { ArrowDown, ArrowUp, Check, Copy, ExternalLink, EyeOff, Laptop, Loader2, Palette, Redo2, Settings2, Smartphone, Trash2, Undo2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { ArrowDown, ArrowUp, Check, Copy, ExternalLink, EyeOff, Laptop, Loader2, Minus, Palette, Plus, Redo2, Settings2, Smartphone, Trash2, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "cn";
 import { discardDraftAction, publishPageAction, saveDraftAction } from "@/app/(app)/bio/actions";
 import { BioPage } from "@/components/bio/bio-page";
 import { LogoMark } from "@/components/ruka/logo";
 import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { siteHost } from "@/lib/links/site-color";
 import type { BlockStats } from "@/lib/pages/block-stats";
 import { pageDocumentSchema, type Block, type PageDocument } from "@/lib/pages/document";
@@ -64,9 +65,22 @@ function CanvasTools({ onMove, onDuplicate, onHide, onDelete }: { onMove: (by: n
   );
 }
 
-// The preview phone is a real phone screen, scaled down to fit the canvas like a design tool.
-const PHONE = { width: 390, height: 844, bezel: 10 };
-const CHROME = { x: 48, y: 120 };
+// The preview is a phone browser's visible area (390×760), scaled like a design tool canvas.
+const PHONE = { width: 390, height: 760, bezel: 10 };
+const CHROME = { x: 48, y: 112 };
+const ZOOMS = [0.5, 0.6, 0.75, 0.9, 1, 1.1, 1.25, 1.5];
+const ZOOM_KEY = "ruka.editor.zoom";
+type Zoom = "fit" | number;
+
+// The zoom choice lives in localStorage (per browser); the server always renders "fit".
+function subscribeZoom(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  window.addEventListener(ZOOM_KEY, onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(ZOOM_KEY, onChange);
+  };
+}
 
 function useFitScale(stage: React.RefObject<HTMLElement | null>) {
   const [scale, setScale] = useState<number | null>(null);
@@ -78,7 +92,7 @@ function useFitScale(stage: React.RefObject<HTMLElement | null>) {
       if (!width || !height) return;
       const w = PHONE.width + PHONE.bezel * 2;
       const h = PHONE.height + PHONE.bezel * 2;
-      setScale(Math.max(0.35, Math.min(1, (width - CHROME.x) / w, (height - CHROME.y) / h)));
+      setScale(Math.max(0.4, Math.min(1.25, (width - CHROME.x) / w, (height - CHROME.y) / h)));
     };
     fit();
     const observer = new ResizeObserver(fit);
@@ -113,7 +127,21 @@ export function PageEditor({ page, initial, links: initialLinks, images: initial
   const saveSeq = useRef(0);
   const screen = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLElement>(null);
-  const scale = useFitScale(stage);
+  const fit = useFitScale(stage);
+  const zoomRaw = useSyncExternalStore(subscribeZoom, () => localStorage.getItem(ZOOM_KEY) ?? "fit", () => "fit");
+  const zoom: Zoom = ZOOMS.includes(Number(zoomRaw)) ? Number(zoomRaw) : "fit";
+  const scale = fit === null ? null : zoom === "fit" ? fit : zoom;
+  const [zoomMenu, setZoomMenu] = useState(false);
+  const setZoom = (z: Zoom) => {
+    setZoomMenu(false);
+    localStorage.setItem(ZOOM_KEY, String(z));
+    window.dispatchEvent(new Event(ZOOM_KEY));
+  };
+  const stepZoom = (dir: 1 | -1) => {
+    const current = scale ?? 1;
+    const next = dir > 0 ? ZOOMS.find((z) => z > current + 0.001) : [...ZOOMS].reverse().find((z) => z < current - 0.001);
+    if (next) setZoom(next);
+  };
 
   const docRef = useRef(initial);
   const commit = useCallback((next: PageDocument) => {
@@ -347,20 +375,43 @@ export function PageEditor({ page, initial, links: initialLinks, images: initial
           <Outline doc={doc} update={update} selection={selection} onSelect={select} onAdd={addBlock} links={links} images={images} stats={stats} handle={handle} />
         </aside>
 
-        <main ref={stage} aria-label="Preview" className={cn("relative min-h-0 flex-col items-center justify-center overflow-hidden rounded-[14px] shadow-[inset_0_0_0_1px_var(--line)]", view === "preview" ? "flex" : "hidden lg:flex")} style={{ background: "radial-gradient(var(--line-2) 1px, transparent 1.2px) 0 0 / 16px 16px, var(--bg)" }}>
+        <main ref={stage} aria-label="Preview" className={cn("relative min-h-0 overflow-hidden rounded-[14px] [container-type:size] shadow-[inset_0_0_0_1px_var(--line)]", view === "preview" ? "block" : "hidden lg:block")} style={{ background: "radial-gradient(var(--line-2) 1px, transparent 1.2px) 0 0 / 16px 16px, var(--bg)" }}>
           <div className="absolute top-3 left-1/2 z-10 flex -translate-x-1/2 gap-0.5 rounded-[11px] bg-surface p-1 shadow-[0_0_0_1px_var(--line),0_8px_24px_-14px_rgb(0_0_0/0.25)]" role="group" aria-label="Preview size">
             {(["phone", "desktop"] as const).map((d) => (
               <button key={d} type="button" aria-pressed={device === d} onClick={() => setDevice(d)} aria-label={d === "phone" ? "Phone preview" : "Desktop preview"} className={cn("grid h-[26px] w-[30px] place-items-center rounded-[7px] text-muted-foreground hover:text-ink", device === d && "bg-sunken text-ink")}>
                 {d === "phone" ? <Smartphone className="size-[15px]" /> : <Laptop className="size-[15px]" />}
               </button>
             ))}
-            {device === "phone" && scale !== null && <span className="grid place-items-center border-l border-line pr-1.5 pl-2 text-[12px] font-semibold text-muted-foreground tabular-nums" title="Shown smaller to fit; visitors see it full size">{Math.round(scale * 100)}%</span>}
+            {device === "phone" && scale !== null && (
+              <span className="ml-0.5 flex items-center border-l border-line pl-1">
+                <button type="button" onClick={() => stepZoom(-1)} disabled={scale <= ZOOMS[0]} aria-label="Zoom out" className="grid h-[26px] w-6 place-items-center rounded-[7px] text-muted-foreground hover:text-ink disabled:opacity-40"><Minus className="size-3.5" /></button>
+                <Popover open={zoomMenu} onOpenChange={setZoomMenu}>
+                  <PopoverTrigger render={<button type="button" aria-label="Zoom" className="h-[26px] min-w-[52px] rounded-[7px] px-1.5 text-[12px] font-semibold text-ink-2 tabular-nums hover:bg-sunken" />}>
+                    {Math.round(scale * 100)}%
+                  </PopoverTrigger>
+                  <PopoverContent align="center" className="w-44 gap-0 p-1">
+                    <button type="button" onClick={() => setZoom("fit")} className="flex h-8 items-center justify-between rounded-md px-2 text-left text-[13px] hover:bg-hover">
+                      Fit to screen<span className="text-[12px] text-muted-foreground tabular-nums">{Math.round((fit ?? 1) * 100)}%</span>
+                    </button>
+                    <div className="my-1 h-px bg-line" />
+                    {ZOOMS.map((z) => (
+                      <button key={z} type="button" onClick={() => setZoom(z)} className="flex h-8 items-center justify-between rounded-md px-2 text-left text-[13px] tabular-nums hover:bg-hover">
+                        {Math.round(z * 100)}%{zoom === z && <Check className="size-3.5" aria-hidden />}
+                      </button>
+                    ))}
+                  </PopoverContent>
+                </Popover>
+                <button type="button" onClick={() => stepZoom(1)} disabled={scale >= ZOOMS[ZOOMS.length - 1]} aria-label="Zoom in" className="grid h-[26px] w-6 place-items-center rounded-[7px] text-muted-foreground hover:text-ink disabled:opacity-40"><Plus className="size-3.5" /></button>
+              </span>
+            )}
           </div>
+          <div className="no-scrollbar absolute inset-0 overflow-auto">
+          <div className="flex min-h-full min-w-fit items-center justify-center px-6 pt-14 pb-14">
           {(() => {
             const page = <BioPage doc={doc} refs={refs} preview selection={{ selected: selection.kind === "block" ? selection.id : selection.kind === "profile" ? "profile" : null, onSelect: (target) => select(target === "profile" ? { kind: "profile" } : { kind: "block", id: target }), tools }} />;
             if (device === "desktop") {
               return (
-                <div className="mt-6 h-[calc(100%-112px)] w-[calc(100%-48px)] max-w-[1000px] shrink-0 rounded-2xl bg-[#0e0e10] p-2 shadow-[0_40px_80px_-30px_rgb(0_0_0/0.45)]">
+                <div className="h-[calc(100cqh-112px)] w-full max-w-[1000px] shrink-0 rounded-2xl bg-[#0e0e10] p-2 shadow-[0_40px_80px_-30px_rgb(0_0_0/0.45)]">
                   <div ref={screen} className="no-scrollbar h-full overflow-y-auto rounded-lg">{page}</div>
                 </div>
               );
@@ -369,13 +420,15 @@ export function PageEditor({ page, initial, links: initialLinks, images: initial
             const w = PHONE.width + PHONE.bezel * 2;
             const h = PHONE.height + PHONE.bezel * 2;
             return (
-              <div className={cn("relative mt-6 shrink-0", scale === null && "invisible")} style={{ width: w * s, height: h * s }}>
+              <div className={cn("relative shrink-0", scale === null && "invisible")} style={{ width: w * s, height: h * s }}>
                 <div className="absolute top-0 left-0 origin-top-left rounded-[56px] bg-[#0e0e10] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.45),inset_0_0_0_1px_rgb(255_255_255/0.08)]" style={{ width: w, height: h, padding: PHONE.bezel, transform: `scale(${s})` }}>
                   <div ref={screen} className="no-scrollbar h-full overflow-y-auto rounded-[46px]">{page}</div>
                 </div>
               </div>
             );
           })()}
+          </div>
+          </div>
           <div className="absolute bottom-3 left-1/2 flex h-8 -translate-x-1/2 items-center gap-2 rounded-full bg-surface pr-1 pl-3 text-[12.5px] font-semibold whitespace-nowrap shadow-[0_0_0_1px_var(--line)]">
             <span><span className="font-normal text-muted-foreground">{host}/</span>@{handle}</span>
             {published ? <span className="flex items-center gap-1 text-[12px] text-ok"><Check className="size-3" aria-hidden />Live</span> : <span className="text-[12px] text-muted-foreground">Not published</span>}
