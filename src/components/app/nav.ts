@@ -2,7 +2,7 @@ import { GearIcon, GlobeIcon, LinksIcon, PageIcon, QrIcon, StatsIcon } from "@/c
 
 export const mainNav = [
   { label: "Links", href: "/links", icon: LinksIcon },
-  { label: "Pages", href: "/bio", icon: PageIcon },
+  { label: "Link in bio", href: "/bio", icon: PageIcon },
   { label: "QR codes", href: "/qr", icon: QrIcon },
   { label: "Stats", href: "/stats", icon: StatsIcon },
 ] as const;

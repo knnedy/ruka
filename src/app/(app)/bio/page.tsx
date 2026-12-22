@@ -15,7 +15,7 @@ import { requireMember } from "@/server/auth/session";
 import { LIMITS } from "@/server/services/limits";
 import { listPageSummaries } from "@/server/services/pages";
 
-export const metadata: Metadata = { title: "Pages · Ruka" };
+export const metadata: Metadata = { title: "Link in bio · Ruka" };
 
 const PHONE = { width: 390, height: 760, bezel: 9 };
 
@@ -60,13 +60,16 @@ function Metric({ label, value, previous }: { label: string; value: number; prev
 }
 
 function Spark({ week }: { week: PageWeek }) {
-  if (week.views === 0) return null;
+  if (week.views === 0) return <div className="ml-auto self-end text-[12px] text-muted-foreground">Last 7 days</div>;
   const max = Math.max(1, ...week.dailyViews);
   return (
-    <div className="ml-auto flex h-8 items-end gap-[3px]" aria-hidden>
+    <div className="ml-auto flex flex-col items-end gap-1">
+    <span className="text-[11.5px] text-muted-foreground">Last 7 days</span>
+    <div className="flex h-8 items-end gap-[3px]" aria-hidden>
       {week.dailyViews.map((n, i) => (
         <i key={i} className={cn("block w-[7px] rounded-t-[2px] rounded-b-[1px]", i === week.dailyViews.length - 1 ? "bg-brand" : "bg-line-2")} style={{ height: `${Math.max(10, (n / max) * 100)}%` }} />
       ))}
+    </div>
     </div>
   );
 }
@@ -111,7 +114,7 @@ export default async function PagesPage() {
     const sample = sampleDocument(user.name);
     return (
       <div className={pageFontVariables}>
-        <PageHeader title="Pages" />
+        <PageHeader title="Link in bio" />
         <PageBody>
           <section className="grid items-center gap-10 overflow-hidden rounded-[18px] bg-surface p-6 shadow-[0_0_0_1px_var(--line)] md:grid-cols-[minmax(0,1fr)_auto] md:p-10">
             <div className="max-w-[480px]">
@@ -130,16 +133,16 @@ export default async function PagesPage() {
 
   return (
     <div className={pageFontVariables}>
-      <PageHeader title="Pages" recap="Each page lives at its own address and shows the links you choose." actions={canAdd ? <NewPageDialog host={host} variant="button" /> : undefined} />
+      <PageHeader title="Link in bio" recap="Each page lives at its own address. Put it in your bio and every link on it is counted." actions={canAdd ? <NewPageDialog host={host} variant="button" /> : undefined} />
       <PageBody>
         <ul className="grid gap-4 xl:grid-cols-2">
           {pages.map((p) => {
             const url = `${host}/@${p.handle}`;
             const published = p.publishedAt !== null;
             return (
-              <li key={p.id} className="group flex overflow-hidden rounded-[14px] bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.04),0_0_0_1px_var(--line)]">
+              <li key={p.id} className="group @container flex overflow-hidden rounded-[14px] bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.04),0_0_0_1px_var(--line)]">
                 {/* The preview holds the page's own <a> buttons, so the link sits over it, not around it. */}
-                <div className="relative hidden w-[200px] shrink-0 items-center justify-center border-r border-line py-5 sm:flex" style={{ background: "radial-gradient(var(--line-2) 1px, transparent 1.2px) 0 0 / 14px 14px, var(--bg)" }}>
+                <div className="relative hidden w-[200px] shrink-0 items-center justify-center border-r border-line py-5 @[34rem]:flex" style={{ background: "radial-gradient(var(--line-2) 1px, transparent 1.2px) 0 0 / 14px 14px, var(--bg)" }}>
                   <div className="transition-transform duration-200 ease-out group-hover:-translate-y-1 motion-reduce:transform-none">
                     <MiniPhone doc={p.draft} refs={p.refs} scale={0.36} />
                   </div>
@@ -156,14 +159,14 @@ export default async function PagesPage() {
                     <span className="min-w-0 flex-1 truncate"><span className="text-muted-foreground">{host}/</span><b className="font-semibold">@{p.handle}</b></span>
                     <CopyAddress url={`https://${url}`} label={`${p.name}'s address`} />
                   </div>
-                  <dl className="flex items-end gap-6">
-                    <Metric label="Views · 7 days" value={p.week.views} previous={p.week.previousViews} />
-                    <Metric label="Clicks · 7 days" value={p.week.clicks} previous={p.week.previousClicks} />
+                  <dl className="flex flex-wrap items-end gap-x-6 gap-y-3">
+                    <Metric label="Views" value={p.week.views} previous={p.week.previousViews} />
+                    <Metric label="Clicks" value={p.week.clicks} previous={p.week.previousClicks} />
                     <Spark week={p.week} />
                   </dl>
                   <p className="flex min-w-0 items-center gap-2 text-[13px] text-muted-foreground">
                     {p.topLink ? (
-                      <><TrendingUp className="size-4 shrink-0 text-brand" aria-hidden /><span className="shrink-0">Most clicked:</span><b className="min-w-0 truncate font-semibold text-ink">{p.topLink.label}</b><span className="shrink-0">{compactCount(p.topLink.clicks)} clicks</span></>
+                      <><TrendingUp className="size-4 shrink-0 self-start mt-px text-brand" aria-hidden /><span className="line-clamp-2 min-w-0">Most clicked: <b className="font-semibold text-ink">{p.topLink.label}</b> · {compactCount(p.topLink.clicks)} clicks</span></>
                     ) : published ? "No clicks this week yet. Share the address to get some." : "Publish it to put it live at its address."}
                   </p>
                   <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-line pt-3">

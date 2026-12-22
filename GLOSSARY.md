@@ -59,8 +59,9 @@ _Avoid_: Smart QR, tracked QR
 
 **Page**:
 A public page owned by a **Workspace** that presents **Blocks**, reached at `/@` plus its
-**Handle** on the shared **Domain** or at the root of a custom **Domain**.
-_Avoid_: Profile, bio link, link-in-bio, landing page, Linktree
+**Handle** on the shared **Domain** or at the root of a custom **Domain**. In the interface the
+section is called "Link in bio" (decided 2026-12-22); code and docs keep **Page**.
+_Avoid_: Profile, bio link, landing page, Linktree
 
 **Handle**:
 The unique name in a **Page**'s address on the shared **Domain**.

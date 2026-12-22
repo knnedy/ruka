@@ -19,6 +19,9 @@ import { BlockInspector, InspectorShell, ProfileInspector } from "./inspector";
 import { Outline } from "./outline";
 import { SettingsPanel } from "./settings-panel";
 
+const viewTab = "h-8 flex-1 rounded-[7px] text-[13px] font-semibold text-muted-foreground";
+const viewTabOn = "bg-surface text-ink shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_var(--line)]";
+
 export type EditorLink = { id: string; slug: string; destination: string; active: boolean };
 export type Selection = { kind: "profile" } | { kind: "design" } | { kind: "settings" } | { kind: "block"; id: string };
 export type EditorProps = {
@@ -335,8 +338,8 @@ export function PageEditor({ page, initial, links: initialLinks, images: initial
       <header className="flex min-w-0 items-center gap-2.5 px-3">
         <Link href="/links" aria-label="Back to your workspace" title="Back to your workspace" className="rounded-md p-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"><LogoMark className="h-[19px] w-[26px]" /></Link>
         <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 font-semibold text-muted-foreground">
-          <Link href="/bio" className="shrink-0 hover:text-ink">Pages</Link>
-          <span aria-hidden>/</span>
+          <Link href="/bio" className="shrink-0 hover:text-ink max-sm:sr-only">Link in bio</Link>
+          <span aria-hidden className="max-sm:hidden">/</span>
           <span className="truncate text-ink">{page.name}</span>
         </nav>
         <span role="status" className={cn("hidden min-w-0 items-center gap-1.5 text-[12.5px] md:flex", invalid ? "text-danger" : "text-muted-foreground")} title={invalid ? status.message : undefined}>
@@ -345,7 +348,7 @@ export function PageEditor({ page, initial, links: initialLinks, images: initial
         </span>
         <div className="ml-auto flex shrink-0 items-center gap-1">
           <Button size="icon-sm" variant="ghost" onClick={undo} disabled={!past.length} aria-label="Undo" title="Undo (Ctrl+Z)"><Undo2 /></Button>
-          <Button size="icon-sm" variant="ghost" onClick={redo} disabled={!future.length} aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><Redo2 /></Button>
+          <Button size="icon-sm" variant="ghost" className="max-[359px]:hidden" onClick={redo} disabled={!future.length} aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><Redo2 /></Button>
           {published && unpublished && (confirmDiscard ? (
             <span className="flex items-center gap-1">
               <Button size="sm" variant="destructive" onClick={discard}>Discard changes</Button>
@@ -357,25 +360,30 @@ export function PageEditor({ page, initial, links: initialLinks, images: initial
           {published && <Button variant="outline" size="sm" className="hidden sm:inline-flex" render={<a href={`/@${handle}`} target="_blank" rel="noopener" />} nativeButton={false}><ExternalLink />View</Button>}
           <Button variant="brand" size="sm" onClick={publish} disabled={publishing || (!unpublished && published) || status.kind === "invalid"}>
             {publishing && <Loader2 className="animate-spin" aria-hidden />}
-            {published ? "Publish changes" : "Publish"}
+            {published ? <>Publish<span className="max-sm:hidden"> changes</span></> : "Publish"}
           </Button>
         </div>
       </header>
 
-      <div className="flex gap-0.5 rounded-[10px] bg-sunken p-[3px] mx-2 mb-2 lg:hidden" role="group" aria-label="Editor view">
+      {/* Phones get three views; tablets show the outline and the inspector together, so two. */}
+      <div className="mx-2 mb-2 flex gap-0.5 rounded-[10px] bg-sunken p-[3px] md:hidden" role="group" aria-label="Editor view">
         {(["outline", "edit", "preview"] as const).map((v) => (
-          <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={cn("h-8 flex-1 rounded-[7px] text-[13px] font-semibold text-muted-foreground", view === v && "bg-surface text-ink shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_var(--line)]")}>
+          <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={cn(viewTab, view === v && viewTabOn)}>
             {{ outline: "Page", edit: "Edit", preview: "Preview" }[v]}
           </button>
         ))}
       </div>
+      <div className="mx-2 mb-2 hidden gap-0.5 rounded-[10px] bg-sunken p-[3px] md:flex lg:hidden" role="group" aria-label="Editor view">
+        <button type="button" aria-pressed={view !== "preview"} onClick={() => setView("edit")} className={cn(viewTab, view !== "preview" && viewTabOn)}>Edit</button>
+        <button type="button" aria-pressed={view === "preview"} onClick={() => setView("preview")} className={cn(viewTab, view === "preview" && viewTabOn)}>Preview</button>
+      </div>
 
-      <div className="grid min-h-0 gap-2 px-2 pb-2 lg:grid-cols-[264px_minmax(0,1fr)_324px] xl:grid-cols-[280px_minmax(0,1fr)_344px]">
-        <aside aria-label="Page outline" className={cn(panel, view === "outline" ? "flex" : "hidden lg:flex")}>
+      <div className="grid min-h-0 gap-2 px-2 pb-2 md:grid-cols-[264px_minmax(0,1fr)] lg:grid-cols-[264px_minmax(0,1fr)_324px] xl:grid-cols-[280px_minmax(0,1fr)_344px]">
+        <aside aria-label="Page outline" className={cn(panel, view === "outline" ? "flex" : view === "edit" ? "hidden md:flex" : "hidden lg:flex")}>
           <Outline doc={doc} update={update} selection={selection} onSelect={select} onAdd={addBlock} links={links} images={images} stats={stats} handle={handle} />
         </aside>
 
-        <main ref={stage} aria-label="Preview" className={cn("relative min-h-0 overflow-hidden rounded-[14px] [container-type:size] shadow-[inset_0_0_0_1px_var(--line)]", view === "preview" ? "block" : "hidden lg:block")} style={{ background: "radial-gradient(var(--line-2) 1px, transparent 1.2px) 0 0 / 16px 16px, var(--bg)" }}>
+        <main ref={stage} aria-label="Preview" className={cn("relative min-h-0 overflow-hidden rounded-[14px] [container-type:size] shadow-[inset_0_0_0_1px_var(--line)]", view === "preview" ? "block md:col-span-2 lg:col-span-1" : "hidden lg:block")} style={{ background: "radial-gradient(var(--line-2) 1px, transparent 1.2px) 0 0 / 16px 16px, var(--bg)" }}>
           <div className="absolute top-3 left-1/2 z-10 flex -translate-x-1/2 gap-0.5 rounded-[11px] bg-surface p-1 shadow-[0_0_0_1px_var(--line),0_8px_24px_-14px_rgb(0_0_0/0.25)]" role="group" aria-label="Preview size">
             {(["phone", "desktop"] as const).map((d) => (
               <button key={d} type="button" aria-pressed={device === d} onClick={() => setDevice(d)} aria-label={d === "phone" ? "Phone preview" : "Desktop preview"} className={cn("grid h-[26px] w-[30px] place-items-center rounded-[7px] text-muted-foreground hover:text-ink", device === d && "bg-sunken text-ink")}>
@@ -436,7 +444,7 @@ export function PageEditor({ page, initial, links: initialLinks, images: initial
           </div>
         </main>
 
-        <aside aria-label="Inspector" className={cn(panel, view === "edit" ? "flex" : "hidden lg:flex")}>{inspector}</aside>
+        <aside aria-label="Inspector" className={cn(panel, view === "edit" ? "flex" : view === "outline" ? "hidden md:flex" : "hidden lg:flex")}>{inspector}</aside>
       </div>
     </div>
   );

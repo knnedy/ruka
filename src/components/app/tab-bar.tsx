@@ -8,7 +8,7 @@ import { isCurrent } from "./nav";
 
 const tabs = [
   { label: "Links", href: "/links", icon: LinksIcon },
-  { label: "Pages", href: "/bio", icon: PageIcon },
+  { label: "Link in bio", href: "/bio", icon: PageIcon },
   null,
   { label: "Stats", href: "/stats", icon: StatsIcon },
   { label: "Settings", href: "/settings", icon: GearIcon },

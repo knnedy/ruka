@@ -561,3 +561,10 @@ changed code, CI runs everything; no new UI tests until the app is complete.
   expired page) get their border. New tokens `chart-bar`, `chart-prev` (design doc updated).
   Unit + service tests pass (`link-stats`, `link-details`); e2e spec added to `links.spec.ts`, not run.
   Old `getLinkStats` (rollups) stays for 7.7 workspace Stats.
+- [x] "Pages" renamed "Link in bio" in the sidebar, tab bar, overview, editor breadcrumb and the
+  first-link card (user's choice; URL `/bio` now matches). GLOSSARY: **Page** stays the code term,
+  the interface says "Link in bio". Small screens: overview cards size by container query (preview
+  only when the card is 34rem+; labels "Views"/"Clicks" with "Last 7 days" said once; most-clicked
+  wraps to two lines); editor on tablets (md) shows outline and inspector side by side with an
+  Edit/Preview switch, phones keep Page/Edit/Preview; phone top bar shows only the page name and
+  "Publish". Checked on the built app at 320, 375, 600, 768 and 1024 px, no horizontal overflow.
