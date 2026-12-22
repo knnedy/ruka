@@ -525,3 +525,7 @@ changed code, CI runs everything; no new UI tests until the app is complete.
   scrolls when zoomed past fit. Dev on a phone: `allowedDevOrigins` and Better Auth
   `trustedOrigins` (development only) include this machine's LAN IPv4 addresses from
   `lib/dev-origins.ts`, plus any in `DEV_ORIGINS` (comma-separated hostnames).
+- [x] Bio navigation fix: `/bio` no longer redirects to the editor when there's one Page (the
+  editor's links to `/bio` bounced straight back, trapping people in the editor). The editor logo
+  now goes to the workspace (`/links`) and "Bio pages" to the overview, on phones too. The overview
+  page itself still has its old plain design.

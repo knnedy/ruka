@@ -333,10 +333,10 @@ export function PageEditor({ page, initial, links: initialLinks, images: initial
   return (
     <div className="grid h-dvh grid-rows-[52px_auto_minmax(0,1fr)] bg-bg lg:grid-rows-[52px_minmax(0,1fr)]">
       <header className="flex min-w-0 items-center gap-2.5 px-3">
-        <Link href="/bio" aria-label="All bio pages" className="rounded-md p-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"><LogoMark className="h-[19px] w-[26px]" /></Link>
+        <Link href="/links" aria-label="Back to your workspace" title="Back to your workspace" className="rounded-md p-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"><LogoMark className="h-[19px] w-[26px]" /></Link>
         <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 font-semibold text-muted-foreground">
-          <Link href="/bio" className="hidden hover:text-ink sm:inline">Bio pages</Link>
-          <span className="hidden sm:inline" aria-hidden>/</span>
+          <Link href="/bio" className="shrink-0 hover:text-ink">Bio pages</Link>
+          <span aria-hidden>/</span>
           <span className="truncate text-ink">{page.name}</span>
         </nav>
         <span role="status" className={cn("hidden min-w-0 items-center gap-1.5 text-[12.5px] md:flex", invalid ? "text-danger" : "text-muted-foreground")} title={invalid ? status.message : undefined}>

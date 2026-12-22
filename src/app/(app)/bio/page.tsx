@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { PageBody, PageHeader } from "@/components/app/app-shell";
 import { CreatePageForm } from "@/components/bio/create-page-form";
@@ -16,7 +15,6 @@ export default async function BioPagesPage() {
   const { actor, user } = await requireMember();
   const pages = await listPages(actor);
   const host = env.NEXT_PUBLIC_SHORT_DOMAIN;
-  if (pages.length === 1) redirect(`/bio/${pages[0].id}`);
   const suggestion = user.name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "").slice(0, 20);
 
   if (pages.length === 0) {
