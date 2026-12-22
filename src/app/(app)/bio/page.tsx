@@ -138,11 +138,13 @@ export default async function PagesPage() {
             const published = p.publishedAt !== null;
             return (
               <li key={p.id} className="group flex overflow-hidden rounded-[14px] bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.04),0_0_0_1px_var(--line)]">
-                <Link href={`/bio/${p.id}`} aria-label={`Edit ${p.name}`} className="relative hidden w-[200px] shrink-0 items-center justify-center border-r border-line py-5 sm:flex focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset" style={{ background: "radial-gradient(var(--line-2) 1px, transparent 1.2px) 0 0 / 14px 14px, var(--bg)" }}>
+                {/* The preview holds the page's own <a> buttons, so the link sits over it, not around it. */}
+                <div className="relative hidden w-[200px] shrink-0 items-center justify-center border-r border-line py-5 sm:flex" style={{ background: "radial-gradient(var(--line-2) 1px, transparent 1.2px) 0 0 / 14px 14px, var(--bg)" }}>
                   <div className="transition-transform duration-200 ease-out group-hover:-translate-y-1 motion-reduce:transform-none">
                     <MiniPhone doc={p.draft} refs={p.refs} scale={0.36} />
                   </div>
-                </Link>
+                  <Link href={`/bio/${p.id}`} aria-label={`Edit ${p.name}`} className="absolute inset-0 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset" />
+                </div>
                 <div className="flex min-w-0 flex-1 flex-col gap-3 p-4 sm:p-5">
                   <div className="flex min-w-0 flex-col gap-1">
                     <div className="flex items-center gap-2">

@@ -537,3 +537,9 @@ changed code, CI runs everything; no new UI tests until the app is complete.
   and View, and when it was edited; "New page" opens a dialog (header button and dashed card). No
   Page yet: a hero with the address form and a sample page using the person's name. Quota copy
   ("1 of 3 pages") removed. Checked on the built app: light, dark, phone, dialog, empty state.
+- [x] Console fixes. Pages overview: the mini preview contains the page's own `<a>` buttons, so the
+  edit link now sits over the preview instead of wrapping it (nested `<a>` broke hydration).
+  next-themes 0.4.6 (latest) renders its anti-flash `<script>` from a client component, which React
+  19 warns about on every page; the browser render now gives it an inert type (the element already
+  suppresses hydration warnings), while the server HTML keeps the real script. Checked on the built
+  app: no console errors on `/bio`, no nested links, dark theme applied on first paint.
