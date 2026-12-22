@@ -46,6 +46,8 @@ anything live; nothing else.
 | `muted` | `#6B6B72` | `#8F8F97` | Hints, labels, meta |
 | `line` | `#E6E6E2` | `#26262B` | Dividers, card borders |
 | `line-2` | `#D8D8D3` | `#35353B` | Input borders, the resting arc |
+| `chart-bar` | `#D6D6D0` | `#36363C` | Chart bars at rest; the best bar and anything live use `brand` |
+| `chart-prev` | `#A9A9A2` | `#66666E` | The dashed previous-period line |
 | `brand` | `#F2542D` | `#FF6A45` | Arc, live dot, logo tile, graphics. **Not for text or white-on-brand fills** |
 | `brand-fill` | `#D43C14` | `#D43C14` | Background of brand buttons (white text) |
 | `brand-ink` | `#C23A17` | `#FF9C82` | Brand-coloured text |

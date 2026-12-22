@@ -56,3 +56,32 @@ test("the New link dialog creates a link with options, and edits it", async ({ p
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("/e/new-years-day")).toBeVisible();
 });
+
+test("Link details shows a visit, filters by source and pauses the link", async ({ page, request }) => {
+  await page.goto("/sign-up");
+  await page.getByLabel("Name").fill("Baraka Mwangi");
+  await page.getByLabel("Email").fill(`details-${Date.now()}@ruka.test`);
+  await page.getByLabel("Password", { exact: true }).fill("strong pass phrase 1");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByLabel("Paste a long link to shorten it").fill("https://example.com/details");
+  await page.getByRole("button", { name: "Shorten" }).click();
+  await page.getByText("example.com/details").first().click();
+  await expect(page).toHaveURL(/\/links\/[0-9a-f-]{36}$/);
+  await expect(page.getByText("0 clicks in the last 30 days")).toBeVisible();
+
+  // A visitor without the owner's session counts; the Click is written after the redirect.
+  const slug = (await page.getByRole("heading", { level: 1 }).innerText()).split("/")[1].split(/\s/)[0];
+  await request.get(`/${slug}`, { maxRedirects: 0, headers: { referer: "https://l.instagram.com/" } });
+  await expect.poll(async () => {
+    await page.reload();
+    return page.getByText("1 click in the last 30 days").isVisible();
+  }).toBe(true);
+
+  await page.getByRole("link", { name: /^Instagram/ }).click();
+  await expect(page.getByRole("link", { name: "Remove filter: Source is Instagram" })).toBeVisible();
+  await page.getByRole("link", { name: "7 days" }).click();
+  await expect(page).toHaveURL(/range=7d&source=instagram\.com/);
+
+  await page.getByRole("button", { name: "Pause" }).click();
+  await expect(page.getByText("Paused", { exact: true })).toBeVisible();
+});

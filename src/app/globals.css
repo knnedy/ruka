@@ -79,6 +79,8 @@
   --muted: #6b6b72;
   --line: #e6e6e2;
   --line-2: #d8d8d3;
+  --chart-bar: #d6d6d0;
+  --chart-prev: #a9a9a2;
   --brand: #f2542d;
   --brand-fill: #d43c14;
   --brand-ink: #c23a17;
@@ -99,6 +101,8 @@
   --muted: #8f8f97;
   --line: #26262b;
   --line-2: #35353b;
+  --chart-bar: #36363c;
+  --chart-prev: #66666e;
   --brand: #ff6a45;
   --brand-fill: #d43c14;
   --brand-ink: #ff9c82;

@@ -543,3 +543,21 @@ changed code, CI runs everything; no new UI tests until the app is complete.
   19 warns about on every page; the browser render now gives it an inert type (the element already
   suppresses hydration warnings), while the server HTML keeps the real script. Checked on the built
   app: no console errors on `/bio`, no nested links, dark theme applied on first paint.
+- [x] 7.5 Link details (`/links/[id]`), from the approved mockup (`ruka-design/v2/link.html`).
+  Reads raw `analytics_events` (kept 13 months; the longest view needs 180 days) so every number
+  can be filtered: `data/link-stats.ts` (`clickScope` = human Clicks only, plus filters on source,
+  country, city, browser, OS, device or campaign; totals, series, breakdowns, weekly hour grid,
+  latest Clicks); `services/link-details.ts` `getLinkDetails`; pure shaping in
+  `lib/links/link-stats.ts` (range/filter URL params, windows, previous-period alignment, source
+  names, time-zone shift of the hour grid, the summary sentence). Source = QR / your Page / referrer
+  host without www.,m.,l.,lm. / Direct. People = one per visitor key per UTC day (keys rotate daily,
+  explained on hover). Screen: header with status, "N in the last hour", Edit (opens the link sheet
+  via `?edit=1`), Share, Copy (C key); range 24h/7d/30d/90d; filter chips; chart (Clicks / People
+  / QR scans, previous period dashed, best bar in brand, today striped, hover tooltip); Sources,
+  Places, Devices with tabs, rows filter on click; hour grid in the viewer's time zone; latest
+  Clicks (refreshes every minute); QR card with PNG/SVG/copy (encodes `?qr=1`, `lib/qr/target.ts`);
+  settings rows; Pause/Resume and Delete (confirm) via new `setLinkStatusAction`/`deleteLinkAction`.
+  Fix: `buttonVariants` now merges with tailwind-merge, so outline links (Pages overview View, 404,
+  expired page) get their border. New tokens `chart-bar`, `chart-prev` (design doc updated).
+  Unit + service tests pass (`link-stats`, `link-details`); e2e spec added to `links.spec.ts`, not run.
+  Old `getLinkStats` (rollups) stays for 7.7 workspace Stats.

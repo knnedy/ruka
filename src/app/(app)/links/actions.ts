@@ -9,7 +9,7 @@ import { z } from "zod";
 import { action } from "@/server/action";
 import { requireMember } from "@/server/auth/session";
 import { checkDestination } from "@/server/services/link-preview";
-import { checkSlug, createLink, updateLink } from "@/server/services/links";
+import { checkSlug, createLink, deleteLink, setLinkStatus, updateLink } from "@/server/services/links";
 
 // Fetch the site's icon after responding, so it's usually cached before the list asks for it.
 function warmFavicon(destination: string) {
@@ -65,4 +65,19 @@ export const saveLink = action(saveSchema, async ({ id, slug, expiresAt: rawExpi
   warmFavicon(link.destination);
   revalidatePath("/links");
   return { id: link.id, slug: link.slug };
+});
+
+export const setLinkStatusAction = action(z.object({ id: z.uuid(), status: z.enum(["active", "paused"]) }), async ({ id, status }) => {
+  const { actor } = await requireMember();
+  await setLinkStatus(actor, id, status);
+  revalidatePath("/links");
+  revalidatePath(`/links/${id}`);
+  return { status };
+});
+
+export const deleteLinkAction = action(z.object({ id: z.uuid() }), async ({ id }) => {
+  const { actor } = await requireMember();
+  await deleteLink(actor, id);
+  revalidatePath("/links");
+  return { id };
 });
