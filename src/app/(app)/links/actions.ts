@@ -2,15 +2,25 @@
 
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
+import { after } from "next/server";
+import { siteHost } from "@/lib/links/site-color";
+import { getFavicon } from "@/server/preview/favicon";
 import { z } from "zod";
 import { action } from "@/server/action";
 import { requireMember } from "@/server/auth/session";
 import { checkDestination } from "@/server/services/link-preview";
 import { checkSlug, createLink, updateLink } from "@/server/services/links";
 
+// Fetch the site's icon after responding, so it's usually cached before the list asks for it.
+function warmFavicon(destination: string) {
+  const host = siteHost(destination);
+  if (host) after(() => getFavicon(host).catch(() => null));
+}
+
 export const shortenLink = action(z.object({ destination: z.string().trim().min(1, { error: "Paste a link first" }).max(2048) }), async ({ destination }) => {
   const { actor } = await requireMember();
   const link = await createLink(actor, { destination });
+  warmFavicon(link.destination);
   revalidatePath("/links");
   return { id: link.id, slug: link.slug };
 });
@@ -52,6 +62,7 @@ export const saveLink = action(saveSchema, async ({ id, slug, expiresAt: rawExpi
         expiresAt: expiresAt ?? undefined,
         password: input.password ?? undefined,
       });
+  warmFavicon(link.destination);
   revalidatePath("/links");
   return { id: link.id, slug: link.slug };
 });

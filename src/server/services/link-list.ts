@@ -101,3 +101,8 @@ export async function listLinkOptions(actor: Actor, now = new Date()) {
     .limit(500);
   return rows.map((l) => ({ id: l.id, slug: l.slug, destination: l.destination, active: l.status === "active" && l.flag !== "blocked" && !(l.expiresAt && l.expiresAt <= now) }));
 }
+
+export async function countWorkspaceLinks(actor: Actor) {
+  await requireRole(actor, "viewer");
+  return (await countLinksByStatus(actor.workspaceId, new Date())).all;
+}

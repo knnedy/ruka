@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ExternalLink } from "lucide-react";
-import { PageHeader } from "@/components/app/app-shell";
+import { PageBody, PageHeader } from "@/components/app/app-shell";
 import { CreatePageForm } from "@/components/bio/create-page-form";
 import { buttonVariants } from "@/components/ui/button";
 import { env } from "@/lib/env";
@@ -21,7 +21,7 @@ export default async function BioPagesPage() {
 
   if (pages.length === 0) {
     return (
-      <div className="mx-auto max-w-[560px] py-[8vh]">
+      <div className="mx-auto max-w-[560px] px-4 py-[8vh]">
         <h1 className="text-[32px] font-bold tracking-[-0.035em]">Make your bio page</h1>
         <p className="mt-2 mb-6 text-base text-ink-2">One page for all your links, at your own address. Pick one of 12 themes, then make it yours.</p>
         <CreatePageForm host={host} suggestion={suggestion} />
@@ -32,6 +32,7 @@ export default async function BioPagesPage() {
   return (
     <>
       <PageHeader title="Bio pages" recap={`${pages.length} of ${LIMITS.pagesPerWorkspace} pages in this workspace.`} />
+      <PageBody>
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {pages.map((p) => (
           <li key={p.id} className="flex flex-col gap-3 rounded-xl border bg-surface p-4">
@@ -53,6 +54,7 @@ export default async function BioPagesPage() {
           <CreatePageForm host={host} suggestion="" />
         </div>
       )}
+      </PageBody>
     </>
   );
 }

@@ -1,22 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Suspense } from "react";
 import { PageHeader } from "@/components/app/app-shell";
 import { FirstLink } from "@/components/links/first-link";
-import { LinkDialog } from "@/components/links/link-dialog";
-import { LinkFilters } from "@/components/links/link-filters";
-import { LinksList } from "@/components/links/links-list";
-import { QuickShorten } from "@/components/links/quick-shorten";
-import type { LinkRowData } from "@/components/ruka/link-row";
+import { LinkSheet } from "@/components/links/link-sheet";
+import { LinksTable, type LinkTableRow } from "@/components/links/links-table";
+import { LinksToolbar } from "@/components/links/links-toolbar";
+import { PasteAnywhere } from "@/components/links/paste-anywhere";
+import { PlusIcon } from "@/components/ruka/icons";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "cn";
-import { summaryParts } from "@/lib/links/summary";
 import { env } from "@/lib/env";
+import { summaryParts } from "@/lib/links/summary";
 import { requireMember } from "@/server/auth/session";
-import { getLinksSummary, listLinks, listTags } from "@/server/services/link-list";
-import { getLink } from "@/server/services/links";
 import { getLinkTagNames } from "@/server/data/tags";
 import { AppError } from "@/server/errors";
+import { getLinksSummary, listLinks, listTags } from "@/server/services/link-list";
+import { getLink } from "@/server/services/links";
 
 export const metadata: Metadata = { title: "Links · Ruka" };
 
@@ -25,30 +25,24 @@ const date = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month:
 
 type Row = Awaited<ReturnType<typeof listLinks>>["links"][number];
 
-function status(l: Row): LinkRowData["status"] {
-  if (l.flag === "blocked") return { label: "Blocked", variant: "destructive" };
-  if (l.flag === "warned") return { label: "Flagged", variant: "warn" };
-  if (l.status === "paused") return { label: "Paused" };
-  if (l.expired && l.expiresAt) return { label: `Expired ${date(l.expiresAt)}` };
-  if (l.expiresAt) return { label: `Ends ${date(l.expiresAt)}` };
-  if (l.hasPassword) return { label: "Password" };
-  return undefined;
-}
-
-function toRow(l: Row): LinkRowData {
-  const inactive = l.status === "paused" || l.expired || l.flag === "blocked";
-  return {
-    href: `/links/${l.id}`,
-    editHref: `/links?edit=${l.id}`,
-    host: l.host,
-    slug: l.slug,
-    destination: l.destination.replace(/^https?:\/\/(www\.)?/, ""),
-    meta: [`Created ${date(l.createdAt)}`, l.tags.map((t) => t.name).join(", ")].filter(Boolean).join(" · "),
-    status: status(l),
-    clicks: l.clicks,
-    change: inactive ? (l.status === "paused" ? "paused" : l.expired ? "expired" : undefined) : l.weekClicks > 0 ? `+${l.weekClicks.toLocaleString("en-US")} this week` : undefined,
-    inactive,
-  };
+function toRow(l: Row): LinkTableRow {
+  let destHost = "";
+  let destPath = l.destination;
+  try {
+    const u = new URL(l.destination);
+    destHost = u.hostname.replace(/^www\./, "");
+    destPath = `${u.pathname === "/" ? "" : u.pathname}${u.search}`;
+  } catch {
+    destPath = l.destination;
+  }
+  const state: LinkTableRow["state"] =
+    l.flag === "blocked" ? { label: "Blocked", tone: "danger", inactive: true }
+    : l.flag === "warned" ? { label: "Flagged", tone: "warn", inactive: false }
+    : l.status === "paused" ? { label: "Paused", tone: "muted", inactive: true }
+    : l.expired && l.expiresAt ? { label: `Expired ${date(l.expiresAt)}`, tone: "muted", inactive: true }
+    : l.expiresAt ? { label: `Ends ${date(l.expiresAt)}`, tone: "muted", inactive: false }
+    : null;
+  return { id: l.id, host: l.host, slug: l.slug, destHost, destPath, tags: l.tags, clicks: l.clicks, weekClicks: l.weekClicks, created: date(l.createdAt), state, hasPassword: l.hasPassword };
 }
 
 export default async function LinksPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -71,8 +65,8 @@ export default async function LinksPage({ searchParams }: { searchParams: Promis
         throw e;
       })
     : null;
-  const dialog = editing ? (
-    <LinkDialog
+  const sheet = editing ? (
+    <LinkSheet
       key={editing.id}
       host={host}
       link={{
@@ -88,46 +82,55 @@ export default async function LinksPage({ searchParams }: { searchParams: Promis
       }}
     />
   ) : sp.new ? (
-    <LinkDialog key="new" host={host} />
+    <LinkSheet key="new" host={host} />
   ) : null;
 
-  if (list.counts.all === 0) return <><FirstLink host={host} />{dialog}</>;
+  if (list.counts.all === 0) return <><FirstLink host={host} />{sheet}</>;
 
   const filtered = Boolean(query.q || query.tagId || query.status !== "all");
   const pages = Math.max(1, Math.ceil(list.total / list.pageSize));
+  const from = (list.page - 1) * list.pageSize + 1;
   const pageHref = (p: number) => {
     const next = new URLSearchParams(Object.entries(sp).filter((e): e is [string, string] => Boolean(e[1])));
     next.set("page", String(p));
     return `/links?${next}`;
   };
+  const sentence = summaryParts({ ...summary, change: null });
 
   return (
-    <>
+    <div className="flex min-h-full flex-col">
+      <PasteAnywhere host={host} />
       <PageHeader
         title="Links"
-        recap={summaryParts(summary).map((p, i) => (p.bold ? <b key={i}>{p.text}</b> : <span key={i}>{p.text}</span>))}
-        actions={<Link href="/links?new=1" className={cn(buttonVariants(), "hidden md:inline-flex")}><Plus />New link</Link>}
+        badge={summary.week > 0 ? (
+          <span className="inline-flex h-[26px] items-center gap-1.5 rounded-full bg-sunken px-2.5 text-[12.5px] font-semibold text-ink-2 max-sm:hidden">
+            {summary.week.toLocaleString("en-US")} clicks this week
+            {summary.change !== null && summary.change !== 0 && <span className={summary.change > 0 ? "text-ok" : "text-danger"}>{summary.change > 0 ? "+" : "−"}{Math.abs(summary.change)}%</span>}
+          </span>
+        ) : undefined}
+        recap={<>{sentence.slice(summary.week > 0 ? 3 : 0).map((p, i) => (p.bold ? <b key={i}>{p.text}</b> : <span key={i}>{p.text}</span>))} Paste a link anywhere to shorten it.</>}
+        actions={<Link href="/links?new=1" scroll={false} className={cn(buttonVariants({ variant: "brand" }), "max-md:hidden")}><PlusIcon width={16} height={16} />New link</Link>}
       />
-      <QuickShorten host={host} />
-      <LinkFilters counts={list.counts} tags={tags} />
+      <div className="mt-3.5">
+        <Suspense><LinksToolbar counts={list.counts} tags={tags} /></Suspense>
+      </div>
       {list.links.length > 0 ? (
-        <LinksList rows={list.links.map(toRow)} />
+        <LinksTable rows={list.links.map(toRow)} />
       ) : (
-        <div className="rounded-xl border border-dashed p-10 text-center">
+        <div className="m-6 rounded-xl border border-dashed p-10 text-center">
           <p className="font-semibold">{query.q ? `No links match “${query.q}”` : "No links here"}</p>
           {filtered && <Link href="/links" className="mt-1 inline-block text-sm text-ink-2 underline underline-offset-4">Clear filters</Link>}
         </div>
       )}
-      {dialog}
-      {pages > 1 && (
-        <nav aria-label="Pages" className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
-          <span>Page {list.page} of {pages} · {list.total.toLocaleString("en-US")} links</span>
-          <span className="flex gap-2">
-            {list.page > 1 && <Link href={pageHref(list.page - 1)} className={buttonVariants({ variant: "outline", size: "sm" })}>Previous</Link>}
-            {list.page < pages && <Link href={pageHref(list.page + 1)} className={buttonVariants({ variant: "outline", size: "sm" })}>Next</Link>}
-          </span>
-        </nav>
-      )}
-    </>
+      <footer className="mt-auto flex items-center justify-between border-t px-4 py-2.5 text-[12.5px] text-muted-foreground md:px-6">
+        <span>{list.total.toLocaleString("en-US")} {list.total === 1 ? "link" : "links"}</span>
+        <span className="flex items-center gap-3">
+          {list.total > 0 && <span>Showing {from}–{from + list.links.length - 1}</span>}
+          {pages > 1 && list.page > 1 && <Link href={pageHref(list.page - 1)} className="font-semibold text-ink hover:underline">Previous</Link>}
+          {pages > 1 && list.page < pages && <Link href={pageHref(list.page + 1)} className="font-semibold text-ink hover:underline">Next</Link>}
+        </span>
+      </footer>
+      {sheet}
+    </div>
   );
 }

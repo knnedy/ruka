@@ -13,11 +13,12 @@ test("a new user shortens a link from the empty state and finds it in the list",
   await expect(page.getByRole("heading", { name: "Links" })).toBeVisible();
   await expect(page.getByText("cafezawadi.co.ke/winter-menu.pdf")).toBeVisible();
 
-  await page.getByLabel("Paste a long link to shorten it").fill("javascript:alert(1)");
-  await page.getByRole("button", { name: "Shorten" }).click();
+  await page.goto("/links?new=1");
+  await page.getByLabel("Where should it go?").fill("javascript:alert(1)");
   await expect(page.getByText("Only http and https URLs can be shortened.")).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
 
-  await page.getByRole("searchbox").fill("nothing-like-this");
+  await page.getByPlaceholder("Search links").fill("nothing-like-this");
   await expect(page.getByText("No links match “nothing-like-this”")).toBeVisible();
 });
 
@@ -34,12 +35,13 @@ test("the New link dialog creates a link with options, and edits it", async ({ p
   await page.getByLabel("Where should it go?").fill("https://eventbrite.com/e/winter-rooftop");
   await page.getByLabel("Short link").fill(slug);
   await expect(page.getByText(`is free. Once it’s yours`)).toBeVisible();
-  await page.getByLabel("Tags (optional, separated by commas)").fill("events, nye");
-  await page.getByText("Custom social preview").click();
+  await page.getByRole("button", { name: "None" }).click();
+  await page.getByLabel("Tags, separated by commas").fill("events, nye");
+  await page.getByRole("switch", { name: "Custom social preview" }).click();
   await page.getByLabel("Preview title").fill("Tickets are up");
   await page.getByRole("button", { name: "Create link" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
-  await expect(page.getByText("events, nye")).toBeVisible();
+  await expect(page.getByText("nye", { exact: true })).toBeVisible();
 
   // Chat apps get the custom card; browsers are redirected.
   const bot = await request.get(`/${slug}`, { headers: { "user-agent": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)" }, maxRedirects: 0 });
@@ -51,6 +53,6 @@ test("the New link dialog creates a link with options, and edits it", async ({ p
   await page.getByRole("link", { name: new RegExp(`Edit .*/${slug}`) }).click();
   await expect(page.getByLabel("Short link")).toBeDisabled();
   await page.getByLabel("Where should it go?").fill("https://eventbrite.com/e/new-years-day");
-  await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByText("eventbrite.com/e/new-years-day")).toBeVisible();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("/e/new-years-day")).toBeVisible();
 });

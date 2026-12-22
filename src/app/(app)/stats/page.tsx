@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/app/app-shell";
+import { PageBody, PageHeader } from "@/components/app/app-shell";
 
 export const metadata: Metadata = { title: "Stats · Ruka" };
 
@@ -8,7 +8,7 @@ export default function StatsPage() {
   return (
     <>
       <PageHeader title="Stats" recap="Clicks, sources and places, counted without tracking people." />
-      <p className="rounded-xl border border-dashed p-8 text-center text-muted-foreground">This screen arrives with its feature.</p>
+      <PageBody><p className="rounded-xl border border-dashed p-8 text-center text-muted-foreground">This screen arrives with its feature.</p></PageBody>
     </>
   );
 }

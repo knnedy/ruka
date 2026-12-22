@@ -486,3 +486,16 @@ changed code, CI runs everything; no new UI tests until the app is complete.
   `GET /api/favicon?host=` members only (not an open proxy), private cache. `listTags` returns link
   counts; `lib/links/tag-color.ts` gives uncoloured tags a steady colour. Local: lint, typecheck,
   favicon/preview/link-list tests.
+- [x] Links page v2 in the app. New `LogoMark` (the jump alone, no tile) and `ruka/icons.tsx` (own
+  icon set; active nav fills via `--fo`). Shell: sidebar on the page background (logo, workspace,
+  search ⌘K → `/links?q=`, Links/Bio/QR/Stats, Tags with counts → `/links?tag=`, Domains/Settings,
+  account menu) and the page in one inset panel (`PageBody` for padding); phones get a top bar and
+  the tab bar. Links: header with weekly pill + one sentence, underline status tabs, search, tag
+  popover (search + checkboxes), sort; one-line `LinksTable` (real favicons with a loading
+  placeholder and globe fallback, short link, arc + destination, tags, clicks +week, created; copy/
+  QR/edit on hover; slug-only on phones); paste anywhere to shorten; `LinkSheet` side panel (no inner
+  scroll at laptop height: option rows open in place, compact share card, fixed footer). Favicons are
+  warmed in `after()` on create/save. Thin scrollbars app-wide; lighter sheet backdrop. Removed
+  `LinkRow`, `LinkDialog`, `LinkFilters`, `LinksList`. e2e selectors updated, not run locally.
+  Local checks: lint, typecheck, link-list/favicon/link-form tests; screenshots of the built app
+  (light, dark, tags popover, sheet, phone) checked before the last small fixes.

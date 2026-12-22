@@ -1,12 +1,15 @@
-import { BarChart3, FileText, Globe, Link2, QrCode, Settings } from "lucide-react";
+import { GearIcon, GlobeIcon, LinksIcon, PageIcon, QrIcon, StatsIcon } from "@/components/ruka/icons";
 
-export const appNav = [
-  { label: "Links", href: "/links", icon: Link2 },
-  { label: "Bio page", href: "/bio", icon: FileText },
-  { label: "QR codes", href: "/qr", icon: QrCode },
-  { label: "Stats", href: "/stats", icon: BarChart3 },
-  { label: "Domains", href: "/domains", icon: Globe },
-  { label: "Settings", href: "/settings", icon: Settings },
+export const mainNav = [
+  { label: "Links", href: "/links", icon: LinksIcon },
+  { label: "Bio page", href: "/bio", icon: PageIcon },
+  { label: "QR codes", href: "/qr", icon: QrIcon },
+  { label: "Stats", href: "/stats", icon: StatsIcon },
+] as const;
+
+export const workspaceNav = [
+  { label: "Domains", href: "/domains", icon: GlobeIcon },
+  { label: "Settings", href: "/settings", icon: GearIcon },
 ] as const;
 
 export function isCurrent(pathname: string, href: string) {
