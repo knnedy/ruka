@@ -3,7 +3,7 @@
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Clock, EyeOff, FileText, GripVertical, Heading, Image as ImageIcon, Link2, Music, Palette, Plus, Settings2, Users } from "lucide-react";
 import { cn } from "cn";
 import { Favicon } from "@/components/links/favicon";
@@ -135,6 +135,8 @@ type Props = {
 export function Outline({ doc, update, selection, onSelect, onAdd, links, images, stats, handle }: Props) {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
   const avatar = doc.profile.avatarUploadId ? images[doc.profile.avatarUploadId] : null;
+  // dnd-kit numbers its a11y IDs with a global counter; a stable ID keeps hydration in step.
+  const dndId = useId();
 
   function onDragEnd(e: DragEndEvent) {
     if (!e.over || e.active.id === e.over.id) return;
@@ -164,7 +166,7 @@ export function Outline({ doc, update, selection, onSelect, onAdd, links, images
         <div className="px-2.5 pt-3">
           <h2 className="mx-2 mb-1.5 flex text-[11.5px] font-semibold text-muted-foreground">Blocks{doc.blocks.length > 0 && <span className="ml-auto font-medium">Clicks · 7 days</span>}</h2>
           {doc.blocks.length === 0 && <p className="mx-2 mb-2 text-[13px] text-muted-foreground">Nothing here yet. Add a link to get started.</p>}
-          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+          <DndContext id={dndId} sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
             <SortableContext items={doc.blocks.map((b) => b.id)} strategy={verticalListSortingStrategy}>
               <ol className="flex flex-col">
                 {doc.blocks.map((b) => {

@@ -515,3 +515,7 @@ changed code, CI runs everything; no new UI tests until the app is complete.
   hydration fixed. Removed `BlockCard`, `ContentPanel`; fields live in `block-fields.tsx`.
   e2e editor spec updated, not run locally. Local: lint, typecheck, block-stats tests; built app
   screenshots (editor light/dark/design/list/add menu/phone, public grid) checked.
+- [x] Bio editor fixes: the preview phone is a real 390×844 screen scaled to fit the canvas (zoom
+  shown in the toolbar), instead of a fixed 330px frame that needed scrolling; dnd-kit gets a stable
+  `id` so its a11y IDs match between server and client (hydration warning). Checked on the built app
+  at 1366×768 and 1440×900.

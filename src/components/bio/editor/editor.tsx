@@ -64,6 +64,30 @@ function CanvasTools({ onMove, onDuplicate, onHide, onDelete }: { onMove: (by: n
   );
 }
 
+// The preview phone is a real phone screen, scaled down to fit the canvas like a design tool.
+const PHONE = { width: 390, height: 844, bezel: 10 };
+const CHROME = { x: 48, y: 120 };
+
+function useFitScale(stage: React.RefObject<HTMLElement | null>) {
+  const [scale, setScale] = useState<number | null>(null);
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    const fit = () => {
+      const { width, height } = el.getBoundingClientRect();
+      if (!width || !height) return;
+      const w = PHONE.width + PHONE.bezel * 2;
+      const h = PHONE.height + PHONE.bezel * 2;
+      setScale(Math.max(0.35, Math.min(1, (width - CHROME.x) / w, (height - CHROME.y) / h)));
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [stage]);
+  return scale;
+}
+
 const panel = "flex min-h-0 flex-col overflow-hidden rounded-[14px] bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.04),0_0_0_1px_var(--line)]";
 
 export function PageEditor({ page, initial, links: initialLinks, images: initialImages, stats, host }: EditorProps) {
@@ -88,6 +112,8 @@ export function PageEditor({ page, initial, links: initialLinks, images: initial
   const first = useRef(true);
   const saveSeq = useRef(0);
   const screen = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLElement>(null);
+  const scale = useFitScale(stage);
 
   const docRef = useRef(initial);
   const commit = useCallback((next: PageDocument) => {
@@ -321,19 +347,35 @@ export function PageEditor({ page, initial, links: initialLinks, images: initial
           <Outline doc={doc} update={update} selection={selection} onSelect={select} onAdd={addBlock} links={links} images={images} stats={stats} handle={handle} />
         </aside>
 
-        <main aria-label="Preview" className={cn("relative min-h-0 flex-col items-center justify-center overflow-hidden rounded-[14px] shadow-[inset_0_0_0_1px_var(--line)]", view === "preview" ? "flex" : "hidden lg:flex")} style={{ background: "radial-gradient(var(--line-2) 1px, transparent 1.2px) 0 0 / 16px 16px, var(--bg)" }}>
+        <main ref={stage} aria-label="Preview" className={cn("relative min-h-0 flex-col items-center justify-center overflow-hidden rounded-[14px] shadow-[inset_0_0_0_1px_var(--line)]", view === "preview" ? "flex" : "hidden lg:flex")} style={{ background: "radial-gradient(var(--line-2) 1px, transparent 1.2px) 0 0 / 16px 16px, var(--bg)" }}>
           <div className="absolute top-3 left-1/2 z-10 flex -translate-x-1/2 gap-0.5 rounded-[11px] bg-surface p-1 shadow-[0_0_0_1px_var(--line),0_8px_24px_-14px_rgb(0_0_0/0.25)]" role="group" aria-label="Preview size">
             {(["phone", "desktop"] as const).map((d) => (
               <button key={d} type="button" aria-pressed={device === d} onClick={() => setDevice(d)} aria-label={d === "phone" ? "Phone preview" : "Desktop preview"} className={cn("grid h-[26px] w-[30px] place-items-center rounded-[7px] text-muted-foreground hover:text-ink", device === d && "bg-sunken text-ink")}>
                 {d === "phone" ? <Smartphone className="size-[15px]" /> : <Laptop className="size-[15px]" />}
               </button>
             ))}
+            {device === "phone" && scale !== null && <span className="grid place-items-center border-l border-line pr-1.5 pl-2 text-[12px] font-semibold text-muted-foreground tabular-nums" title="Shown smaller to fit; visitors see it full size">{Math.round(scale * 100)}%</span>}
           </div>
-          <div className={cn("mt-6 shrink-0 bg-[#0e0e10] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.45),inset_0_0_0_1px_rgb(255_255_255/0.08)]", device === "phone" ? "h-[min(690px,calc(100%-112px))] w-[330px] rounded-[46px] p-2.5" : "h-[calc(100%-112px)] w-[calc(100%-48px)] max-w-[1000px] rounded-2xl p-2")}>
-            <div ref={screen} className={cn("no-scrollbar h-full overflow-y-auto", device === "phone" ? "rounded-[37px]" : "rounded-lg")}>
-              <BioPage doc={doc} refs={refs} preview selection={{ selected: selection.kind === "block" ? selection.id : selection.kind === "profile" ? "profile" : null, onSelect: (target) => select(target === "profile" ? { kind: "profile" } : { kind: "block", id: target }), tools }} />
-            </div>
-          </div>
+          {(() => {
+            const page = <BioPage doc={doc} refs={refs} preview selection={{ selected: selection.kind === "block" ? selection.id : selection.kind === "profile" ? "profile" : null, onSelect: (target) => select(target === "profile" ? { kind: "profile" } : { kind: "block", id: target }), tools }} />;
+            if (device === "desktop") {
+              return (
+                <div className="mt-6 h-[calc(100%-112px)] w-[calc(100%-48px)] max-w-[1000px] shrink-0 rounded-2xl bg-[#0e0e10] p-2 shadow-[0_40px_80px_-30px_rgb(0_0_0/0.45)]">
+                  <div ref={screen} className="no-scrollbar h-full overflow-y-auto rounded-lg">{page}</div>
+                </div>
+              );
+            }
+            const s = scale ?? 1;
+            const w = PHONE.width + PHONE.bezel * 2;
+            const h = PHONE.height + PHONE.bezel * 2;
+            return (
+              <div className={cn("relative mt-6 shrink-0", scale === null && "invisible")} style={{ width: w * s, height: h * s }}>
+                <div className="absolute top-0 left-0 origin-top-left rounded-[56px] bg-[#0e0e10] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.45),inset_0_0_0_1px_rgb(255_255_255/0.08)]" style={{ width: w, height: h, padding: PHONE.bezel, transform: `scale(${s})` }}>
+                  <div ref={screen} className="no-scrollbar h-full overflow-y-auto rounded-[46px]">{page}</div>
+                </div>
+              </div>
+            );
+          })()}
           <div className="absolute bottom-3 left-1/2 flex h-8 -translate-x-1/2 items-center gap-2 rounded-full bg-surface pr-1 pl-3 text-[12.5px] font-semibold whitespace-nowrap shadow-[0_0_0_1px_var(--line)]">
             <span><span className="font-normal text-muted-foreground">{host}/</span>@{handle}</span>
             {published ? <span className="flex items-center gap-1 text-[12px] text-ok"><Check className="size-3" aria-hidden />Live</span> : <span className="text-[12px] text-muted-foreground">Not published</span>}
