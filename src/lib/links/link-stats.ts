@@ -94,13 +94,18 @@ const NAMED: Record<string, string> = {
   "news.ycombinator.com": "Hacker News", "messenger.com": "Messenger",
 };
 
+/** A well-known site's name for a host ("instagram.com" → "Instagram"), or null. */
+export function siteName(host: string): string | null {
+  const h = host.toLowerCase().replace(/^(www|m|l|lm|mobile)\./, "");
+  return NAMED[h] ?? (h.startsWith("google.") ? "Google" : null);
+}
+
 /** A source key ("qr", "page", "direct" or a referrer host) as people say it. */
 export function sourceLabel(key: string): { label: string; kind: SourceKind } {
   if (key === "qr") return { label: "QR code", kind: "qr" };
   if (key === "page") return { label: "Your page", kind: "page" };
   if (key === "direct") return { label: "Direct", kind: "direct" };
-  const named = NAMED[key] ?? (key.startsWith("google.") ? "Google" : null);
-  return { label: named ?? key, kind: "site" };
+  return { label: siteName(key) ?? key, kind: "site" };
 }
 
 export const DEVICE_LABEL: Record<string, string> = { mobile: "Phone", desktop: "Computer", tablet: "Tablet", other: "Other" };

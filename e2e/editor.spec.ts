@@ -24,11 +24,12 @@ test("a user builds a Page, picks a theme, publishes it, and visitors see it", a
   await expect(page.getByRole("button", { name: "Replace" }).first()).toBeVisible();
   await page.getByLabel("Bio", { exact: true }).fill("Ceramics from a small studio in Nairobi.");
 
-  // New Blocks open in the inspector; a first Link starts with the shorten field.
+  // Adding a Link asks which one; pasting an address shortens it and names the button after the site.
   await page.getByRole("button", { name: "Add block" }).click();
   await page.getByRole("button", { name: /^Link/ }).click();
-  await page.getByPlaceholder("Paste a long link").fill("https://shop.amina.studio/spring");
-  await page.getByRole("button", { name: "Shorten" }).click();
+  await page.getByPlaceholder("Search your links, or paste a long link").fill("https://shop.amina.studio/spring");
+  await page.getByRole("button", { name: /Shorten and add/ }).click();
+  await expect(page.getByLabel("Label", { exact: true })).toHaveValue("shop.amina.studio");
   await page.getByLabel("Label", { exact: true }).fill("Shop the spring kiln");
   await expect(page.getByText("No clicks from this page in the last 7 days.")).toBeVisible();
   await page.getByRole("button", { name: "Add block" }).click();

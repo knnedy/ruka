@@ -16,13 +16,15 @@ import { pageDocumentSchema, type Block, type PageDocument } from "@/lib/pages/d
 import type { ContrastIssue } from "@/lib/pages/themes";
 import { DesignPanel } from "./design-panel";
 import { BlockInspector, InspectorShell, ProfileInspector } from "./inspector";
-import { Outline } from "./outline";
+import { Outline, type AddBlock } from "./outline";
+import type { PickedLink } from "./link-picker";
+import { defaultLinkLabel } from "@/lib/pages/link-label";
 import { SettingsPanel } from "./settings-panel";
 
 const viewTab = "h-8 flex-1 rounded-[7px] text-[13px] font-semibold text-muted-foreground";
 const viewTabOn = "bg-surface text-ink shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_var(--line)]";
 
-export type EditorLink = { id: string; slug: string; destination: string; active: boolean };
+export type EditorLink = { id: string; slug: string; destination: string; title: string | null; active: boolean };
 export type Selection = { kind: "profile" } | { kind: "design" } | { kind: "settings" } | { kind: "block"; id: string };
 export type EditorProps = {
   page: { id: string; handle: string; name: string; published: boolean; hasChanges: boolean };
@@ -39,9 +41,9 @@ const HISTORY = 60;
 const base = () => ({ id: crypto.randomUUID(), hidden: false, featured: false, sensitive: false, showFrom: null, hideAfter: null, size: "auto" as const });
 
 // New Blocks start incomplete (no Link, no upload); the status bar names what's missing.
-function makeBlock(type: Block["type"], links: EditorLink[]): Block {
+function makeBlock(type: Block["type"], picked?: PickedLink): Block {
   switch (type) {
-    case "link": return { ...base(), type, linkId: links[0]?.id ?? "", label: links[0]?.slug ?? "", thumbnailUploadId: null };
+    case "link": return { ...base(), type, linkId: picked?.link.id ?? "", label: picked ? defaultLinkLabel(picked.link) : "", thumbnailUploadId: null };
     case "heading": return { ...base(), type, text: "New section" };
     case "text": return { ...base(), type, text: "Say something about yourself." };
     case "social": return { ...base(), type, items: [{ platform: "instagram", url: "" }] };
@@ -251,8 +253,9 @@ export function PageEditor({ page, initial, links: initialLinks, images: initial
     window.location.reload();
   }
 
-  const addBlock = (type: Block["type"]) => {
-    const block = makeBlock(type, links);
+  const addBlock: AddBlock = (type, picked) => {
+    if (picked?.isNew) setLinks((ls) => [picked.link, ...ls]);
+    const block = makeBlock(type, picked);
     update((d) => ({ ...d, blocks: [...d.blocks, block] }));
     select({ kind: "block", id: block.id });
   };

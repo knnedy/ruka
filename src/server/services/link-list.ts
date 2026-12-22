@@ -94,12 +94,12 @@ export async function listTags(actor: Actor) {
 export async function listLinkOptions(actor: Actor, now = new Date()) {
   await requireRole(actor, "viewer");
   const rows = await db
-    .select({ id: links.id, slug: links.slug, destination: links.destination, status: links.status, expiresAt: links.expiresAt, flag: links.flag })
+    .select({ id: links.id, slug: links.slug, destination: links.destination, title: links.title, previewTitle: links.previewTitle, status: links.status, expiresAt: links.expiresAt, flag: links.flag })
     .from(links)
     .where(and(eq(links.workspaceId, actor.workspaceId)))
     .orderBy(desc(links.createdAt))
     .limit(500);
-  return rows.map((l) => ({ id: l.id, slug: l.slug, destination: l.destination, active: l.status === "active" && l.flag !== "blocked" && !(l.expiresAt && l.expiresAt <= now) }));
+  return rows.map((l) => ({ id: l.id, slug: l.slug, destination: l.destination, title: l.title ?? l.previewTitle, active: l.status === "active" && l.flag !== "blocked" && !(l.expiresAt && l.expiresAt <= now) }));
 }
 
 export async function countWorkspaceLinks(actor: Actor) {

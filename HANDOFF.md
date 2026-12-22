@@ -571,3 +571,8 @@ changed code, CI runs everything; no new UI tests until the app is complete.
 - [x] Link in bio empty state fits small screens: the hero lays out by container width (sample
   phone beside the form only at 46rem+, under it otherwise, smaller); the address form stacks the
   button under the field below 24rem, with a 16px input so iOS doesn't zoom. Checked at 320 to 1280.
+- [x] Adding a Link block asks which link: the Add block menu's Link opens a picker (search by
+  title, slug or address; links already on the Page marked and listed last; paste an address to
+  "Shorten and add"; Enter picks). The label starts as the link's title, else the site's name
+  (`lib/pages/link-label.ts`, `siteName` in `lib/links/link-stats.ts`), never the slug. Editor
+  links now carry `title` (link title or share-preview title). Unit tests added; editor e2e updated.

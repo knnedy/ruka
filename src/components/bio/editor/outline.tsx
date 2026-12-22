@@ -13,6 +13,7 @@ import { compactCount, type BlockStats } from "@/lib/pages/block-stats";
 import type { Block, PageDocument } from "@/lib/pages/document";
 import { getPageTheme } from "@/lib/pages/themes";
 import { PLATFORM } from "./block-fields";
+import { LinkPicker, type PickedLink } from "./link-picker";
 import type { EditorLink, Selection } from "./editor";
 
 export const ADD_BLOCKS: { type: Block["type"]; label: string; detail: string; icon: typeof Link2 }[] = [
@@ -89,8 +90,11 @@ function BlockRow({ block: b, on, onSelect, links, images, clicks }: { block: Bl
   );
 }
 
-export function AddBlockMenu({ onAdd, className }: { onAdd: (type: Block["type"]) => void; className?: string }) {
+export type AddBlock = (type: Block["type"], picked?: PickedLink) => void;
+
+export function AddBlockMenu({ onAdd, links, usedIds, className }: { onAdd: AddBlock; links: EditorLink[]; usedIds: Set<string>; className?: string }) {
   const [open, setOpen] = useState(false);
+  const [step, setStep] = useState<"types" | "link">("types");
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "/" || e.metaKey || e.ctrlKey) return;
@@ -102,15 +106,17 @@ export function AddBlockMenu({ onAdd, className }: { onAdd: (type: Block["type"]
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={(o) => { setOpen(o); if (!o) setStep("types"); }}>
       <PopoverTrigger render={<button type="button" className={cn("flex h-9 w-full items-center gap-2 rounded-[9px] border-[1.5px] border-dashed border-line-2 px-2.5 font-semibold text-ink-2 transition-colors hover:border-ink-2 hover:text-ink focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none", className)} />}>
         <Plus className="size-4" aria-hidden />
         Add block
         <kbd className="ml-auto grid h-[18px] min-w-[18px] place-items-center rounded-[5px] px-1 text-[10.5px] font-semibold text-muted-foreground shadow-[inset_0_0_0_1px_var(--line-2)]">/</kbd>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-[300px] gap-0 p-1.5">
-        {ADD_BLOCKS.map(({ type, label, detail, icon: Icon }) => (
-          <button key={type} type="button" onClick={() => { onAdd(type); setOpen(false); }} className="flex items-center gap-3 rounded-md px-2 py-2 text-left hover:bg-hover focus-visible:bg-hover focus-visible:outline-none">
+      <PopoverContent align="start" className="w-[min(340px,calc(100vw-24px))] gap-0 p-1.5">
+        {step === "link" ? (
+          <LinkPicker links={links} usedIds={usedIds} onBack={() => setStep("types")} onPick={(picked) => { onAdd("link", picked); setOpen(false); setStep("types"); }} />
+        ) : ADD_BLOCKS.map(({ type, label, detail, icon: Icon }) => (
+          <button key={type} type="button" onClick={() => { if (type === "link") setStep("link"); else { onAdd(type); setOpen(false); } }} className="flex items-center gap-3 rounded-md px-2 py-2 text-left hover:bg-hover focus-visible:bg-hover focus-visible:outline-none">
             <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-sunken text-ink-2"><Icon className="size-4" aria-hidden /></span>
             <span className="min-w-0"><b className="block text-[13.5px] font-semibold">{label}</b><span className="block text-[12px] text-muted-foreground">{detail}</span></span>
           </button>
@@ -125,7 +131,7 @@ type Props = {
   update: (change: (d: PageDocument) => PageDocument) => void;
   selection: Selection;
   onSelect: (s: Selection) => void;
-  onAdd: (type: Block["type"]) => void;
+  onAdd: AddBlock;
   links: EditorLink[];
   images: Record<string, string>;
   stats: BlockStats;
@@ -186,7 +192,7 @@ export function Outline({ doc, update, selection, onSelect, onAdd, links, images
               </ol>
             </SortableContext>
           </DndContext>
-          <AddBlockMenu onAdd={onAdd} className="my-2" />
+          <AddBlockMenu onAdd={onAdd} links={links} usedIds={new Set(doc.blocks.map(blockLinkId).filter((id): id is string => Boolean(id)))} className="my-2" />
         </div>
       </div>
 

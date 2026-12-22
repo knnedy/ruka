@@ -45,7 +45,7 @@ export function LinkSelect({ id, value, onChange, links, setLinks, allowNone = f
               setError(null);
               const r = await shortenLink({ destination: dest });
               if (!r.ok) return setError(r.error.fields?.destination?.[0] ?? r.error.message);
-              setLinks((ls) => [{ id: r.data.id, slug: r.data.slug, destination: dest, active: true }, ...ls]);
+              setLinks((ls) => [{ id: r.data.id, slug: r.data.slug, destination: dest, title: null, active: true }, ...ls]);
               onChange(r.data.id, r.data.slug);
               setAdding(false);
               setDest("");
