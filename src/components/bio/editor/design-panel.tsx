@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { contrast, blend } from "@/lib/color/contrast";
 import type { PageBackground, PageDocument } from "@/lib/pages/document";
 import { pageFontFamily } from "@/lib/pages/font-family";
-import { backgroundStyle, buttonStyle } from "@/lib/pages/style";
-import { checkPageContrast, effectiveTheme, pageFonts, pageThemes, type ButtonShape, type ButtonStyle, type ContrastIssue, type PageFontId, type ThemePalette } from "@/lib/pages/themes";
+import { backgroundStyle, buttonStyle, GRAIN, titleStyle } from "@/lib/pages/style";
+import { checkPageContrast, effectiveTheme, pageFonts, pageThemes, themeMoods, type ButtonShape, type ButtonStyle, type ContrastIssue, type PageFontId, type PageThemePreset, type ThemePalette } from "@/lib/pages/themes";
 import { ImagePicker } from "./image-picker";
 
 type Overrides = NonNullable<PageDocument["theme"]["overrides"]>;
@@ -97,9 +97,32 @@ function paletteFrom(hex: string): Partial<ThemePalette> {
   return { background, surface: "#ffffff", text, mutedText: blend(background, text, 0.25), accent, accentText: "#ffffff" };
 }
 
+/** A theme drawn small: its background, texture, title type and buttons. */
+function ThemeCard({ theme, on, name, avatarUrl, onPick }: { theme: PageThemePreset; on: boolean; name: string; avatarUrl: string | null; onPick: () => void }) {
+  const p = theme.palette;
+  const b = buttonStyle(theme.buttonStyle, theme.buttonShape, p, theme.glassAlpha, theme.button);
+  const title = titleStyle(pageFontFamily[theme.titleFontId ?? theme.fontId], theme.title);
+  return (
+    <button type="button" aria-pressed={on} aria-label={theme.name} onClick={onPick} className="group text-left text-[11.5px] font-semibold text-ink-2 focus-visible:outline-none">
+      <span className={cn("relative mb-1.5 flex aspect-[3/4] flex-col items-center gap-[5px] overflow-hidden rounded-[10px] px-2 pt-3 shadow-[0_0_0_1px_var(--line)] transition-[box-shadow,transform] duration-150 ease-out group-hover:-translate-y-0.5 group-focus-visible:shadow-[0_0_0_2px_var(--surface),0_0_0_4px_var(--ring)] motion-reduce:transform-none", on && "shadow-[0_0_0_2px_var(--surface),0_0_0_4px_var(--brand)]")} style={{ ...backgroundStyle(theme.background, {}), color: p.text }}>
+        {theme.glow && <span aria-hidden className="absolute inset-x-0 top-0 h-1/2" style={{ background: `radial-gradient(60% 70% at 50% 10%, ${theme.glow}${theme.mood === "dark" ? "40" : "b3"}, transparent)` }} />}
+        {theme.grain ? <span aria-hidden className="absolute inset-0" style={{ backgroundImage: GRAIN, opacity: theme.grain * 1.4, mixBlendMode: theme.mood === "dark" ? "screen" : "multiply" }} /> : null}
+        {avatarUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- uploaded images, already resized
+          <img src={avatarUrl} alt="" className="relative size-[18px] shrink-0 rounded-full object-cover" />
+        ) : <span className="relative size-[18px] shrink-0 rounded-full" style={{ background: p.accent, boxShadow: theme.avatarRing ? `0 0 0 1.5px ${p.background}, 0 0 0 2.5px ${p.accent}` : undefined }} />}
+        <span className="relative mb-0.5 max-w-full truncate leading-tight" style={{ ...title, fontSize: `${Math.round(11 * Math.min(theme.title?.scale ?? 1, 1.4))}px` }}>{name}</span>
+        {[0, 1, 2].map((i) => <span key={i} className="relative h-[10px] w-full shrink-0" style={{ ...b, borderRadius: Math.min(Number(b.borderRadius), 5), boxShadow: theme.buttonStyle === "shadow" ? `1.5px 1.5px 0 ${p.text}` : undefined, borderWidth: b.border ? 1 : undefined, padding: 0, backdropFilter: undefined }} />)}
+      </span>
+      {theme.name}
+    </button>
+  );
+}
+
 export function DesignPanel({ doc, update, images, setImages }: Props) {
   const [open, setOpen] = useState<string | null>(null);
   const t = effectiveTheme(doc);
+  const [mood, setMood] = useState<(typeof themeMoods)[number]["id"]>("all");
   const o = doc.theme.overrides ?? {};
   const issues = checkPageContrast(t);
   const setOverrides = (patch: Partial<Overrides>) => update((d) => ({ ...d, theme: { ...d.theme, overrides: { ...(d.theme.overrides ?? {}), ...patch } } }));
@@ -125,25 +148,20 @@ export function DesignPanel({ doc, update, images, setImages }: Props) {
   return (
     <div>
       <section className="flex flex-col gap-3 border-b px-3.5 py-4">
-        <h3 className="flex text-[11.5px] font-semibold text-muted-foreground">Theme<span className="ml-auto font-medium">{pageThemes.length}</span></h3>
+        <div className="flex items-center gap-2">
+          <h3 className="text-[11.5px] font-semibold text-muted-foreground">Theme</h3>
+          <div className="ml-auto flex gap-0.5 rounded-lg bg-sunken p-0.5" role="radiogroup" aria-label="Show themes">
+            {themeMoods.map((m) => (
+              <button key={m.id} type="button" role="radio" aria-checked={mood === m.id} onClick={() => setMood(m.id)}
+                className={cn("h-6 rounded-md px-2 text-[11.5px] font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none", mood === m.id ? "bg-surface text-ink shadow-[0_0_0_1px_var(--line)]" : "text-muted-foreground hover:text-ink")}>{m.label}</button>
+            ))}
+          </div>
+        </div>
         <div className="grid grid-cols-3 gap-2">
-          {pageThemes.map((theme) => {
-            const on = doc.theme.baseThemeId === theme.id;
-            const b = buttonStyle(theme.buttonStyle, theme.buttonShape, theme.palette, (theme as { glassAlpha?: number }).glassAlpha);
-            return (
-              <button key={theme.id} type="button" aria-pressed={on} onClick={() => update((d) => ({ ...d, theme: { ...d.theme, baseThemeId: theme.id, overrides: d.theme.overrides?.avatarShape ? { avatarShape: d.theme.overrides.avatarShape } : {} } }))} className="text-left text-[11.5px] font-semibold text-ink-2">
-                <span className={cn("mb-1.5 flex aspect-[3/4] flex-col items-center gap-1 overflow-hidden rounded-[10px] px-2 pt-2.5 shadow-[0_0_0_1px_var(--line)] transition-shadow", on && "shadow-[0_0_0_2px_var(--surface),0_0_0_4px_var(--brand)]")} style={{ ...backgroundStyle(theme.background, {}), color: theme.palette.text }}>
-                  {avatarUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- uploaded images, already resized
-                    <img src={avatarUrl} alt="" className="size-[18px] shrink-0 rounded-full object-cover" />
-                  ) : <span className="size-[18px] shrink-0 rounded-full" style={{ background: theme.palette.accent }} />}
-                  <span className="mb-0.5 max-w-full truncate text-[10.5px] leading-tight" style={{ fontFamily: pageFontFamily[theme.fontId] }}>{doc.profile.displayName.split(" ")[0] || "Your name"}</span>
-                  {[0, 1, 2].map((i) => <span key={i} className="h-[9px] w-full shrink-0" style={{ ...b, borderRadius: Math.min(Number(b.borderRadius), 5), boxShadow: undefined, padding: 0 }} />)}
-                </span>
-                {theme.name}
-              </button>
-            );
-          })}
+          {pageThemes.filter((x) => mood === "all" || x.mood === mood).map((theme) => (
+            <ThemeCard key={theme.id} theme={theme} on={doc.theme.baseThemeId === theme.id} name={doc.profile.displayName.split(" ")[0] || "Your name"} avatarUrl={avatarUrl}
+              onPick={() => update((d) => ({ ...d, theme: { ...d.theme, baseThemeId: theme.id, overrides: d.theme.overrides?.avatarShape ? { avatarShape: d.theme.overrides.avatarShape } : {} } }))} />
+          ))}
         </div>
       </section>
 
@@ -203,7 +221,7 @@ export function DesignPanel({ doc, update, images, setImages }: Props) {
           </div>
         </Row>
 
-        <Row icon={Type} label="Font" open={open === "font"} onToggle={() => toggle("font")} value={<span style={{ fontFamily: pageFontFamily[t.fontId] }}>{pageFonts[t.fontId].label}</span>}>
+        <Row icon={Type} label="Font" open={open === "font"} onToggle={() => toggle("font")} value={<span style={{ fontFamily: pageFontFamily[t.fontId] }}>{t.titleFontId !== t.fontId && `${pageFonts[t.titleFontId].label} · `}{pageFonts[t.fontId].label}</span>}>
           <div className="grid grid-cols-3 gap-1.5">
             {(Object.keys(pageFonts) as PageFontId[]).map((f) => (
               <Choice key={f} label={pageFonts[f].label} on={t.fontId === f} onClick={() => setOverrides({ fontId: f })}>

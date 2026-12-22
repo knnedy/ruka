@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { PageBackground } from "./document";
-import type { ButtonShape, ButtonStyle, ThemePalette } from "./themes";
+import type { ButtonShape, ButtonStyle, ThemeFinish, ThemePalette } from "./themes";
 
 export const SHAPE_RADIUS: Record<ButtonShape, number> = { square: 0, rounded: 14, pill: 999 };
 
@@ -41,13 +41,20 @@ export function backgroundStyle(bg: PageBackground, images: Record<string, strin
 }
 
 /** Button colours and borders for a style, matching what checkPageContrast measures. */
-export function buttonStyle(style: ButtonStyle, shape: ButtonShape, p: ThemePalette, glassAlpha = 0.5): CSSProperties {
-  const base: CSSProperties = { borderRadius: SHAPE_RADIUS[shape] };
+export function buttonStyle(style: ButtonStyle, shape: ButtonShape, p: ThemePalette, glassAlpha = 0.5, finish: ThemeFinish["button"] = {}): CSSProperties {
+  const base: CSSProperties = {
+    borderRadius: SHAPE_RADIUS[shape],
+    fontWeight: finish.weight,
+    letterSpacing: finish.tracking ? `${finish.tracking}em` : undefined,
+    textTransform: finish.upper ? "uppercase" : undefined,
+    fontSize: finish.upper ? "0.875em" : undefined,
+  };
+  const border = finish.border ?? 1.5;
   switch (style) {
     case "fill":
       return { ...base, background: p.accent, color: p.accentText };
     case "outline":
-      return { ...base, background: "transparent", color: p.text, border: `1.5px solid ${p.text}` };
+      return { ...base, background: "transparent", color: p.text, border: `${border}px solid ${p.text}` };
     case "shadow":
       return { ...base, background: p.surface, color: p.text, border: `2px solid ${p.text}`, boxShadow: `4px 4px 0 ${p.text}` };
     case "glass":
@@ -55,4 +62,18 @@ export function buttonStyle(style: ButtonStyle, shape: ButtonShape, p: ThemePale
     case "soft":
       return { ...base, background: p.surface, color: p.text, boxShadow: "0 6px 18px -8px rgb(0 0 0 / 0.3)" };
   }
+}
+
+// Fine monochrome noise, tiled; drawn over the background at the preset's grain opacity.
+export const GRAIN = `url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>")}")`;
+
+/** CSS for the name and headings from a preset's title finish. */
+export function titleStyle(family: string, title: ThemeFinish["title"] = {}): CSSProperties {
+  return {
+    fontFamily: family,
+    fontWeight: title.weight ?? 700,
+    letterSpacing: title.tracking !== undefined ? `${title.tracking}em` : undefined,
+    textTransform: title.upper ? "uppercase" : undefined,
+    fontStyle: title.italic ? "italic" : undefined,
+  };
 }

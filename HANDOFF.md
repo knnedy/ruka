@@ -641,3 +641,12 @@ changed code, CI runs everything; no new UI tests until the app is complete.
   and offers Create (new link, new QR code via `/qr?new=1`, add a domain) and Go to. Enter opens;
   ⌘/Ctrl+Enter copies a Link's short address. Stale answers are dropped and Enter waits for the
   current results. Tests `jump.test.ts`; e2e `jump.spec.ts` added, not run.
+- [x] Link in bio themes redone (2026-12-23, user asked for more and better themes). 24 presets
+  (was 12; every old id kept, so saved pages still work), filtered Light, Dark and Colourful in
+  the editor. Presets gained a finish the document doesn't store: a title font and treatment
+  (weight, case, italic, size), button label alignment, case and border weight, no icon tile,
+  fine grain, a soft glow behind the profile and an avatar ring. A hand-picked font also sets the
+  name. Seven new fonts (Instrument Serif, Fraunces, Syne, Anton, Pixelify Sans, Fredoka, Bodoni
+  Moda); page fonts are no longer preloaded, so a page downloads only the fonts it uses. Theme
+  cards in the editor show each theme's title type, texture and real buttons. All 24 pass WCAG AA
+  (test). Checked every theme rendered side by side and the picker in light and dark UI.

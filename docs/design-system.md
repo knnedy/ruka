@@ -107,12 +107,17 @@ sentences (it spaces out punctuation in this font).
 
 ## Bio page themes
 
-Twelve presets, all available to everyone (ADR 0005): Paper, Ink, Ember, Dune, Lagoon, Matcha,
-Pop, Night, Blush, Mono, Riso, Chrome. Each sets background (colour, gradient or pattern), text,
-button fill, button style (fill, outline, shadow, glass, soft), corner radius, font and accent.
-Fonts: Schibsted Grotesk, Young Serif, Archivo Black, Space Grotesk, JetBrains Mono, Unbounded.
-Every preset, and every custom combination, must pass WCAG AA for text and buttons; the editor
-checks contrast live and says so.
+Twenty-four presets, all available to everyone (ADR 0005), filtered in the editor as Light,
+Dark and Colourful. Light: Paper, Editorial, Mono, Blush, Matcha, Dune, Sunset, Lavender, Chrome,
+Riso. Dark: Ink, Noir, Night, Aurora, Lagoon, Forest, Terminal, Arcade. Colourful: Ember, Pop,
+Citrus, Bubblegum, Cobalt, Poster. Each sets background (colour, gradient, mesh or pattern), text,
+button fill, button style (fill, outline, shadow, glass, soft), corner radius and fonts, plus a
+finish only presets carry: a title font and treatment (weight, case, italic, size), button label
+alignment and case, fine grain, a soft glow behind the profile and an avatar ring. Picking a font
+by hand sets the name too. Fonts (self-hosted, loaded only when a Page uses them): Schibsted
+Grotesk, Space Grotesk, Syne, Fredoka, Unbounded, Archivo Black, Anton, Instrument Serif,
+Fraunces, Young Serif, Bodoni Moda, JetBrains Mono, Pixelify Sans. Every preset, and every custom
+combination, must pass WCAG AA for text and buttons; the editor checks contrast live and says so.
 
 ## Writing
 

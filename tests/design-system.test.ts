@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { AA_TEXT, blend, contrast } from "@/lib/color/contrast";
 import { siteHost, siteTile, siteTilePalette } from "@/lib/links/site-color";
 import { pageThemeSchema } from "@/lib/pages/document";
-import { checkPageContrast, getPageTheme, pageFonts, pageThemes } from "@/lib/pages/themes";
+import { checkPageContrast, effectiveTheme, getPageTheme, pageFonts, pageThemes } from "@/lib/pages/themes";
 import { qrParts } from "@/lib/qr/render";
 
 describe("contrast", () => {
@@ -29,7 +29,21 @@ describe("bio page themes", () => {
 
   test("ids are unique and every font exists", () => {
     expect(new Set(pageThemes.map((t) => t.id)).size).toBe(pageThemes.length);
-    for (const t of pageThemes) expect(pageFonts).toHaveProperty(t.fontId);
+    for (const t of pageThemes) {
+      expect(pageFonts).toHaveProperty(t.fontId);
+      if ("titleFontId" in t) expect(pageFonts).toHaveProperty(t.titleFontId);
+    }
+  });
+
+  test("keeps every theme id pages were saved with, and has light, dark and colourful choices", () => {
+    const ids = pageThemes.map((t) => t.id);
+    for (const id of ["paper", "ink", "ember", "dune", "lagoon", "matcha", "pop", "night", "blush", "mono", "riso", "chrome"]) expect(ids).toContain(id);
+    for (const mood of ["light", "dark", "colour"]) expect(pageThemes.filter((t) => t.mood === mood).length).toBeGreaterThanOrEqual(6);
+  });
+
+  test("a hand-picked font replaces the preset's title font and its italic", () => {
+    const doc = { theme: { baseThemeId: "blush", colorScheme: "system", overrides: { fontId: "jetbrains-mono" } } } as unknown as Parameters<typeof effectiveTheme>[0];
+    expect(effectiveTheme(doc)).toMatchObject({ fontId: "jetbrains-mono", titleFontId: "jetbrains-mono", title: { italic: false } });
   });
 
   test("the Page document only accepts registered themes and fonts", () => {
