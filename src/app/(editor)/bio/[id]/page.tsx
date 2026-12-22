@@ -6,7 +6,7 @@ import { pageFontVariables } from "@/lib/pages/fonts";
 import { requireMember } from "@/server/auth/session";
 import { AppError } from "@/server/errors";
 import { listLinkOptions } from "@/server/services/link-list";
-import { getPage, resolveRefs } from "@/server/services/pages";
+import { getPage, getPageBlockStats, resolveRefs } from "@/server/services/pages";
 
 export const metadata: Metadata = { title: "Edit page · Ruka" };
 
@@ -18,7 +18,7 @@ export default async function EditPagePage({ params }: { params: Promise<{ id: s
     if (e instanceof AppError && e.code === "not_found") notFound();
     throw e;
   });
-  const [links, refs] = await Promise.all([listLinkOptions(actor), resolveRefs(actor.workspaceId, page.id, page.draft)]);
+  const [links, refs, stats] = await Promise.all([listLinkOptions(actor), resolveRefs(actor.workspaceId, page.id, page.draft), getPageBlockStats(actor, page.id)]);
   return (
     <div className={pageFontVariables}>
       <PageEditor
@@ -26,6 +26,7 @@ export default async function EditPagePage({ params }: { params: Promise<{ id: s
         initial={page.draft}
         links={links}
         images={refs.images}
+        stats={stats}
         host={env.NEXT_PUBLIC_SHORT_DOMAIN}
       />
     </div>

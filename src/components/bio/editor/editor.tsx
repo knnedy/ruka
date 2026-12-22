@@ -1,32 +1,72 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
-import { ChevronLeft, ExternalLink, Laptop, Loader2, Redo2, Smartphone, Undo2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { ArrowDown, ArrowUp, Check, Copy, ExternalLink, EyeOff, Laptop, Loader2, Palette, Redo2, Settings2, Smartphone, Trash2, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "cn";
 import { discardDraftAction, publishPageAction, saveDraftAction } from "@/app/(app)/bio/actions";
 import { BioPage } from "@/components/bio/bio-page";
+import { LogoMark } from "@/components/ruka/logo";
 import { Button } from "@/components/ui/button";
-import { pageDocumentSchema, type PageDocument } from "@/lib/pages/document";
+import { siteHost } from "@/lib/links/site-color";
+import type { BlockStats } from "@/lib/pages/block-stats";
+import { pageDocumentSchema, type Block, type PageDocument } from "@/lib/pages/document";
 import type { ContrastIssue } from "@/lib/pages/themes";
-import { ContentPanel } from "./content-panel";
 import { DesignPanel } from "./design-panel";
+import { BlockInspector, InspectorShell, ProfileInspector } from "./inspector";
+import { Outline } from "./outline";
 import { SettingsPanel } from "./settings-panel";
 
 export type EditorLink = { id: string; slug: string; destination: string; active: boolean };
+export type Selection = { kind: "profile" } | { kind: "design" } | { kind: "settings" } | { kind: "block"; id: string };
 export type EditorProps = {
   page: { id: string; handle: string; name: string; published: boolean; hasChanges: boolean };
   initial: PageDocument;
   links: EditorLink[];
   images: Record<string, string>;
+  stats: BlockStats;
   host: string;
 };
 
 type Status = { kind: "saved" } | { kind: "saving" } | { kind: "dirty" } | { kind: "invalid"; message: string } | { kind: "error"; message: string };
 const HISTORY = 60;
 
-export function PageEditor({ page, initial, links: initialLinks, images: initialImages, host }: EditorProps) {
+const base = () => ({ id: crypto.randomUUID(), hidden: false, featured: false, sensitive: false, showFrom: null, hideAfter: null, size: "auto" as const });
+
+// New Blocks start incomplete (no Link, no upload); the status bar names what's missing.
+function makeBlock(type: Block["type"], links: EditorLink[]): Block {
+  switch (type) {
+    case "link": return { ...base(), type, linkId: links[0]?.id ?? "", label: links[0]?.slug ?? "", thumbnailUploadId: null };
+    case "heading": return { ...base(), type, text: "New section" };
+    case "text": return { ...base(), type, text: "Say something about yourself." };
+    case "social": return { ...base(), type, items: [{ platform: "instagram", url: "" }] };
+    case "embed": return { ...base(), type, provider: "youtube", url: "" } as unknown as Block;
+    case "image": return { ...base(), type, uploadId: "", alt: "", linkId: null } as unknown as Block;
+  }
+}
+
+/** The small dark toolbar on the selected Block in the preview. */
+function CanvasTools({ onMove, onDuplicate, onHide, onDelete }: { onMove: (by: number) => void; onDuplicate: () => void; onHide: () => void; onDelete: () => void }) {
+  const actions = [
+    { label: "Move up", icon: ArrowUp, run: () => onMove(-1) },
+    { label: "Move down", icon: ArrowDown, run: () => onMove(1) },
+    { label: "Duplicate", icon: Copy, run: onDuplicate },
+    { label: "Hide", icon: EyeOff, run: onHide },
+    { label: "Delete", icon: Trash2, run: onDelete },
+  ];
+  return (
+    <div className="flex gap-px rounded-lg bg-[#141416] p-0.5 font-sans shadow-[0_6px_16px_-6px_rgb(0_0_0/0.5)]">
+      {actions.map(({ label, icon: Icon, run }) => (
+        <button key={label} type="button" onClick={run} aria-label={label} title={label} className="grid h-6 w-[26px] place-items-center rounded-md text-[#e4e4e8] hover:bg-white/12"><Icon className="size-3.5" aria-hidden /></button>
+      ))}
+    </div>
+  );
+}
+
+const panel = "flex min-h-0 flex-col overflow-hidden rounded-[14px] bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.04),0_0_0_1px_var(--line)]";
+
+export function PageEditor({ page, initial, links: initialLinks, images: initialImages, stats, host }: EditorProps) {
   const [doc, setDoc] = useState(initial);
   const [past, setPast] = useState<PageDocument[]>([]);
   const [future, setFuture] = useState<PageDocument[]>([]);
@@ -37,12 +77,17 @@ export function PageEditor({ page, initial, links: initialLinks, images: initial
   const [warnings, setWarnings] = useState<ContrastIssue[]>([]);
   const [links, setLinks] = useState(initialLinks);
   const [images, setImages] = useState(initialImages);
-  const [tab, setTab] = useState<"content" | "design" | "settings">("content");
+  const [selection, setSelection] = useState<Selection>(() => {
+    const start = initial.blocks.find((b) => b.type === "link") ?? initial.blocks[0];
+    return start ? { kind: "block", id: start.id } : { kind: "profile" };
+  });
+  const [view, setView] = useState<"outline" | "edit" | "preview">("outline");
   const [device, setDevice] = useState<"phone" | "desktop">("phone");
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [publishing, startPublish] = useTransition();
   const first = useRef(true);
   const saveSeq = useRef(0);
+  const screen = useRef<HTMLDivElement>(null);
 
   const docRef = useRef(initial);
   const commit = useCallback((next: PageDocument) => {
@@ -119,6 +164,19 @@ export function PageEditor({ page, initial, links: initialLinks, images: initial
     return () => clearTimeout(id);
   }, [doc, save]);
 
+  // Keep the selected Block in view on the preview.
+  useEffect(() => {
+    if (selection.kind !== "block") return;
+    const el = screen.current?.querySelector(`[data-block="${selection.id}"]`);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+  }, [selection]);
+
+  function select(next: Selection) {
+    setSelection(next);
+    setView("edit");
+  }
+
   function publish() {
     startPublish(async () => {
       if (!(await save(doc))) return;
@@ -136,36 +194,104 @@ export function PageEditor({ page, initial, links: initialLinks, images: initial
     window.location.reload();
   }
 
+  const addBlock = (type: Block["type"]) => {
+    const block = makeBlock(type, links);
+    update((d) => ({ ...d, blocks: [...d.blocks, block] }));
+    select({ kind: "block", id: block.id });
+  };
+  const moveBlock = (id: string, by: number) => update((d) => {
+    const from = d.blocks.findIndex((b) => b.id === id);
+    const to = from + by;
+    if (from < 0 || to < 0 || to >= d.blocks.length) return d;
+    const blocks = [...d.blocks];
+    [blocks[from], blocks[to]] = [blocks[to], blocks[from]];
+    return { ...d, blocks };
+  });
+  const duplicateBlock = (id: string) => {
+    const copy = { ...structuredClone(doc.blocks.find((b) => b.id === id) as Block), id: crypto.randomUUID() };
+    update((d) => {
+      const i = d.blocks.findIndex((b) => b.id === id);
+      return { ...d, blocks: [...d.blocks.slice(0, i + 1), copy, ...d.blocks.slice(i + 1)] };
+    });
+    setSelection({ kind: "block", id: copy.id });
+  };
+  const deleteBlock = (id: string) => {
+    const i = doc.blocks.findIndex((b) => b.id === id);
+    const next = doc.blocks[i + 1] ?? doc.blocks[i - 1];
+    update((d) => ({ ...d, blocks: d.blocks.filter((b) => b.id !== id) }));
+    setSelection(next ? { kind: "block", id: next.id } : { kind: "profile" });
+    toast("Block deleted. Press Ctrl+Z to bring it back.");
+  };
+
+  const refs = useMemo(() => ({
+    links: Object.fromEntries(links.map((l) => {
+      const h = siteHost(l.destination);
+      return [l.id, { href: `/${l.slug}`, active: l.active, host: h, icon: h ? `/api/favicon?host=${encodeURIComponent(h)}` : null }];
+    })),
+    images,
+  }), [links, images]);
+
+  const selectedBlock = selection.kind === "block" ? doc.blocks.find((b) => b.id === selection.id) : undefined;
+  const invalid = status.kind === "invalid" || status.kind === "error";
   const statusText = {
-    saved: unpublished ? "Unpublished changes" : published ? "Live" : "Draft saved",
+    saved: unpublished ? (published ? "Unpublished changes · saved" : "Draft · saved") : "Live",
     saving: "Saving…",
     dirty: "Unsaved",
     invalid: "Not saved",
     error: "Not saved",
   }[status.kind];
 
+  const tools = selectedBlock && (
+    <CanvasTools
+      onMove={(by) => moveBlock(selectedBlock.id, by)}
+      onDuplicate={() => duplicateBlock(selectedBlock.id)}
+      onHide={() => update((d) => ({ ...d, blocks: d.blocks.map((b) => (b.id === selectedBlock.id ? { ...b, hidden: true } : b)) }))}
+      onDelete={() => deleteBlock(selectedBlock.id)}
+    />
+  );
+
+  let inspector: React.ReactNode;
+  if (selectedBlock) {
+    inspector = (
+      <BlockInspector
+        key={selectedBlock.id}
+        block={selectedBlock}
+        doc={doc}
+        update={update}
+        stats={stats}
+        links={links}
+        setLinks={setLinks}
+        images={images}
+        setImages={setImages}
+        onClose={() => setSelection({ kind: "profile" })}
+        onDuplicate={() => duplicateBlock(selectedBlock.id)}
+        onDelete={() => deleteBlock(selectedBlock.id)}
+      />
+    );
+  } else if (selection.kind === "design") {
+    inspector = <InspectorShell icon={<span className="grid size-[26px] place-items-center rounded-[7px] bg-brand-soft text-brand-ink"><Palette className="size-3.5" aria-hidden /></span>} title="Design"><DesignPanel doc={doc} update={update} warnings={warnings} images={images} setImages={setImages} /></InspectorShell>;
+  } else if (selection.kind === "settings") {
+    inspector = <InspectorShell icon={<span className="grid size-[26px] place-items-center rounded-[7px] bg-sunken text-ink-2"><Settings2 className="size-3.5" aria-hidden /></span>} title="Settings"><SettingsPanel pageId={page.id} name={page.name} handle={handle} setHandle={setHandle} host={host} doc={doc} update={update} /></InspectorShell>;
+  } else {
+    inspector = <ProfileInspector doc={doc} update={update} images={images} setImages={setImages} />;
+  }
+
   return (
-    <div className="grid h-screen grid-rows-[60px_minmax(0,1fr)] bg-bg">
-      <header className="flex items-center gap-2 border-b bg-surface px-3 sm:gap-3 sm:px-4">
-        <Link href="/bio" className="flex items-center gap-1 rounded-md px-1 font-semibold text-muted-foreground hover:text-ink"><ChevronLeft className="size-4" /><span className="hidden sm:inline">Bio pages</span></Link>
-        <span className="hidden h-[34px] items-center rounded-[10px] bg-sunken px-3 font-semibold sm:flex"><span className="font-normal text-muted-foreground">{host}/</span>@{handle}</span>
-        <span role="status" className={cn("flex items-center gap-1.5 text-[13px] font-semibold", status.kind === "invalid" || status.kind === "error" ? "text-danger" : unpublished ? "text-warn" : "text-ok")}>
-          <span className="size-[7px] rounded-full bg-current" aria-hidden />
-          <span className="max-w-[40vw] truncate" title={status.kind === "invalid" || status.kind === "error" ? status.message : undefined}>
-            {statusText}{(status.kind === "invalid" || status.kind === "error") && <span className="hidden font-normal sm:inline">: {status.message}</span>}
-          </span>
+    <div className="grid h-dvh grid-rows-[52px_auto_minmax(0,1fr)] bg-bg lg:grid-rows-[52px_minmax(0,1fr)]">
+      <header className="flex min-w-0 items-center gap-2.5 px-3">
+        <Link href="/bio" aria-label="All bio pages" className="rounded-md p-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"><LogoMark className="h-[19px] w-[26px]" /></Link>
+        <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 font-semibold text-muted-foreground">
+          <Link href="/bio" className="hidden hover:text-ink sm:inline">Bio pages</Link>
+          <span className="hidden sm:inline" aria-hidden>/</span>
+          <span className="truncate text-ink">{page.name}</span>
+        </nav>
+        <span role="status" className={cn("hidden min-w-0 items-center gap-1.5 text-[12.5px] md:flex", invalid ? "text-danger" : "text-muted-foreground")} title={invalid ? status.message : undefined}>
+          <span className={cn("size-[7px] shrink-0 rounded-full", invalid ? "bg-danger" : unpublished ? "bg-warn shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-warn)_16%,transparent)]" : "bg-ok")} aria-hidden />
+          <span className="truncate">{statusText}{invalid && `: ${status.message}`}</span>
         </span>
-        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
-          <Button size="icon-sm" variant="ghost" onClick={undo} disabled={!past.length} aria-label="Undo"><Undo2 /></Button>
-          <Button size="icon-sm" variant="ghost" onClick={redo} disabled={!future.length} aria-label="Redo"><Redo2 /></Button>
-          <div className="hidden rounded-[10px] bg-sunken p-[3px] md:flex" role="group" aria-label="Preview size">
-            {(["phone", "desktop"] as const).map((d) => (
-              <button key={d} type="button" aria-pressed={device === d} onClick={() => setDevice(d)} className={cn("grid h-[30px] w-[34px] place-items-center rounded-[7px] text-muted-foreground", device === d && "bg-surface text-ink shadow-[0_0_0_1px_var(--line)]")} aria-label={d === "phone" ? "Phone preview" : "Desktop preview"}>
-                {d === "phone" ? <Smartphone className="size-4" /> : <Laptop className="size-4" />}
-              </button>
-            ))}
-          </div>
-          {published && <a href={`/@${handle}`} target="_blank" className="hidden sm:block"><Button variant="outline" size="sm" render={<span />} nativeButton={false}><ExternalLink />View</Button></a>}
+        <div className="ml-auto flex shrink-0 items-center gap-1">
+          <Button size="icon-sm" variant="ghost" onClick={undo} disabled={!past.length} aria-label="Undo" title="Undo (Ctrl+Z)"><Undo2 /></Button>
+          <Button size="icon-sm" variant="ghost" onClick={redo} disabled={!future.length} aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><Redo2 /></Button>
           {published && unpublished && (confirmDiscard ? (
             <span className="flex items-center gap-1">
               <Button size="sm" variant="destructive" onClick={discard}>Discard changes</Button>
@@ -174,6 +300,7 @@ export function PageEditor({ page, initial, links: initialLinks, images: initial
           ) : (
             <Button size="sm" variant="ghost" className="hidden sm:inline-flex" onClick={() => setConfirmDiscard(true)}>Discard</Button>
           ))}
+          {published && <Button variant="outline" size="sm" className="hidden sm:inline-flex" render={<a href={`/@${handle}`} target="_blank" rel="noopener" />} nativeButton={false}><ExternalLink />View</Button>}
           <Button variant="brand" size="sm" onClick={publish} disabled={publishing || (!unpublished && published) || status.kind === "invalid"}>
             {publishing && <Loader2 className="animate-spin" aria-hidden />}
             {published ? "Publish changes" : "Publish"}
@@ -181,27 +308,40 @@ export function PageEditor({ page, initial, links: initialLinks, images: initial
         </div>
       </header>
 
-      <div className="grid min-h-0 md:grid-cols-[400px_minmax(0,1fr)]">
-        <aside className="flex min-h-0 flex-col border-r bg-surface">
-          <div role="tablist" aria-label="Editor" className="flex gap-1 border-b px-4 pt-3">
-            {(["content", "design", "settings"] as const).map((t) => (
-              <button key={t} role="tab" type="button" aria-selected={tab === t} onClick={() => setTab(t)} className={cn("px-3 pt-1.5 pb-2.5 font-semibold text-muted-foreground capitalize", tab === t && "text-ink shadow-[inset_0_-2px_var(--ink)]")}>{t}</button>
+      <div className="flex gap-0.5 rounded-[10px] bg-sunken p-[3px] mx-2 mb-2 lg:hidden" role="group" aria-label="Editor view">
+        {(["outline", "edit", "preview"] as const).map((v) => (
+          <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={cn("h-8 flex-1 rounded-[7px] text-[13px] font-semibold text-muted-foreground", view === v && "bg-surface text-ink shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_var(--line)]")}>
+            {{ outline: "Page", edit: "Edit", preview: "Preview" }[v]}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid min-h-0 gap-2 px-2 pb-2 lg:grid-cols-[264px_minmax(0,1fr)_324px] xl:grid-cols-[280px_minmax(0,1fr)_344px]">
+        <aside aria-label="Page outline" className={cn(panel, view === "outline" ? "flex" : "hidden lg:flex")}>
+          <Outline doc={doc} update={update} selection={selection} onSelect={select} onAdd={addBlock} links={links} images={images} stats={stats} handle={handle} />
+        </aside>
+
+        <main aria-label="Preview" className={cn("relative min-h-0 flex-col items-center justify-center overflow-hidden rounded-[14px] shadow-[inset_0_0_0_1px_var(--line)]", view === "preview" ? "flex" : "hidden lg:flex")} style={{ background: "radial-gradient(var(--line-2) 1px, transparent 1.2px) 0 0 / 16px 16px, var(--bg)" }}>
+          <div className="absolute top-3 left-1/2 z-10 flex -translate-x-1/2 gap-0.5 rounded-[11px] bg-surface p-1 shadow-[0_0_0_1px_var(--line),0_8px_24px_-14px_rgb(0_0_0/0.25)]" role="group" aria-label="Preview size">
+            {(["phone", "desktop"] as const).map((d) => (
+              <button key={d} type="button" aria-pressed={device === d} onClick={() => setDevice(d)} aria-label={d === "phone" ? "Phone preview" : "Desktop preview"} className={cn("grid h-[26px] w-[30px] place-items-center rounded-[7px] text-muted-foreground hover:text-ink", device === d && "bg-sunken text-ink")}>
+                {d === "phone" ? <Smartphone className="size-[15px]" /> : <Laptop className="size-[15px]" />}
+              </button>
             ))}
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto" role="tabpanel">
-            {tab === "content" && <ContentPanel doc={doc} update={update} links={links} setLinks={setLinks} images={images} setImages={setImages} host={host} />}
-            {tab === "design" && <DesignPanel doc={doc} update={update} warnings={warnings} images={images} setImages={setImages} />}
-            {tab === "settings" && <SettingsPanel pageId={page.id} name={page.name} handle={handle} setHandle={setHandle} host={host} doc={doc} update={update} />}
-          </div>
-        </aside>
-        <main className="hidden min-h-0 flex-col items-center justify-center gap-4 overflow-hidden p-6 md:flex" aria-label="Preview">
-          <div className={cn("overflow-hidden bg-[#0e0e10] shadow-[0_30px_60px_-30px_rgb(0_0_0/0.45)]", device === "phone" ? "h-[min(660px,100%)] w-[330px] shrink-0 rounded-[46px] p-2.5" : "h-full w-full max-w-[1000px] rounded-2xl p-2")}>
-            <div className={cn("h-full overflow-y-auto", device === "phone" ? "rounded-[37px]" : "rounded-lg")}>
-              <BioPage doc={doc} refs={{ links: Object.fromEntries(links.map((l) => [l.id, { href: `/${l.slug}`, active: l.active }])), images }} preview />
+          <div className={cn("mt-6 shrink-0 bg-[#0e0e10] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.45),inset_0_0_0_1px_rgb(255_255_255/0.08)]", device === "phone" ? "h-[min(690px,calc(100%-112px))] w-[330px] rounded-[46px] p-2.5" : "h-[calc(100%-112px)] w-[calc(100%-48px)] max-w-[1000px] rounded-2xl p-2")}>
+            <div ref={screen} className={cn("no-scrollbar h-full overflow-y-auto", device === "phone" ? "rounded-[37px]" : "rounded-lg")}>
+              <BioPage doc={doc} refs={refs} preview selection={{ selected: selection.kind === "block" ? selection.id : selection.kind === "profile" ? "profile" : null, onSelect: (target) => select(target === "profile" ? { kind: "profile" } : { kind: "block", id: target }), tools }} />
             </div>
           </div>
-          <p className="text-[13px] text-muted-foreground">Changes show here straight away. Visitors see them when you publish.</p>
+          <div className="absolute bottom-3 left-1/2 flex h-8 -translate-x-1/2 items-center gap-2 rounded-full bg-surface pr-1 pl-3 text-[12.5px] font-semibold whitespace-nowrap shadow-[0_0_0_1px_var(--line)]">
+            <span><span className="font-normal text-muted-foreground">{host}/</span>@{handle}</span>
+            {published ? <span className="flex items-center gap-1 text-[12px] text-ok"><Check className="size-3" aria-hidden />Live</span> : <span className="text-[12px] text-muted-foreground">Not published</span>}
+            <button type="button" aria-label="Copy page address" onClick={() => navigator.clipboard.writeText(`https://${host}/@${handle}`).then(() => toast("Address copied"))} className="grid size-7 place-items-center rounded-full text-muted-foreground hover:bg-sunken hover:text-ink"><Copy className="size-3.5" aria-hidden /></button>
+          </div>
         </main>
+
+        <aside aria-label="Inspector" className={cn(panel, view === "edit" ? "flex" : "hidden lg:flex")}>{inspector}</aside>
       </div>
     </div>
   );

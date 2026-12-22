@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, TriangleAlert, Wand2 } from "lucide-react";
+import { useState } from "react";
+import { Check, ChevronDown, PaintBucket, Palette, RectangleHorizontal, TriangleAlert, Type, Wand2 } from "lucide-react";
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import { contrast, blend } from "@/lib/color/contrast";
@@ -19,14 +20,21 @@ type Props = {
   setImages: React.Dispatch<React.SetStateAction<Record<string, string>>>;
 };
 
-function Section({ title, children, hint }: { title: string; children: React.ReactNode; hint?: string }) {
+function Row({ icon: Icon, label, value, open, onToggle, children }: { icon: typeof Palette; label: string; value: React.ReactNode; open: boolean; onToggle: () => void; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-2.5 border-b px-4 py-4 last:border-b-0">
-      <h3 className="flex text-[13.5px] font-bold">{title}{hint && <small className="ml-auto font-medium text-muted-foreground">{hint}</small>}</h3>
-      {children}
-    </section>
+    <div className="border-t first:border-t-0">
+      <button type="button" aria-expanded={open} onClick={onToggle} className="flex h-11 w-full items-center gap-2.5 px-3.5 text-left text-[13px] hover:bg-hover focus-visible:bg-hover focus-visible:outline-none">
+        <Icon className="size-4 text-muted-foreground" aria-hidden />
+        <span className="font-medium">{label}</span>
+        <span className="ml-auto flex min-w-0 items-center gap-1.5 truncate text-[12.5px] text-muted-foreground">{value}</span>
+        <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform duration-150", open && "rotate-180")} aria-hidden />
+      </button>
+      {open && <div className="flex flex-col gap-2.5 px-3.5 pt-1 pb-4">{children}</div>}
+    </div>
   );
 }
+
+const swatch = "size-4 shrink-0 rounded-[5px] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)]";
 
 function Choice({ on, onClick, children, label }: { on: boolean; onClick: () => void; children: React.ReactNode; label: string }) {
   return (
@@ -90,6 +98,7 @@ function paletteFrom(hex: string): Partial<ThemePalette> {
 }
 
 export function DesignPanel({ doc, update, images, setImages }: Props) {
+  const [open, setOpen] = useState<string | null>(null);
   const t = effectiveTheme(doc);
   const o = doc.theme.overrides ?? {};
   const issues = checkPageContrast(t);
@@ -98,6 +107,7 @@ export function DesignPanel({ doc, update, images, setImages }: Props) {
   const setBackground = (bg: PageBackground) => setOverrides({ background: bg });
   const bg = t.background;
   const avatarUrl = doc.profile.avatarUploadId ? images[doc.profile.avatarUploadId] : null;
+  const toggle = (id: string) => setOpen((cur) => (cur === id ? null : id));
 
   function switchBackground(kind: PageBackground["kind"]) {
     const p = t.palette;
@@ -114,126 +124,115 @@ export function DesignPanel({ doc, update, images, setImages }: Props) {
 
   return (
     <div>
-      <Section title="Theme" hint="12 themes">
-        <div className="grid grid-cols-4 gap-2.5">
+      <section className="flex flex-col gap-3 border-b px-3.5 py-4">
+        <h3 className="flex text-[11.5px] font-semibold text-muted-foreground">Theme<span className="ml-auto font-medium">{pageThemes.length}</span></h3>
+        <div className="grid grid-cols-3 gap-2">
           {pageThemes.map((theme) => {
             const on = doc.theme.baseThemeId === theme.id;
             const b = buttonStyle(theme.buttonStyle, theme.buttonShape, theme.palette, (theme as { glassAlpha?: number }).glassAlpha);
             return (
-              <button key={theme.id} type="button" aria-pressed={on} onClick={() => update((d) => ({ ...d, theme: { ...d.theme, baseThemeId: theme.id, overrides: {} } }))} className="text-center text-[12px] font-semibold text-ink-2">
-                <span className={cn("mb-1 flex aspect-[3/4] flex-col items-center gap-1 overflow-hidden rounded-xl px-1.5 pt-2.5 shadow-[0_0_0_1px_var(--line)]", on && "shadow-[0_0_0_2px_var(--surface),0_0_0_4px_var(--brand)]")} style={{ ...backgroundStyle(theme.background, {}), color: theme.palette.text }}>
-                  <span className="size-4 shrink-0 rounded-full" style={{ background: theme.palette.accent }} />
-                  <span className="text-[11px] leading-tight" style={{ fontFamily: pageFontFamily[theme.fontId] }}>Amina</span>
-                  {[0, 1, 2].map((i) => <span key={i} className="h-2 w-full shrink-0" style={{ ...b, borderRadius: Math.min(Number(b.borderRadius), 8), boxShadow: undefined, padding: 0 }} />)}
+              <button key={theme.id} type="button" aria-pressed={on} onClick={() => update((d) => ({ ...d, theme: { ...d.theme, baseThemeId: theme.id, overrides: d.theme.overrides?.avatarShape ? { avatarShape: d.theme.overrides.avatarShape } : {} } }))} className="text-left text-[11.5px] font-semibold text-ink-2">
+                <span className={cn("mb-1.5 flex aspect-[3/4] flex-col items-center gap-1 overflow-hidden rounded-[10px] px-2 pt-2.5 shadow-[0_0_0_1px_var(--line)] transition-shadow", on && "shadow-[0_0_0_2px_var(--surface),0_0_0_4px_var(--brand)]")} style={{ ...backgroundStyle(theme.background, {}), color: theme.palette.text }}>
+                  {avatarUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- uploaded images, already resized
+                    <img src={avatarUrl} alt="" className="size-[18px] shrink-0 rounded-full object-cover" />
+                  ) : <span className="size-[18px] shrink-0 rounded-full" style={{ background: theme.palette.accent }} />}
+                  <span className="mb-0.5 max-w-full truncate text-[10.5px] leading-tight" style={{ fontFamily: pageFontFamily[theme.fontId] }}>{doc.profile.displayName.split(" ")[0] || "Your name"}</span>
+                  {[0, 1, 2].map((i) => <span key={i} className="h-[9px] w-full shrink-0" style={{ ...b, borderRadius: Math.min(Number(b.borderRadius), 5), boxShadow: undefined, padding: 0 }} />)}
                 </span>
                 {theme.name}
               </button>
             );
           })}
         </div>
-      </Section>
+      </section>
 
-      <Section title="Background">
-        <div className="grid grid-cols-3 gap-1.5">
-          {BG_KINDS.map(({ kind, label }) => (
-            <Choice key={kind} label={label} on={bg.kind === kind} onClick={() => switchBackground(kind)}>
-              <span className="h-5 w-4/5 rounded-md" style={backgroundStyle(kind === bg.kind ? bg : { kind: "solid", color: "#d8d8d3" }, images)} />
-            </Choice>
+      <section className="border-b">
+        <h3 className="px-3.5 pt-4 pb-1.5 text-[11.5px] font-semibold text-muted-foreground">Make it yours</h3>
+        <Row icon={PaintBucket} label="Background" open={open === "background"} onToggle={() => toggle("background")} value={<><i className={swatch} style={backgroundStyle(bg, images)} />{BG_KINDS.find((k) => k.kind === bg.kind)?.label}</>}>
+          <div className="grid grid-cols-3 gap-1.5">
+            {BG_KINDS.map(({ kind, label }) => (
+              <Choice key={kind} label={label} on={bg.kind === kind} onClick={() => switchBackground(kind)}>
+                <span className="h-5 w-4/5 rounded-md" style={backgroundStyle(kind === bg.kind ? bg : { kind: "solid", color: "#d8d8d3" }, images)} />
+              </Choice>
+            ))}
+          </div>
+          {bg.kind === "solid" && <ColorField label="Colour" value={bg.color} onChange={(color) => setBackground({ ...bg, color })} />}
+          {bg.kind === "gradient" && (
+            <>
+              <ColorField label="From" value={bg.from} onChange={(from) => setBackground({ ...bg, from })} />
+              <ColorField label="To" value={bg.to} onChange={(to) => setBackground({ ...bg, to })} />
+              <label className="flex items-center gap-3 text-[13px]">Angle<input type="range" min={0} max={360} value={bg.angle} onChange={(e) => setBackground({ ...bg, angle: Number(e.target.value) })} className="flex-1 accent-ink" /><code className="w-10 text-right text-[12px] text-muted-foreground">{bg.angle}°</code></label>
+            </>
+          )}
+          {(bg.kind === "mesh" || bg.kind === "animated") && bg.colors.map((c, i) => (
+            <ColorField key={i} label={`Colour ${i + 1}`} value={c} onChange={(v) => setBackground({ ...bg, colors: bg.colors.map((x, j) => (j === i ? v : x)) })} />
           ))}
-        </div>
-        {bg.kind === "solid" && <ColorField label="Colour" value={bg.color} onChange={(color) => setBackground({ ...bg, color })} />}
-        {bg.kind === "gradient" && (
-          <>
-            <ColorField label="From" value={bg.from} onChange={(from) => setBackground({ ...bg, from })} />
-            <ColorField label="To" value={bg.to} onChange={(to) => setBackground({ ...bg, to })} />
-            <label className="flex items-center gap-3 text-[13px]">Angle<input type="range" min={0} max={360} value={bg.angle} onChange={(e) => setBackground({ ...bg, angle: Number(e.target.value) })} className="flex-1 accent-ink" /><code className="w-10 text-right text-[12px] text-muted-foreground">{bg.angle}°</code></label>
-          </>
-        )}
-        {(bg.kind === "mesh" || bg.kind === "animated") && bg.colors.map((c, i) => (
-          <ColorField key={i} label={`Colour ${i + 1}`} value={c} onChange={(v) => setBackground({ ...bg, colors: bg.colors.map((x, j) => (j === i ? v : x)) })} />
-        ))}
-        {bg.kind === "pattern" && (
-          <>
-            <div className="grid grid-cols-4 gap-1.5">
-              {(["dots", "grid", "grain", "waves"] as const).map((pt) => <Choice key={pt} label={pt[0].toUpperCase() + pt.slice(1)} on={bg.pattern === pt} onClick={() => setBackground({ ...bg, pattern: pt })}><span className="h-5 w-4/5 rounded-md" style={backgroundStyle({ ...bg, pattern: pt }, images)} /></Choice>)}
-            </div>
-            <ColorField label="Base" value={bg.base} onChange={(base) => setBackground({ ...bg, base })} />
-            <ColorField label="Pattern" value={bg.color} onChange={(color) => setBackground({ ...bg, color })} />
-          </>
-        )}
-        {bg.kind === "image" && (
-          <>
-            <ImagePicker label="Background image" purpose="background" value={bg.uploadId || null} images={images} setImages={setImages} onChange={(id) => setBackground({ ...bg, uploadId: id ?? "" })} />
-            <ColorField label="Tint" value={bg.overlay} onChange={(overlay) => setBackground({ ...bg, overlay })} />
-            <label className="flex items-center gap-3 text-[13px]">Tint strength<input type="range" min={0} max={0.9} step={0.05} value={bg.overlayOpacity} onChange={(e) => setBackground({ ...bg, overlayOpacity: Number(e.target.value) })} className="flex-1 accent-ink" /></label>
-          </>
-        )}
-      </Section>
+          {bg.kind === "pattern" && (
+            <>
+              <div className="grid grid-cols-4 gap-1.5">
+                {(["dots", "grid", "grain", "waves"] as const).map((pt) => <Choice key={pt} label={pt[0].toUpperCase() + pt.slice(1)} on={bg.pattern === pt} onClick={() => setBackground({ ...bg, pattern: pt })}><span className="h-5 w-4/5 rounded-md" style={backgroundStyle({ ...bg, pattern: pt }, images)} /></Choice>)}
+              </div>
+              <ColorField label="Base" value={bg.base} onChange={(base) => setBackground({ ...bg, base })} />
+              <ColorField label="Pattern" value={bg.color} onChange={(color) => setBackground({ ...bg, color })} />
+            </>
+          )}
+          {bg.kind === "image" && (
+            <>
+              <ImagePicker label="Background image" purpose="background" value={bg.uploadId || null} images={images} setImages={setImages} onChange={(id) => setBackground({ ...bg, uploadId: id ?? "" })} />
+              <ColorField label="Tint" value={bg.overlay} onChange={(overlay) => setBackground({ ...bg, overlay })} />
+              <label className="flex items-center gap-3 text-[13px]">Tint strength<input type="range" min={0} max={0.9} step={0.05} value={bg.overlayOpacity} onChange={(e) => setBackground({ ...bg, overlayOpacity: Number(e.target.value) })} className="flex-1 accent-ink" /></label>
+            </>
+          )}
+        </Row>
 
-      <Section title="Buttons">
-        <div className="grid grid-cols-5 gap-1.5">
-          {STYLES.map((s) => (
-            <Choice key={s} label={s[0].toUpperCase() + s.slice(1)} on={t.buttonStyle === s} onClick={() => setOverrides({ buttonStyle: s })}>
-              <span className="h-4 w-4/5" style={{ ...buttonStyle(s, "rounded", { ...t.palette, text: "#17171a", accent: "#17171a", accentText: "#fff", surface: "#ffffff" }, 0.5), borderRadius: 5, boxShadow: s === "shadow" ? "2px 2px 0 #17171a" : undefined }} />
-            </Choice>
-          ))}
-        </div>
-        <div className="grid grid-cols-3 gap-1.5">
-          {SHAPES.map((s) => (
-            <Choice key={s} label={s[0].toUpperCase() + s.slice(1)} on={t.buttonShape === s} onClick={() => setOverrides({ buttonShape: s })}>
-              <span className="h-4 w-3/5 border-2 border-current" style={{ borderRadius: s === "square" ? 0 : s === "rounded" ? 5 : 999 }} />
-            </Choice>
-          ))}
-        </div>
-      </Section>
+        <Row icon={RectangleHorizontal} label="Buttons and tiles" open={open === "buttons"} onToggle={() => toggle("buttons")} value={<span className="capitalize">{t.buttonStyle} · {t.buttonShape}</span>}>
+          <div className="grid grid-cols-5 gap-1.5">
+            {STYLES.map((s) => (
+              <Choice key={s} label={s[0].toUpperCase() + s.slice(1)} on={t.buttonStyle === s} onClick={() => setOverrides({ buttonStyle: s })}>
+                <span className="h-4 w-4/5" style={{ ...buttonStyle(s, "rounded", { ...t.palette, text: "#17171a", accent: "#17171a", accentText: "#fff", surface: "#ffffff" }, 0.5), borderRadius: 5, boxShadow: s === "shadow" ? "2px 2px 0 #17171a" : undefined }} />
+              </Choice>
+            ))}
+          </div>
+          <div className="grid grid-cols-3 gap-1.5">
+            {SHAPES.map((s) => (
+              <Choice key={s} label={s[0].toUpperCase() + s.slice(1)} on={t.buttonShape === s} onClick={() => setOverrides({ buttonShape: s })}>
+                <span className="h-4 w-3/5 border-2 border-current" style={{ borderRadius: s === "square" ? 0 : s === "rounded" ? 5 : 999 }} />
+              </Choice>
+            ))}
+          </div>
+        </Row>
 
-      <Section title="Font">
-        <div className="grid grid-cols-3 gap-1.5">
-          {(Object.keys(pageFonts) as PageFontId[]).map((f) => (
-            <Choice key={f} label={pageFonts[f].label} on={t.fontId === f} onClick={() => setOverrides({ fontId: f })}>
-              <span className="text-lg leading-none" style={{ fontFamily: pageFontFamily[f] }}>Aa</span>
-            </Choice>
-          ))}
-        </div>
-      </Section>
+        <Row icon={Type} label="Font" open={open === "font"} onToggle={() => toggle("font")} value={<span style={{ fontFamily: pageFontFamily[t.fontId] }}>{pageFonts[t.fontId].label}</span>}>
+          <div className="grid grid-cols-3 gap-1.5">
+            {(Object.keys(pageFonts) as PageFontId[]).map((f) => (
+              <Choice key={f} label={pageFonts[f].label} on={t.fontId === f} onClick={() => setOverrides({ fontId: f })}>
+                <span className="text-lg leading-none" style={{ fontFamily: pageFontFamily[f] }}>Aa</span>
+              </Choice>
+            ))}
+          </div>
+        </Row>
 
-      <Section title="Colours">
-        <ColorField label="Text" value={t.palette.text} onChange={(text) => setPalette({ text })} />
-        <ColorField label="Button" value={t.palette.accent} onChange={(accent) => setPalette({ accent })} />
-        <ColorField label="Button text" value={t.palette.accentText} onChange={(accentText) => setPalette({ accentText })} />
-        <ColorField label="Cards and soft buttons" value={t.palette.surface} onChange={(surface) => setPalette({ surface })} />
-        {avatarUrl && (
-          <Button type="button" size="sm" variant="outline" className="self-start" onClick={async () => {
-            const c = await dominantColor(avatarUrl);
-            if (c) setOverrides({ palette: { light: paletteFrom(c) }, background: { kind: "solid", color: paletteFrom(c).background as string } });
-          }}>
-            <Wand2 />Colours from my photo
-          </Button>
-        )}
-      </Section>
+        <Row icon={Palette} label="Colours" open={open === "colours"} onToggle={() => toggle("colours")} value={<><i className={swatch} style={{ background: t.palette.text }} /><i className={swatch} style={{ background: t.palette.accent }} /><i className={swatch} style={{ background: t.palette.surface }} /></>}>
+          <ColorField label="Text" value={t.palette.text} onChange={(text) => setPalette({ text })} />
+          <ColorField label="Button" value={t.palette.accent} onChange={(accent) => setPalette({ accent })} />
+          <ColorField label="Button text" value={t.palette.accentText} onChange={(accentText) => setPalette({ accentText })} />
+          <ColorField label="Cards and soft buttons" value={t.palette.surface} onChange={(surface) => setPalette({ surface })} />
+          {avatarUrl && (
+            <Button type="button" size="sm" variant="outline" className="self-start" onClick={async () => {
+              const c = await dominantColor(avatarUrl);
+              if (c) setOverrides({ palette: { light: paletteFrom(c) }, background: { kind: "solid", color: paletteFrom(c).background as string } });
+            }}>
+              <Wand2 />Colours from my photo
+            </Button>
+          )}
+        </Row>
+      </section>
 
-      <Section title="Photo and layout">
-        <div className="grid grid-cols-4 gap-1.5">
-          {(["circle", "rounded", "square", "hidden"] as const).map((s) => (
-            <Choice key={s} label={s[0].toUpperCase() + s.slice(1)} on={t.avatarShape === s} onClick={() => setOverrides({ avatarShape: s })}>
-              <span className={cn("size-5 bg-ink-2", s === "circle" && "rounded-full", s === "rounded" && "rounded-[6px]", s === "hidden" && "bg-transparent outline-1 outline-dashed outline-line-2")} />
-            </Choice>
-          ))}
-        </div>
-        <div className="grid grid-cols-3 gap-1.5">
-          {(["list", "grid", "hero"] as const).map((l) => (
-            <Choice key={l} label={{ list: "List", grid: "Grid", hero: "Cover photo" }[l]} on={doc.layout === l} onClick={() => update((d) => ({ ...d, layout: l }))}>
-              <span className="flex h-5 w-3/5 flex-col gap-0.5">{l === "grid" ? <span className="grid flex-1 grid-cols-2 gap-0.5"><i className="rounded-sm bg-line-2" /><i className="rounded-sm bg-line-2" /></span> : l === "hero" ? <i className="flex-1 rounded-sm bg-line-2" /> : <><i className="flex-1 rounded-sm bg-line-2" /><i className="flex-1 rounded-sm bg-line-2" /></>}</span>
-            </Choice>
-          ))}
-        </div>
-        {doc.layout === "hero" && <ImagePicker label="Cover photo" purpose="cover" value={doc.profile.coverUploadId} images={images} setImages={setImages} onChange={(id) => update((d) => ({ ...d, profile: { ...d.profile, coverUploadId: id } }))} />}
-      </Section>
-
-      <div className={cn("m-4 flex gap-2.5 rounded-xl p-3 text-[13px]", issues.length ? "bg-warn/12 text-ink" : "bg-sunken text-ink-2")} role="status">
+      <div className={cn("m-3.5 flex gap-2.5 rounded-[10px] p-3 text-[12.5px]", issues.length ? "bg-warn/12 text-ink" : "bg-sunken text-ink-2")} role="status">
         {issues.length ? <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warn" aria-hidden /> : <Check className="mt-0.5 size-4 shrink-0 text-ok" aria-hidden />}
         <div>
-          <b className="block text-ink">{issues.length ? "Some text may be hard to read" : "Easy for everyone to read"}</b>
+          <b className="block text-[13px] text-ink">{issues.length ? "Some text may be hard to read" : "Easy for everyone to read"}</b>
           {issues.length ? `Check: ${[...new Set(issues.map((i) => i.pair))].join(", ")} (lowest ${Math.min(...issues.map((i) => i.ratio)).toFixed(1)}:1, needs 4.5:1). You can still publish.` : "Every text and button colour passes the WCAG AA contrast check."}
         </div>
       </div>

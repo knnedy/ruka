@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Play } from "lucide-react";
 
 /** Loads the third-party player only when the visitor asks for it (spec #97). */
@@ -30,4 +30,15 @@ export function SensitiveGate({ children, style }: { children: React.ReactNode; 
       <span className="opacity-80">Tap to show it.</span>
     </button>
   );
+}
+
+/** A site icon that swaps to its fallback if it can't load (some sites refuse icon requests). */
+export function SiteIcon({ src, fallback, className }: { src: string; fallback: React.ReactNode; className?: string }) {
+  const [failed, setFailed] = useState(false);
+  const check = useCallback((img: HTMLImageElement | null) => {
+    if (img?.complete && !img.naturalWidth) setFailed(true);
+  }, []);
+  if (failed) return <>{fallback}</>;
+  // eslint-disable-next-line @next/next/no-img-element -- cached site icons
+  return <img ref={check} src={src} alt="" className={className} onError={() => setFailed(true)} />;
 }

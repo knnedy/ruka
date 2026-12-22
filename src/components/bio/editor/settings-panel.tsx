@@ -28,9 +28,9 @@ export function SettingsPanel({ pageId, name, handle, setHandle, host, doc, upda
   const setSeo = (patch: Partial<PageDocument["seo"]>) => update((d) => ({ ...d, seo: { ...d.seo, ...patch } }));
 
   return (
-    <div className="flex flex-col gap-6 p-4">
-      <section className="flex flex-col gap-2.5">
-        <h3 className="text-[13.5px] font-bold">Address and name</h3>
+    <div className="flex flex-col">
+      <section className="flex flex-col gap-2.5 border-b px-3.5 py-4">
+        <h3 className="text-[11.5px] font-semibold text-muted-foreground">Address and name</h3>
         <label htmlFor="settings-handle" className="text-[13px] font-semibold">Page address</label>
         <div className="flex h-10 items-center rounded-md border border-input bg-surface pl-3 focus-within:border-ring focus-within:ring-3 focus-within:ring-sunken">
           <span className="text-muted-foreground">{host}/@</span>
@@ -56,8 +56,8 @@ export function SettingsPanel({ pageId, name, handle, setHandle, host, doc, upda
         {msg && <p aria-live="polite" className={msg.ok ? "text-[13px] text-ok" : "text-[13px] text-danger"}>{msg.text}</p>}
       </section>
 
-      <section className="flex flex-col gap-2.5">
-        <h3 className="text-[13.5px] font-bold">Search and sharing</h3>
+      <section className="flex flex-col gap-2.5 border-b px-3.5 py-4">
+        <h3 className="text-[11.5px] font-semibold text-muted-foreground">Search and sharing</h3>
         <label htmlFor="seo-title" className="text-[13px] font-semibold">Title <span className="font-normal text-muted-foreground">(defaults to your name)</span></label>
         <Input id="seo-title" value={doc.seo.title ?? ""} maxLength={70} onChange={(e) => setSeo({ title: e.target.value || null })} />
         <label htmlFor="seo-description" className="text-[13px] font-semibold">Description <span className="font-normal text-muted-foreground">(defaults to your bio)</span></label>
@@ -72,8 +72,8 @@ export function SettingsPanel({ pageId, name, handle, setHandle, host, doc, upda
         </label>
       </section>
 
-      <section className="flex flex-col gap-2.5 rounded-xl border border-danger/30 p-3">
-        <h3 className="text-[13.5px] font-bold text-danger">Delete page</h3>
+      <section className="m-3.5 flex flex-col gap-2.5 rounded-[10px] border border-danger/30 p-3">
+        <h3 className="text-[13px] font-semibold text-danger">Delete page</h3>
         <p className="text-[13px] text-ink-2">Removes the page and its stats. Your links keep working.</p>
         {confirmDelete ? (
           <div className="flex gap-2">

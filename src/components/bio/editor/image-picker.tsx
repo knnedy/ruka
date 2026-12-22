@@ -7,8 +7,9 @@ import { Button } from "@/components/ui/button";
 import { uploadImageFile } from "@/lib/upload-client";
 
 /** Upload or remove one image; the preview updates as soon as the upload returns. */
-export function ImagePicker({ label, purpose, value, onChange, images, setImages, round = false }: {
+export function ImagePicker({ label, hint, purpose, value, onChange, images, setImages, round = false }: {
   label: string;
+  hint?: string;
   purpose: string;
   value: string | null;
   onChange: (id: string | null) => void;
@@ -43,6 +44,7 @@ export function ImagePicker({ label, purpose, value, onChange, images, setImages
       </span>
       <div className="flex flex-col gap-1">
         <span className="text-[13px] font-semibold">{label}</span>
+        {hint && <span className="text-[12px] text-muted-foreground">{hint}</span>}
         <div className="flex gap-1.5">
           <Button type="button" size="sm" variant="outline" onClick={() => input.current?.click()} disabled={busy}>
             {busy && <Loader2 className="animate-spin" aria-hidden />}

@@ -71,6 +71,12 @@ export async function fetchFavicon(host: string, options?: Options, scheme: "htt
   return null;
 }
 
+/** The public URL of a site's cached icon, or null when Ruka hasn't stored one. Never fetches. */
+export async function cachedFaviconUrl(host: string): Promise<string | null> {
+  const key = `favicons/${createHash("sha256").update(host).digest("hex")}.png`;
+  return (await storage.get(key)) ? storage.url(key) : null;
+}
+
 /** A site's icon from Ruka's cache, fetching it once per host (misses retried weekly). */
 export async function getFavicon(host: string): Promise<Buffer | null> {
   const hash = createHash("sha256").update(host).digest("hex");

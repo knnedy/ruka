@@ -130,11 +130,11 @@ describe("Page rendering rules", () => {
     const now = Date.parse("2027-03-10T12:00:00Z");
     const id = () => crypto.randomUUID();
     const blocks = [
-      { id: id(), type: "heading", text: "always", hidden: false, featured: false, sensitive: false, showFrom: null, hideAfter: null },
-      { id: id(), type: "heading", text: "later", hidden: false, featured: false, sensitive: false, showFrom: "2027-03-11T00:00:00Z", hideAfter: null },
-      { id: id(), type: "heading", text: "ended", hidden: false, featured: false, sensitive: false, showFrom: null, hideAfter: "2027-03-09T00:00:00Z" },
-      { id: id(), type: "heading", text: "hidden", hidden: true, featured: false, sensitive: false, showFrom: null, hideAfter: null },
-      { id: id(), type: "link", linkId: "paused-link", label: "paused", hidden: false, featured: false, sensitive: false, showFrom: null, hideAfter: null, thumbnailUploadId: null },
+      { id: id(), type: "heading", text: "always", hidden: false, featured: false, sensitive: false, size: "auto", showFrom: null, hideAfter: null },
+      { id: id(), type: "heading", text: "later", hidden: false, featured: false, sensitive: false, size: "auto", showFrom: "2027-03-11T00:00:00Z", hideAfter: null },
+      { id: id(), type: "heading", text: "ended", hidden: false, featured: false, sensitive: false, size: "auto", showFrom: null, hideAfter: "2027-03-09T00:00:00Z" },
+      { id: id(), type: "heading", text: "hidden", hidden: true, featured: false, sensitive: false, size: "auto", showFrom: null, hideAfter: null },
+      { id: id(), type: "link", linkId: "paused-link", label: "paused", hidden: false, featured: false, sensitive: false, size: "auto", showFrom: null, hideAfter: null, thumbnailUploadId: null },
     ] as Parameters<typeof visibleBlocks>[0];
     const refs = { links: { "paused-link": { href: "/x", active: false } }, images: {} };
     expect(visibleBlocks(blocks, refs, now).map((b) => (b.type === "heading" ? b.text : b.type))).toEqual(["always"]);

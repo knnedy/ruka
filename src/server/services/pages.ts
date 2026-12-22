@@ -1,13 +1,17 @@
 import "server-only";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { siteHost } from "@/lib/links/site-color";
 import { normalizeSlug, slugProblem } from "@/lib/links/slug";
+import { shapeBlockStats, statWindows, type BlockStats } from "@/lib/pages/block-stats";
 import { pageDocumentSchema, type PageDocument } from "@/lib/pages/document";
 import { checkPageContrast, effectiveTheme, pageFonts, pageThemes, type ContrastIssue } from "@/lib/pages/themes";
 import type { Actor } from "@/server/auth/session";
 import db from "@/server/db";
+import { pageClicksByLinkDay } from "@/server/data/page-stats";
 import { isUniqueViolation } from "@/server/db/errors";
-import { domains, links, pages, uploads } from "@/server/db/schema";
+import { links, pages, uploads } from "@/server/db/schema";
 import { AppError } from "@/server/errors";
+import { cachedFaviconUrl } from "@/server/preview/favicon";
 import { storage } from "@/server/storage";
 import { requireRole } from "./access";
 import { LIMITS } from "./limits";
@@ -137,7 +141,15 @@ export async function deletePage(actor: Actor, id: string) {
   await db.delete(pages).where(eq(pages.id, id));
 }
 
-export type RenderLink = { id: string; href: string; active: boolean };
+/** Clicks on each of a Page's Links over the last 7 days, for the editor. */
+export async function getPageBlockStats(actor: Actor, id: string, now = new Date()): Promise<BlockStats> {
+  await requireRole(actor, "viewer");
+  await requireWorkspacePage(actor, id);
+  const w = statWindows(now);
+  return shapeBlockStats(await pageClicksByLinkDay(actor.workspaceId, id, w.from, w.to), w.days);
+}
+
+export type RenderLink = { id: string; href: string; active: boolean; host: string; icon: string | null };
 
 /** Everything a published Page needs: document, Link targets and image URLs. Null if unpublished. */
 export async function getPublishedPage(handle: string) {
@@ -154,9 +166,8 @@ export async function resolveRefs(workspaceId: string, pageId: string, doc: Page
 
   const linkRows = linkIds.length
     ? await db
-        .select({ id: links.id, slug: links.slug, host: domains.hostname, status: links.status, expiresAt: links.expiresAt, flag: links.flag })
+        .select({ id: links.id, slug: links.slug, destination: links.destination, status: links.status, expiresAt: links.expiresAt, flag: links.flag })
         .from(links)
-        .innerJoin(domains, eq(domains.id, links.domainId))
         .where(and(eq(links.workspaceId, workspaceId), inArray(links.id, linkIds)))
     : [];
   const uploadRows = uploadIds.length
@@ -164,9 +175,16 @@ export async function resolveRefs(workspaceId: string, pageId: string, doc: Page
     : [];
 
   const now = Date.now();
+  // Only icons Ruka already cached; rendering a Page never fetches another site.
+  const hosts = [...new Set(linkRows.map((l) => siteHost(l.destination)).filter(Boolean))];
+  const icons = new Map(await Promise.all(hosts.map(async (h) => [h, await cachedFaviconUrl(h)] as const)));
   // Page Clicks go through the Link, marked with the Page, so they land in the Link's stats too.
   const linkMap: Record<string, RenderLink> = Object.fromEntries(
-    linkRows.map((l) => [l.id, { id: l.id, href: `/${l.slug}?via=${pageId}`, active: l.status === "active" && l.flag !== "blocked" && !(l.expiresAt && l.expiresAt.getTime() <= now) }]),
+    linkRows.map((l) => {
+      const host = siteHost(l.destination);
+      const active = l.status === "active" && l.flag !== "blocked" && !(l.expiresAt && l.expiresAt.getTime() <= now);
+      return [l.id, { id: l.id, href: `/${l.slug}?via=${pageId}`, active, host, icon: icons.get(host) ?? null }];
+    }),
   );
   const images: Record<string, string> = Object.fromEntries(uploadRows.map((u) => [u.id, storage.url(u.key)]));
   return { links: linkMap, images };

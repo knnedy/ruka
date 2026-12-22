@@ -499,3 +499,19 @@ changed code, CI runs everything; no new UI tests until the app is complete.
   `LinkRow`, `LinkDialog`, `LinkFilters`, `LinksList`. e2e selectors updated, not run locally.
   Local checks: lint, typecheck, link-list/favicon/link-form tests; screenshots of the built app
   (light, dark, tags popover, sheet, phone) checked before the last small fixes.
+- [x] Bio page editor v3 (round 3 mockup, approved). Three panels: page outline (Profile, Design,
+  Settings, sortable Blocks with 7-day clicks, Add block menu with `/`, layout List/Grid/Cover),
+  canvas (phone/desktop, click a Block or the header on the preview to select it; dark toolbar to
+  move, duplicate, hide, delete; address pill with copy), inspector (Block stats card with change
+  and share, content fields, grid size Auto/Small/Wide/Large, visibility toggles; Profile; Design
+  with 3-column theme grid using the photo and collapsible option rows; Settings). Phones: Page /
+  Edit / Preview tabs. Public page: grid layout is a bento of tile sizes (`lib/pages/layout.ts`),
+  link buttons and tiles lead with a photo, the site's cached icon, or a platform mark
+  (`social-glyph.tsx`); social row uses glyphs; footer has the mark. Blocks gain `size` (JSON
+  document field with a default, so no migration). Stats: `data/page-stats.ts` counts human Clicks
+  with `via_page_id` per Link and UTC day; `getPageBlockStats` shapes 7 days + previous 7
+  (`lib/pages/block-stats.ts`, unit-tested). Public icons are served only if already cached
+  (`cachedFaviconUrl`; `/api/files` now serves cached `favicons/*.png`). Favicon `onLoad` race after
+  hydration fixed. Removed `BlockCard`, `ContentPanel`; fields live in `block-fields.tsx`.
+  e2e editor spec updated, not run locally. Local: lint, typecheck, block-stats tests; built app
+  screenshots (editor light/dark/design/list/add menu/phone, public grid) checked.

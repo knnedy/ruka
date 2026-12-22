@@ -62,6 +62,8 @@ const blockBase = {
   sensitive: z.boolean().default(false),
   showFrom: when,
   hideAfter: when,
+  // Tile size in the grid layout; "auto" picks one from the Block type (lib/pages/layout).
+  size: z.enum(["auto", "small", "wide", "large"]).default("auto"),
 };
 
 export const socialPlatforms = [
@@ -147,4 +149,5 @@ export const pageDocumentSchema = z
 export type PageBackground = z.infer<typeof pageBackgroundSchema>;
 export type PageTheme = z.infer<typeof pageThemeSchema>;
 export type Block = z.infer<typeof blockSchema>;
+export type BlockSize = Block["size"];
 export type PageDocument = z.infer<typeof pageDocumentSchema>;

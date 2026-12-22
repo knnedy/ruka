@@ -22,19 +22,22 @@ test("a user builds a Page, picks a theme, publishes it, and visitors see it", a
 
   await page.getByLabel("Upload photo").setInputFiles({ name: "me.png", mimeType: "image/png", buffer: PNG });
   await expect(page.getByRole("button", { name: "Replace" }).first()).toBeVisible();
-  await page.getByLabel("Bio (300 left)").fill("Ceramics from a small studio in Nairobi.");
+  await page.getByLabel("Bio", { exact: true }).fill("Ceramics from a small studio in Nairobi.");
 
-  await page.getByRole("button", { name: "Link", exact: true }).click();
-  await page.getByRole("button", { name: /^Link\s/ }).first().click();
+  // New Blocks open in the inspector; a first Link starts with the shorten field.
+  await page.getByRole("button", { name: "Add block" }).click();
+  await page.getByRole("button", { name: /^Link/ }).click();
   await page.getByPlaceholder("Paste a long link").fill("https://shop.amina.studio/spring");
   await page.getByRole("button", { name: "Shorten" }).click();
-  await page.getByLabel("Button text").fill("Shop the spring kiln");
-  await page.getByRole("button", { name: "Heading", exact: true }).click();
+  await page.getByLabel("Label", { exact: true }).fill("Shop the spring kiln");
+  await expect(page.getByText("No clicks from this page in the last 7 days.")).toBeVisible();
+  await page.getByRole("button", { name: "Add block" }).click();
+  await page.getByRole("button", { name: /^Heading/ }).click();
 
-  await page.getByRole("tab", { name: "design" }).click();
+  await page.getByRole("button", { name: /^Design/ }).click();
   await page.getByRole("button", { name: "Pop" }).click();
   await expect(page.getByText("Easy for everyone to read")).toBeVisible();
-  await expect(page.getByRole("status").filter({ hasText: /Unpublished changes|Draft saved/ })).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByRole("status").filter({ hasText: /Unpublished changes|Draft · saved/ })).toBeVisible({ timeout: 10_000 });
   if (shots) await page.screenshot({ path: `${shots}/editor.png` });
 
   await page.getByRole("button", { name: "Publish", exact: true }).click();
