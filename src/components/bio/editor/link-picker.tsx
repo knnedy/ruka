@@ -13,8 +13,10 @@ export type PickedLink = { link: EditorLink; isNew: boolean };
 
 const strip = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "");
 
-/** Choose which link a new block opens: search your links, or paste an address to shorten it. */
-export function LinkPicker({ links, usedIds, onPick, onBack }: { links: EditorLink[]; usedIds: Set<string>; onPick: (p: PickedLink) => void; onBack: () => void }) {
+/** Choose a link: search your links, or paste an address to shorten it. */
+export function LinkPicker({ links, usedIds, onPick, onBack, title = "Add a link", usedLabel = "On this page" }: {
+  links: EditorLink[]; usedIds: Set<string>; onPick: (p: PickedLink) => void; onBack?: () => void; title?: string; usedLabel?: string;
+}) {
   const [q, setQ] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -37,8 +39,8 @@ export function LinkPicker({ links, usedIds, onPick, onBack }: { links: EditorLi
   return (
     <div className="flex flex-col">
       <div className="flex items-center gap-1 px-1 pt-0.5 pb-1.5">
-        <button type="button" onClick={onBack} aria-label="Back to all blocks" className="grid size-7 place-items-center rounded-md text-muted-foreground hover:bg-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"><ArrowLeft className="size-4" /></button>
-        <b className="text-[13.5px] font-semibold">Add a link</b>
+        {onBack && <button type="button" onClick={onBack} aria-label="Back to all blocks" className="grid size-7 place-items-center rounded-md text-muted-foreground hover:bg-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"><ArrowLeft className="size-4" /></button>}
+        <b className={cn("text-[13.5px] font-semibold", !onBack && "px-1.5")}>{title}</b>
       </div>
       <label className="mx-1 flex h-9 items-center gap-2 rounded-lg bg-sunken px-2.5 shadow-[inset_0_0_0_1px_var(--line)] focus-within:shadow-[inset_0_0_0_1px_var(--ring)]">
         <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
@@ -79,7 +81,7 @@ export function LinkPicker({ links, usedIds, onPick, onBack }: { links: EditorLi
                     <b className="block truncate text-[13px] font-semibold">{l.title ?? strip(l.destination)}</b>
                     <span className="block truncate text-[12px] text-muted-foreground">/{l.slug}{l.title ? ` · ${strip(l.destination)}` : ""}</span>
                   </span>
-                  {usedIds.has(l.id) ? <span className="shrink-0 text-[11.5px] text-muted-foreground">On this page</span> : !l.active && <span className="shrink-0 text-[11.5px] text-muted-foreground">Not working</span>}
+                  {usedIds.has(l.id) ? <span className="shrink-0 text-[11.5px] text-muted-foreground">{usedLabel}</span> : !l.active && <span className="shrink-0 text-[11.5px] text-muted-foreground">Not working</span>}
                 </button>
               </li>
             ))}

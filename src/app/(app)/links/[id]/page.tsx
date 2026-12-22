@@ -18,7 +18,9 @@ import { StatsChart } from "@/components/links/details/stats-chart";
 import { env } from "@/lib/env";
 import { parseStatsQuery, percentOf, RANGE_LABEL, recapParts } from "@/lib/links/link-stats";
 import { siteHost } from "@/lib/links/site-color";
+import { readQrStyle } from "@/lib/qr/style";
 import { qrTarget } from "@/lib/qr/target";
+import { getUploadUrl } from "@/server/services/uploads";
 import { requireMember } from "@/server/auth/session";
 import { AppError } from "@/server/errors";
 import { getLinkDetails, type LinkDetails } from "@/server/services/link-details";
@@ -59,6 +61,9 @@ export default async function LinkPage({ params, searchParams }: { params: Promi
   const qrShare = percentOf(totals.qr, totals.clicks);
   const recap = recapParts({ clicks: totals.clicks, previous: d.previous.clicks, range: query.range, topSource: b.source.items[0]?.label ?? null, qrShare });
   const st = status(link);
+  const qrStyle = readQrStyle(link.qrStyle);
+  const qrImage = qrStyle.middle === "logo" && qrStyle.logoUploadId ? await getUploadUrl(actor.workspaceId, qrStyle.logoUploadId)
+    : qrStyle.middle === "site" ? `/api/favicon?host=${encodeURIComponent(siteHost(link.destination))}` : null;
   const safe = safety(link);
   const editHref = `${base}?edit=1`;
 
@@ -133,7 +138,7 @@ export default async function LinkPage({ params, searchParams }: { params: Promi
           <div className="grid min-w-0 gap-3.5 @[40rem]:@max-[60rem]:grid-cols-2">
             <LatestClicks recent={d.recent} />
 
-            <QrCard target={qrTarget(url)} slug={link.slug} scans={totals.qr} share={qrShare} rangeLabel={`the last ${rangeLabel}`} />
+            <QrCard target={qrTarget(url)} slug={link.slug} scans={totals.qr} share={qrShare} rangeLabel={`the last ${rangeLabel}`} style={qrStyle} image={qrImage} designHref={`/qr?code=${link.id}`} />
 
             <section className={card}>
               <h2 className="px-4 pt-3.5 text-[14px] font-bold">Settings</h2>

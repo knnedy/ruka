@@ -18,8 +18,13 @@ function inFinder(r: number, c: number, n: number): boolean {
   return (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
 }
 
+/** Corner radii of a finder pattern's three squares, matching the dot shape. */
+export function finderRadii(dots: "round" | "dot" | "square"): [number, number, number] {
+  return dots === "square" ? [0, 0, 0] : dots === "dot" ? [3.5, 2.5, 1.5] : [1.8, 1.2, 0.8];
+}
+
 /** Lays out a QR code for `text` with error correction H and a cleared centre. */
-export function qrParts(text: string, { margin = 2, logo = true } = {}): QrSvgParts {
+export function qrParts(text: string, { margin = 2, logo = true, dots = "round" as "round" | "dot" | "square" } = {}): QrSvgParts {
   const qr = qrcode(0, "H");
   qr.addData(text, "Byte");
   qr.make();
@@ -31,8 +36,10 @@ export function qrParts(text: string, { margin = 2, logo = true } = {}): QrSvgPa
 
   let dark = 0;
   let hidden = 0;
+  // Wider gaps between dots stop crisp, high-resolution codes from reading (checked with jsQR up to 2048 px).
+  const s = 0.92;
   const radius = 0.3;
-  const s = 0.86;
+  const dr = 0.5;
   const o = (1 - s) / 2;
   const cells: string[] = [];
   for (let r = 0; r < n; r++) {
@@ -40,6 +47,8 @@ export function qrParts(text: string, { margin = 2, logo = true } = {}): QrSvgPa
       if (!qr.isDark(r, c) || inFinder(r, c, n)) continue;
       dark++;
       if (inLogo(r, c)) { hidden++; continue; }
+      if (dots === "square") { cells.push(`M${c + margin} ${r + margin}h1v1h-1z`); continue; }
+      if (dots === "dot") { cells.push(`M${c + margin + 0.5} ${r + margin + 0.5 - dr}a${dr} ${dr} 0 1 1 0 ${2 * dr}a${dr} ${dr} 0 1 1 0 ${-2 * dr}z`); continue; }
       const x = c + margin + o;
       const y = r + margin + o;
       cells.push(`M${x + radius} ${y}h${s - 2 * radius}a${radius} ${radius} 0 0 1 ${radius} ${radius}v${s - 2 * radius}a${radius} ${radius} 0 0 1 -${radius} ${radius}h-${s - 2 * radius}a${radius} ${radius} 0 0 1 -${radius} -${radius}v-${s - 2 * radius}a${radius} ${radius} 0 0 1 ${radius} -${radius}z`);

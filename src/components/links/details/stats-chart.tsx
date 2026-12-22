@@ -74,6 +74,19 @@ export function StatsChart({ series, unit, totals, previous, rangeLabel, metrics
   };
   const four = metrics.length === 4;
   const h = hover !== null ? series[hover] : null;
+  // The card clips overflow, so near either edge the tooltip lines up with that edge instead of centring.
+  const tip = (() => {
+    if (hover === null) return { pos: {}, x: "", y: "" };
+    const cx = 18 + LEFT + hover * step + step / 2;
+    const barTop = y(Math.max(cur[hover], prev[hover]));
+    const half = stack ? 115 : 95;
+    // Near an edge, pin the tooltip to the card's edge so it is never cut off.
+    const edge = cx < half + 8 ? "left" : cx > width + 36 - half - 8 ? "right" : null;
+    const below = barTop < (stack ? 120 : 80);
+    const top = 18 + (below ? barTop + 14 : barTop - 10);
+    const pos = edge === "left" ? { left: 8, top } : edge === "right" ? { right: 8, top } : { left: cx, top };
+    return { pos, x: edge ? "" : "-translate-x-1/2", y: below ? "" : "-translate-y-full" };
+  })();
   const unitWord = unit === "hour" ? "hour" : "day";
 
   return (
@@ -150,8 +163,8 @@ export function StatsChart({ series, unit, totals, previous, rangeLabel, metrics
           <span>{unit === "hour" ? "Now" : "Today"}</span>
         </div>
         {h && hover !== null && (
-          <div className="pointer-events-none absolute z-10 min-w-[170px] -translate-x-1/2 -translate-y-full rounded-[11px] bg-ink px-3 py-2.5 text-[12.5px] text-surface shadow-[0_12px_30px_-12px_rgb(0_0_0/0.4)]"
-            style={{ left: 18 + LEFT + hover * step + step / 2, top: 18 + y(Math.max(cur[hover], prev[hover])) - 10 }}>
+          <div className={cn("pointer-events-none absolute z-30 min-w-[170px] rounded-[11px] bg-ink px-3 py-2.5 text-[12.5px] text-surface shadow-[0_12px_30px_-12px_rgb(0_0_0/0.4)]", tip.x, tip.y)}
+            style={tip.pos}>
             <b className="mb-1 block text-[11.5px] font-semibold opacity-65">{hover === n - 1 ? (unit === "hour" ? "This hour so far" : "Today so far") : label(h.start, true)}</b>
             {stack && STACK.map((sp) => (
               <div key={sp.key} className="flex justify-between gap-4"><span className="flex items-center gap-1.5"><i className="size-2 rounded-[2px]" style={{ background: sp.color }} />{sp.name}</span><span className="font-bold">{fmt(part(h, sp.key))}</span></div>

@@ -592,3 +592,20 @@ changed code, CI runs everything; no new UI tests until the app is complete.
   uses the same layout, and its header no longer squeezes the name at tablet widths. Checked at
   320–1440, light and dark, empty and seeded. Source "page" now reads "Link in bio". Fixed a stale
   pages test (rendered links gained host and icon earlier). e2e `stats.spec.ts` added, not run.
+- [x] 7.8 QR codes (`/qr`): a gallery of the Workspace's QR codes (Links with a saved style or a
+  QR scan) showing each printed code, scans in 7/30/90 days with change and trend, and the last
+  scan; search; PNG/SVG on hover. The designer (`?code=<id>`, a side sheet, a bottom sheet on
+  phones) changes colours (presets or hex), the middle (Ruka, site icon, your logo via the
+  `qr_logo` upload, nothing), the dots (rounded, dots, square) and words under the code, and saves
+  as you go. Its scan check reads the code back with jsQR (new dependency) at 240 px and checks
+  contrast (`colourCheck`), so a bad combination says so. Downloads: 2048 px PNG, SVG with icons
+  embedded, copy as image. "New QR code" picks a link (the Link in bio picker, generalised).
+  Static QR code dialog: any http(s) address, made in the browser, never stored. Link details
+  shows the saved design and links to the designer. One SVG builder (`lib/qr/svg.ts`) draws the
+  screen, the files and every preview. Found and fixed: the gaps between dots stopped crisp large
+  codes from reading (the 2048 px PNG failed with jsQR); dots are now 0.92 of a module (round)
+  and touching (dots), the quiet zone is the standard 4 modules, and a test decodes every dot
+  style at 2048 and 240 px. Icons that fail to load fall back to the Ruka mark. Stats tooltip:
+  pinned to the card edge near either side (it was cut off); measured inside the card at 1440
+  and 375. Checked at 320–1440, light and dark. No migration (`qr_style` already exists). e2e
+  `qr.spec.ts` added, not run.
