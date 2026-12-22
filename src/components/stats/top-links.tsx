@@ -21,7 +21,7 @@ function Trend({ values, up }: { values: number[]; up: boolean }) {
 }
 
 /** The most-clicked Links, each opening its Link details. */
-export function TopLinks({ top, host }: { top: WorkspaceStats["top"]; host: string }) {
+export function TopLinks({ top }: { top: WorkspaceStats["top"] }) {
   const max = top.links[0]?.clicks ?? 0;
   return (
     <section className={cn(card, "@container")}>
@@ -54,7 +54,7 @@ export function TopLinks({ top, host }: { top: WorkspaceStats["top"]; host: stri
                     <span className="flex min-w-0 items-center gap-2.5">
                       <Favicon host={siteHost(l.destination)} className="size-7 shrink-0 rounded-lg [&_img]:size-[15px] [&_svg]:size-[15px]" />
                       <span className="min-w-0 leading-[1.3]">
-                        <b className="block truncate font-semibold"><span className="hidden font-medium text-muted-foreground @[40rem]:inline">{host}</span><span className="font-medium text-muted-foreground">/</span>{l.slug}</b>
+                        <b className="block truncate font-semibold"><span className="hidden font-medium text-muted-foreground @[40rem]:inline">{l.host}</span><span className="font-medium text-muted-foreground">/</span>{l.slug}</b>
                         <small className="block truncate text-[12px] text-muted-foreground">{l.title ?? l.destination.replace(/^https?:\/\/(www\.)?/, "")}</small>
                       </span>
                     </span>

@@ -25,3 +25,7 @@ export async function createWorkspaceWithOwner(tx: Tx, input: { name: string; us
 export async function lockUser(tx: Tx, userId: string) {
   await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${userId}, 0))`);
 }
+
+export async function renameWorkspaceRow(workspaceId: string, name: string) {
+  await db.update(workspaces).set({ name, updatedAt: new Date() }).where(eq(workspaces.id, workspaceId));
+}

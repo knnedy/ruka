@@ -1,4 +1,5 @@
 import "server-only";
+import { env } from "@/lib/env";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { siteHost } from "@/lib/links/site-color";
 import { normalizeSlug, slugProblem } from "@/lib/links/slug";
@@ -9,7 +10,7 @@ import type { Actor } from "@/server/auth/session";
 import db from "@/server/db";
 import { pageClicksByLinkDay, pageTotalsByDay } from "@/server/data/page-stats";
 import { isUniqueViolation } from "@/server/db/errors";
-import { links, pages, uploads } from "@/server/db/schema";
+import { domains, links, pages, uploads } from "@/server/db/schema";
 import { AppError } from "@/server/errors";
 import { cachedFaviconUrl } from "@/server/preview/favicon";
 import { storage } from "@/server/storage";
@@ -180,22 +181,29 @@ export async function getPageBlockStats(actor: Actor, id: string, now = new Date
 export type RenderLink = { id: string; href: string; active: boolean; host: string; icon: string | null };
 
 /** Everything a published Page needs: document, Link targets and image URLs. Null if unpublished. */
-export async function getPublishedPage(handle: string) {
+export async function getPublishedPage(handle: string, servedOn?: string) {
   const [page] = await db.select().from(pages).where(eq(pages.handle, normalizeSlug(handle)));
   if (!page?.published) return null;
   const doc = readDocument(page.published);
-  return { id: page.id, workspaceId: page.workspaceId, handle: page.handle, document: doc, ...(await resolveRefs(page.workspaceId, page.id, doc)) };
+  return { id: page.id, workspaceId: page.workspaceId, handle: page.handle, document: doc, ...(await resolveRefs(page.workspaceId, page.id, doc, servedOn)) };
+}
+
+/** A published Page by id, for the root of a custom Domain. */
+export async function getPublishedPageById(id: string, servedOn: string) {
+  const [page] = await db.select({ handle: pages.handle }).from(pages).where(eq(pages.id, id));
+  return page ? getPublishedPage(page.handle, servedOn) : null;
 }
 
 /** Link targets and image URLs for a document, read from this Workspace only. */
-export async function resolveRefs(workspaceId: string, pageId: string, doc: PageDocument) {
+export async function resolveRefs(workspaceId: string, pageId: string, doc: PageDocument, servedOn = env.NEXT_PUBLIC_SHORT_DOMAIN.toLowerCase()) {
   const linkIds = doc.blocks.flatMap((b) => (b.type === "link" || (b.type === "image" && b.linkId) ? [b.linkId as string] : []));
   const uploadIds = [doc.profile.avatarUploadId, doc.profile.coverUploadId, doc.seo.imageUploadId, doc.theme.overrides?.background?.kind === "image" ? doc.theme.overrides.background.uploadId : null, ...doc.blocks.flatMap((b) => (b.type === "image" ? [b.uploadId] : b.type === "link" && b.thumbnailUploadId ? [b.thumbnailUploadId] : []))].filter((x): x is string => Boolean(x));
 
   const linkRows = linkIds.length
     ? await db
-        .select({ id: links.id, slug: links.slug, destination: links.destination, status: links.status, expiresAt: links.expiresAt, flag: links.flag })
+        .select({ id: links.id, slug: links.slug, domain: domains.hostname, destination: links.destination, status: links.status, expiresAt: links.expiresAt, flag: links.flag })
         .from(links)
+        .innerJoin(domains, eq(domains.id, links.domainId))
         .where(and(eq(links.workspaceId, workspaceId), inArray(links.id, linkIds)))
     : [];
   const uploadRows = uploadIds.length
@@ -211,7 +219,10 @@ export async function resolveRefs(workspaceId: string, pageId: string, doc: Page
     linkRows.map((l) => {
       const host = siteHost(l.destination);
       const active = l.status === "active" && l.flag !== "blocked" && !(l.expiresAt && l.expiresAt.getTime() <= now);
-      return [l.id, { id: l.id, href: `/${l.slug}?via=${pageId}`, active, host, icon: icons.get(host) ?? null }];
+      // Relative on the Domain serving the Page; a Link on another Domain needs its full address.
+      const path = `/${l.slug}?via=${pageId}`;
+      const href = l.domain === servedOn ? path : `${l.domain.startsWith("localhost") ? "http" : "https"}://${l.domain}${path}`;
+      return [l.id, { id: l.id, href, active, host, icon: icons.get(host) ?? null }];
     }),
   );
   const images: Record<string, string> = Object.fromEntries(uploadRows.map((u) => [u.id, storage.url(u.key)]));

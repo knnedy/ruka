@@ -30,6 +30,10 @@ The host a **Link** lives on: Ruka's shared short domain or a custom domain conn
 **Workspace**.
 _Avoid_: Hostname, branded domain
 
+**Default domain**:
+The **Domain** a **Workspace**'s new **Links** go on: the shared one, or a connected custom one.
+Changing it never moves existing **Links**.
+
 **Slug**:
 The path that identifies a **Link** on its **Domain**, unique per **Domain** and matched without
 regard to case.

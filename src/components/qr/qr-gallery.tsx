@@ -14,10 +14,11 @@ import { qrTarget } from "@/lib/qr/target";
 import { useQrImage } from "./use-qr-image";
 
 export type GalleryCode = {
-  id: string; slug: string; destination: string; title: string | null; style: QrStyle; logoUrl: string | null;
+  id: string; slug: string; host: string; destination: string; title: string | null; style: QrStyle; logoUrl: string | null;
   scans: number; change: number | null; trend: number[]; lastScan: string | null; href: string;
 };
 
+export const shortUrl = (host: string, slug: string) => `${host.startsWith("localhost") ? "http" : "https"}://${host}/${slug}`;
 const fmt = (n: number) => n.toLocaleString("en-GB");
 const strip = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "");
 
@@ -33,11 +34,10 @@ function Trend({ values, up }: { values: number[]; up: boolean }) {
 }
 
 /** The Workspace's QR codes as printed cards; each opens the designer. */
-export function QrGallery({ codes, host }: { codes: GalleryCode[]; host: string }) {
+export function QrGallery({ codes }: { codes: GalleryCode[] }) {
   const [q, setQ] = useState("");
   const query = q.trim().toLowerCase();
   const shown = codes.filter((c) => !query || c.slug.includes(query) || c.destination.toLowerCase().includes(query) || c.style.caption.toLowerCase().includes(query) || c.title?.toLowerCase().includes(query));
-  const url = (slug: string) => `${host.startsWith("localhost") ? "http" : "https"}://${host}/${slug}`;
 
   return (
     <>
@@ -50,19 +50,19 @@ export function QrGallery({ codes, host }: { codes: GalleryCode[]; host: string 
         <p className="mt-4 rounded-[14px] bg-sunken px-4 py-8 text-center text-[13px] text-muted-foreground shadow-[inset_0_0_0_1px_var(--line)]">No codes match “{q.trim()}”.</p>
       ) : (
         <ul className="mt-3.5 grid grid-cols-2 gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(228px,1fr))] sm:gap-3.5">
-          {shown.map((c) => <Card key={c.id} c={c} host={host} url={url(c.slug)} />)}
+          {shown.map((c) => <Card key={c.id} c={c} url={shortUrl(c.host, c.slug)} />)}
         </ul>
       )}
     </>
   );
 }
 
-function Card({ c, host, url }: { c: GalleryCode; host: string; url: string }) {
+function Card({ c, url }: { c: GalleryCode; url: string }) {
   const image = useQrImage(imageFor(c));
   const svg = () => qrSvg(qrTarget(url), c.style, { image, framed: true, label: `QR code for ${c.slug}` });
   return (
     <li className="group relative overflow-hidden rounded-[14px] bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.04),0_0_0_1px_var(--line)] transition-shadow hover:shadow-[0_0_0_1px_var(--line-2),0_8px_24px_-14px_rgb(0_0_0/0.25)] has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring">
-      <Link href={c.href} scroll={false} className="absolute inset-0 z-0 focus-visible:outline-none" aria-label={`Design the QR code for ${host}/${c.slug}`} />
+      <Link href={c.href} scroll={false} className="absolute inset-0 z-0 focus-visible:outline-none" aria-label={`Design the QR code for ${c.host}/${c.slug}`} />
       <div className="pointer-events-none relative grid place-items-center border-b border-line bg-sunken p-3 sm:p-[18px]">
         <QrCode value={qrTarget(url)} style={c.style} image={image} framed label={`QR code for ${c.slug}`} className="w-full max-w-[132px] drop-shadow-[0_1px_1px_rgb(0_0_0/0.06)]" />
         <div className="pointer-events-auto absolute top-2.5 right-2.5 z-10 flex gap-1 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 max-sm:hidden">
@@ -75,7 +75,7 @@ function Card({ c, host, url }: { c: GalleryCode; host: string; url: string }) {
         </div>
       </div>
       <div className="pointer-events-none relative px-3 pt-2.5 pb-3 sm:px-3.5 sm:pt-3 sm:pb-3.5">
-        <b className="block truncate font-semibold"><span className="font-medium text-muted-foreground max-sm:hidden">{host}</span>/{c.slug}</b>
+        <b className="block truncate font-semibold"><span className="font-medium text-muted-foreground max-sm:hidden">{c.host}</span>/{c.slug}</b>
         <small className="block truncate text-[12px] text-muted-foreground">{c.title ?? strip(c.destination)}</small>
         <div className="mt-2.5 flex items-end gap-2.5">
           <div><b className="block text-[20px] leading-none font-bold tracking-[-0.02em]">{fmt(c.scans)}</b><span className="mt-1 block text-[11.5px] text-muted-foreground">{c.scans === 1 ? "scan" : "scans"}</span></div>

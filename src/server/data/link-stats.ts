@@ -1,7 +1,7 @@
 import "server-only";
 import { and, desc, eq, gte, inArray, isNotNull, lt, sql, type SQL } from "drizzle-orm";
 import db from "@/server/db";
-import { analyticsEvents as e, links } from "@/server/db/schema";
+import { analyticsEvents as e, domains, links } from "@/server/db/schema";
 import type { FilterKey, SeriesRow, StatsFilters } from "@/lib/links/link-stats";
 
 // Facebook and Instagram send people through l./lm. hosts; those count as the site itself.
@@ -116,11 +116,12 @@ export async function topLinks(scope: SQL, limit = 6) {
   const where = and(scope, isNotNull(e.linkId));
   const [rows, [count]] = await Promise.all([
     db
-      .select({ linkId: sql<string>`${e.linkId}`, slug: links.slug, destination: links.destination, title: links.title, clicks, qr, bio })
+      .select({ linkId: sql<string>`${e.linkId}`, slug: links.slug, host: domains.hostname, destination: links.destination, title: links.title, clicks, qr, bio })
       .from(e)
       .innerJoin(links, eq(links.id, e.linkId))
+      .innerJoin(domains, eq(domains.id, links.domainId))
       .where(where)
-      .groupBy(e.linkId, links.slug, links.destination, links.title)
+      .groupBy(e.linkId, links.slug, domains.hostname, links.destination, links.title)
       .orderBy(desc(clicks), links.slug)
       .limit(limit),
     db.select({ n: sql<number>`count(distinct ${e.linkId})::int` }).from(e).where(where),

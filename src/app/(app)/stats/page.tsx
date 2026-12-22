@@ -25,12 +25,12 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
   const base = "/stats";
   const rangeLabel = RANGE_LABEL[query.range];
   const filtered = Object.keys(query.filters).length > 0;
-  const topSlug = d.top.links[0]?.slug;
+  const top = d.top.links[0];
   const recap = workspaceRecap({
     clicks: totals.clicks,
     previous: d.previous.clicks,
     range: query.range,
-    topLink: topSlug ? `${host}/${topSlug}` : null,
+    topLink: top ? `${top.host}/${top.slug}` : null,
     bioShare: percentOf(totals.bio, totals.clicks),
     qrShare: percentOf(totals.qr, totals.clicks),
   });
@@ -55,7 +55,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
           <div className="grid items-start gap-3.5 @[60rem]:grid-cols-[minmax(0,1fr)_340px]">
             <div className="@container/main grid min-w-0 gap-3.5">
               <StatsChart series={d.series} unit={d.window.unit} totals={totals} previous={d.previous} rangeLabel={rangeLabel} metrics={["clicks", "people", "qr", "views"]} stacked />
-              <TopLinks top={d.top} host={host} />
+              <TopLinks top={d.top} />
               <div className="grid gap-3.5 @[36rem]/main:grid-cols-2">
                 <BreakdownCard title="Sources" tabs={[
                   { label: "Where from", rows: breakdownRows(b.source, "source", base, query, (v) => <SourceIcon value={v} />), distinct: b.source.distinct, empty: "No clicks yet." },

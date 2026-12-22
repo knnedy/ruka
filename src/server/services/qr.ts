@@ -6,6 +6,7 @@ import type { Actor } from "@/server/auth/session";
 import { clickScope, clickSeriesByLink, clickTotals } from "@/server/data/link-stats";
 import { lastScans, qrCodeLinks, setQrStyle } from "@/server/data/qr";
 import { AppError } from "@/server/errors";
+import { hostnameOf } from "@/server/data/domains";
 import { requireRole } from "./access";
 import { getLink } from "./links";
 import { getUploadUrl } from "./uploads";
@@ -35,6 +36,7 @@ export async function listQrCodes(actor: Actor, range: QrRange, now = new Date()
     return {
       id: r.id,
       slug: r.slug,
+      host: r.host,
       destination: r.destination,
       title: r.title ?? r.previewTitle,
       style,
@@ -59,6 +61,7 @@ export async function getQrCode(actor: Actor, linkId: string) {
   return {
     id: link.id,
     slug: link.slug,
+    host: await hostnameOf(link.domainId),
     destination: link.destination,
     style,
     logoUrl: style.logoUploadId ? await getUploadUrl(actor.workspaceId, style.logoUploadId) : null,

@@ -5,9 +5,8 @@ import { PageHeader } from "@/components/app/app-shell";
 import { ago } from "@/components/links/details/stats-parts";
 import { NewQr } from "@/components/qr/new-qr";
 import { QrDesigner } from "@/components/qr/qr-designer";
-import { QrGallery, type GalleryCode } from "@/components/qr/qr-gallery";
+import { QrGallery, shortUrl, type GalleryCode } from "@/components/qr/qr-gallery";
 import { StaticQr } from "@/components/qr/static-qr";
-import { env } from "@/lib/env";
 import { RANGE_LABEL } from "@/lib/links/link-stats";
 import { requireMember } from "@/server/auth/session";
 import { AppError } from "@/server/errors";
@@ -28,20 +27,18 @@ export default async function QrCodesPage({ searchParams }: { searchParams: Prom
     listLinkOptions(actor),
     codeId ? getQrCode(actor, codeId).catch((e: unknown) => { if (e instanceof AppError && e.code === "not_found") return null; throw e; }) : null,
   ]);
-  const host = env.NEXT_PUBLIC_SHORT_DOMAIN;
   const rangeQuery = range === "30d" ? "" : `range=${range}&`;
   const base = `/qr${range === "30d" ? "" : `?range=${range}`}`;
   const { totals, codes } = list;
   const c = totals.previous ? Math.round(((totals.scans - totals.previous) / totals.previous) * 100) : null;
   const top = codes[0]?.scans ? codes[0] : null;
   const gallery: GalleryCode[] = codes.map((code) => ({
-    id: code.id, slug: code.slug, destination: code.destination, title: code.title, style: code.style, logoUrl: code.logoUrl,
+    id: code.id, slug: code.slug, host: code.host, destination: code.destination, title: code.title, style: code.style, logoUrl: code.logoUrl,
     scans: code.scans, change: code.change, trend: code.trend,
     lastScan: code.lastScanAt ? ago(code.lastScanAt.toISOString()).replace(/^now$/, "just now").replace(/(\d+ (?:min|h|d))$/, "$1 ago") : null,
     href: `/qr?${rangeQuery}code=${code.id}`,
   }));
   const options = links.map((l) => ({ id: l.id, slug: l.slug, destination: l.destination, title: l.title, active: l.active }));
-  const url = (slug: string) => `${host.startsWith("localhost") ? "http" : "https"}://${host}/${slug}`;
 
   return (
     <>
@@ -52,7 +49,7 @@ export default async function QrCodesPage({ searchParams }: { searchParams: Prom
           <span className="text-[14px] text-ink-2">
             <b>{fmt(totals.scans)} {totals.scans === 1 ? "scan" : "scans"} in the last {RANGE_LABEL[range]}</b>
             {c !== null && c !== 0 && <>, <span className={cn("font-semibold", c > 0 ? "text-ok" : "text-danger")}>{c > 0 ? "up" : "down"} {Math.abs(c)}%</span></>}
-            {top ? <>. <b>{host}/{top.slug}</b> brought the most.</> : ". Print one or share it to get the first scan."}
+            {top ? <>. <b>{top.host}/{top.slug}</b> brought the most.</> : ". Print one or share it to get the first scan."}
           </span>
         )}
       />
@@ -76,7 +73,7 @@ export default async function QrCodesPage({ searchParams }: { searchParams: Prom
               </nav>
               <span className="ml-auto text-[12.5px] text-muted-foreground sm:order-3">Most scanned first</span>
             </div>
-            <div className="mt-3"><QrGallery codes={gallery} host={host} /></div>
+            <div className="mt-3"><QrGallery codes={gallery} /></div>
           </>
         )}
         <section className="mt-5 flex items-center gap-4 rounded-[14px] bg-sunken px-[18px] py-4 shadow-[inset_0_0_0_1px_var(--line)] max-sm:flex-wrap">
@@ -87,7 +84,7 @@ export default async function QrCodesPage({ searchParams }: { searchParams: Prom
           <StaticQr />
         </section>
       </div>
-      {open && <QrDesigner key={open.id} code={open} url={url(open.slug)} closeHref={base} />}
+      {open && <QrDesigner key={open.id} code={open} url={shortUrl(open.host, open.slug)} closeHref={base} />}
     </>
   );
 }

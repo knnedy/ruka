@@ -9,7 +9,7 @@ const SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9_-]*[a-z0-9])?$/;
 // Every top-level route plus words that would mislead visitors. Shared with Handles.
 export const RESERVED_WORDS = new Set([
   "_next", "about", "abuse", "account", "admin", "api", "app", "assets", "auth", "billing",
-  "bio", "blog", "blocked", "careers", "contact", "dashboard", "docs", "domains", "expired", "favicon", "help",
+  "bio", "blog", "blocked", "careers", "contact", "dashboard", "docs", "domain-root", "domains", "expired", "favicon", "help",
   "home", "inspect", "legal", "links", "login", "logout", "new", "p", "pricing", "privacy", "public",
   "qr", "report", "robots", "ruka", "security", "settings", "sign-in", "sign-out", "sign-up", "signin",
   "signout", "signup", "sitemap", "static", "stats", "status", "support", "terms", "unlock", "warning",

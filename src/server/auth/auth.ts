@@ -6,6 +6,7 @@ import { nextCookies } from "better-auth/next-js";
 import { env } from "@/lib/env";
 import { lanHosts } from "@/lib/dev-origins";
 import { ensurePersonalWorkspace } from "@/server/services/workspaces";
+import { deleteAccountData } from "@/server/services/account";
 import { PASSWORD_MAX, PASSWORD_MIN } from "@/lib/auth/password";
 
 export const auth = betterAuth({
@@ -17,6 +18,10 @@ export const auth = betterAuth({
     provider: "pg",
     usePlural: true,
   }),
+  user: {
+    // Ruka's own data goes first: Slugs are retired before anything is deleted (ADR 0004, 0012).
+    deleteUser: { enabled: true, beforeDelete: async (user) => { await deleteAccountData(user.id); } },
+  },
   emailAndPassword: {
     enabled: true,
     minPasswordLength: PASSWORD_MIN,

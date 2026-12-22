@@ -1,4 +1,5 @@
 import "server-only";
+import { hostnameOf } from "@/server/data/domains";
 import type { SQL } from "drizzle-orm";
 import type { Actor } from "@/server/auth/session";
 import { clickBreakdown, clickHeat, clickScope, clickSeries, clickTotals, recentClicks } from "@/server/data/link-stats";
@@ -70,7 +71,8 @@ export async function getLinkDetails(actor: Actor, id: string, query: StatsQuery
   // The weekly pattern needs a full week even when the range is a day.
   const heatScope = query.range === "24h" ? clickScope(id, new Date(win.to.getTime() - 7 * 86_400_000), win.to, query.filters) : scope;
 
-  const [tags, totals, previous, rows, prevRows, heat, recent, lastHour, breakdowns] = await Promise.all([
+  const [host, tags, totals, previous, rows, prevRows, heat, recent, lastHour, breakdowns] = await Promise.all([
+    hostnameOf(link.domainId),
     getLinkTagNames(id),
     clickTotals(scope),
     clickTotals(prevScope),
@@ -84,6 +86,7 @@ export async function getLinkDetails(actor: Actor, id: string, query: StatsQuery
 
   return {
     link,
+    host,
     tags,
     window: { range: query.range, unit: win.unit },
     totals,

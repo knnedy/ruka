@@ -609,3 +609,28 @@ changed code, CI runs everything; no new UI tests until the app is complete.
   pinned to the card edge near either side (it was cut off); measured inside the card at 1440
   and 375. Checked at 320–1440, light and dark. No migration (`qr_style` already exists). e2e
   `qr.spec.ts` added, not run.
+- [x] 7.10 Settings and Domains (2026-12-23), from the two mockups. **Migration regenerated**
+  (single file): `domains` gains `verification_token`, `last_checked_at`, `removed_at`,
+  `is_default` (one per Workspace, partial unique index), `root_mode` (page/link/none),
+  `root_page_id`, `root_link_id`. Reset the local DB and migrate.
+  Settings (`/settings`): profile (name and photo save as you go), password change with a
+  strength meter and "sign out my other devices", devices list by browser and system (no IPs) with
+  sign out and sign out everywhere else, appearance (light/dark/device), Workspace name, default
+  Domain, privacy facts, delete account. Delete asks for the password (the mockup asked for the
+  email): Better Auth's `deleteUser` checks it, and `beforeDelete` runs `deleteAccountData`
+  (retires shared-Domain Slugs, deletes each Workspace the user solely owns, then its uploads).
+  The account menu shows the photo and links to Settings.
+  Domains (`/domains`): add (cleans pasted addresses, blocks Ruka's own hosts), records to add
+  with copy buttons (CNAME or A, plus TXT `_ruka`), checks every minute while open and on "Check
+  now", saying which record is still missing; connected cards choose what the bare domain opens
+  (link in bio, a link, nothing); default for new links; remove (owner only, retires its Slugs).
+  Redirects only answer on connected Domains. `proxy.ts` sends `/` on a custom host to
+  `/domain-root`. Link in bio buttons use full addresses when a Link lives on another Domain.
+  Short links everywhere (Links, Link details, QR codes, Stats) now show their own Domain.
+  `lib/domains/hostname.ts` handles two-level suffixes such as co.ke. Hosting goes through
+  `integrations/domain-host.ts`: Vercel's project domains API when `VERCEL_API_TOKEN` and
+  `VERCEL_PROJECT_ID` (and optionally `VERCEL_TEAM_ID`) are set, otherwise a stand-in that accepts
+  everything. ADR 0012 records the claim, removal and deletion rules. Tests: `domain-hostname`,
+  `domains` (claims, checks, default, root, absolute bio hrefs, removal, account deletion). Checked
+  at 320–1440, light and dark, with a second signed-in device and real Host headers. e2e
+  `settings.spec.ts` and `domains.spec.ts` added, not run.

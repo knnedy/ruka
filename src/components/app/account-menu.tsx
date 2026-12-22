@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { LogOut } from "lucide-react";
+import { LogOut, Settings } from "lucide-react";
 import { signOut } from "@/lib/auth-client";
 import {
   DropdownMenu,
@@ -20,13 +20,18 @@ function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("") || "?";
 }
 
-export function AccountMenu({ name, detail, compact = false }: { name: string; detail: string; compact?: boolean }) {
+export function AccountMenu({ name, detail, image, compact = false }: { name: string; detail: string; image?: string | null; compact?: boolean }) {
   const router = useRouter();
   const { theme, setTheme } = useTheme();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger aria-label={compact ? `Account: ${name}` : undefined} className="flex w-full items-center gap-2.5 rounded-[10px] p-2 text-left transition-colors hover:bg-black/[.04] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none dark:hover:bg-white/[.05]">
-        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-ink text-[11px] font-bold text-bg">{initials(name)}</span>
+        {image ? (
+          // eslint-disable-next-line @next/next/no-img-element -- a 400px upload Ruka already resized
+          <img src={image} alt="" className="size-7 shrink-0 rounded-full object-cover" />
+        ) : (
+          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-ink text-[11px] font-bold text-bg">{initials(name)}</span>
+        )}
         {!compact && (
           <span className="min-w-0">
             <b className="block truncate text-[13px] font-semibold text-ink">{name}</b>
@@ -44,6 +49,10 @@ export function AccountMenu({ name, detail, compact = false }: { name: string; d
           </DropdownMenuRadioGroup>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={() => router.push("/settings")}>
+          <Settings />
+          Settings
+        </DropdownMenuItem>
         <DropdownMenuItem onClick={() => signOut({ fetchOptions: { onSuccess: () => router.push("/sign-in") } })}>
           <LogOut />
           Sign out

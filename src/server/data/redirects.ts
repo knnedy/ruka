@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNotNull, isNull, or } from "drizzle-orm";
 import db from "@/server/db";
 import { domains, links } from "@/server/db/schema";
 
@@ -24,7 +24,8 @@ export async function findLinkForRedirect(hostname: string, slug: string) {
     })
     .from(links)
     .innerJoin(domains, eq(domains.id, links.domainId))
-    .where(and(eq(domains.hostname, hostname), eq(links.slug, slug)))
+    // Custom Domains redirect only while connected; shared Domains (no Workspace) always do.
+    .where(and(eq(domains.hostname, hostname), eq(links.slug, slug), isNull(domains.removedAt), or(isNull(domains.workspaceId), isNotNull(domains.verifiedAt))))
     .limit(1);
   return row;
 }

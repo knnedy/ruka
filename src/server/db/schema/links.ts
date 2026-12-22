@@ -1,5 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
+  boolean,
   check,
   index,
   jsonb,
@@ -15,10 +17,15 @@ import {
 import type { QrStyle } from "@/lib/qr/style";
 import { users } from "./auth";
 import { createdAt, id, updatedAt } from "./columns";
+import { pages } from "./pages";
 import { uploads } from "./uploads";
 import { workspaces } from "./workspaces";
 
+// What a custom Domain opens with no path: a link in bio Page, a Link, or a not-found page.
+export const domainRoot = pgEnum("domain_root", ["page", "link", "none"]);
+
 // Hostnames are stored lowercase. A null workspace means a shared Ruka Domain.
+// Removed Domains keep their row so retired Slugs stay retired (ADR 0004, 0012).
 export const domains = pgTable(
   "domains",
   {
@@ -26,10 +33,18 @@ export const domains = pgTable(
     hostname: text().notNull().unique(),
     workspaceId: uuid().references(() => workspaces.id, { onDelete: "cascade" }),
     verifiedAt: timestamp({ withTimezone: true }),
+    verificationToken: text(),
+    lastCheckedAt: timestamp({ withTimezone: true }),
+    removedAt: timestamp({ withTimezone: true }),
+    isDefault: boolean().notNull().default(false),
+    rootMode: domainRoot().notNull().default("page"),
+    rootPageId: uuid().references(() => pages.id, { onDelete: "set null" }),
+    rootLinkId: uuid().references((): AnyPgColumn => links.id, { onDelete: "set null" }),
     createdAt: createdAt(),
   },
   (t) => [
     index().on(t.workspaceId),
+    uniqueIndex("domains_one_default").on(t.workspaceId).where(sql`${t.isDefault}`),
     check("domains_hostname_lowercase", sql`${t.hostname} = lower(${t.hostname})`),
   ],
 );

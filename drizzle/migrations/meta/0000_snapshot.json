@@ -1,5 +1,5 @@
 {
-  "id": "e27482bf-94b3-43c1-b6b3-b27d6b2be710",
+  "id": "b1fe4a6d-78e0-40ae-95ce-f81de89be205",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -538,6 +538,51 @@
           "primaryKey": false,
           "notNull": false
         },
+        "verification_token": {
+          "name": "verification_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_checked_at": {
+          "name": "last_checked_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "removed_at": {
+          "name": "removed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "is_default": {
+          "name": "is_default",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "root_mode": {
+          "name": "root_mode",
+          "type": "domain_root",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'page'"
+        },
+        "root_page_id": {
+          "name": "root_page_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "root_link_id": {
+          "name": "root_link_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -561,6 +606,22 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "domains_one_default": {
+          "name": "domains_one_default",
+          "columns": [
+            {
+              "expression": "workspace_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"domains\".\"is_default\"",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -575,6 +636,32 @@
             "id"
           ],
           "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "domains_root_page_id_pages_id_fk": {
+          "name": "domains_root_page_id_pages_id_fk",
+          "tableFrom": "domains",
+          "tableTo": "pages",
+          "columnsFrom": [
+            "root_page_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "domains_root_link_id_links_id_fk": {
+          "name": "domains_root_link_id_links_id_fk",
+          "tableFrom": "domains",
+          "tableTo": "links",
+          "columnsFrom": [
+            "root_link_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },
@@ -2237,6 +2324,15 @@
         "owner",
         "editor",
         "viewer"
+      ]
+    },
+    "public.domain_root": {
+      "name": "domain_root",
+      "schema": "public",
+      "values": [
+        "page",
+        "link",
+        "none"
       ]
     },
     "public.link_flag": {

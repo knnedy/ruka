@@ -15,6 +15,10 @@ const schema = z.object({
   AUTH_RATE_LIMIT: z.enum(["on", "off"]).default("on"),
   // Where the local storage module keeps uploads (development; Vercel Blob replaces it later).
   LOCAL_STORAGE_DIR: z.string().default(".storage"),
+  // Attaches custom Domains to the Vercel project; without them a local stand-in accepts every Domain.
+  VERCEL_API_TOKEN: z.string().min(10).optional(),
+  VERCEL_PROJECT_ID: z.string().min(3).optional(),
+  VERCEL_TEAM_ID: z.string().min(3).optional(),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 });
 

@@ -15,7 +15,6 @@ import { LinkControls } from "@/components/links/details/link-controls";
 import { QrCard } from "@/components/links/details/qr-card";
 import { breakdownRows, card, CountryChip, DeviceSplit, LatestClicks, SourceIcon, StatsToolbar } from "@/components/links/details/stats-parts";
 import { StatsChart } from "@/components/links/details/stats-chart";
-import { env } from "@/lib/env";
 import { parseStatsQuery, percentOf, RANGE_LABEL, recapParts } from "@/lib/links/link-stats";
 import { siteHost } from "@/lib/links/site-color";
 import { readQrStyle } from "@/lib/qr/style";
@@ -52,7 +51,7 @@ export default async function LinkPage({ params, searchParams }: { params: Promi
     throw e;
   });
   const { link, totals, breakdowns: b } = d;
-  const host = env.NEXT_PUBLIC_SHORT_DOMAIN;
+  const host = d.host;
   const short = `${host}/${link.slug}`;
   const url = `${host.startsWith("localhost") ? "http" : "https"}://${short}`;
   const base = `/links/${id}`;

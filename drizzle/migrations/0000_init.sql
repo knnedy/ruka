@@ -1,4 +1,5 @@
 CREATE TYPE "public"."member_role" AS ENUM('owner', 'editor', 'viewer');--> statement-breakpoint
+CREATE TYPE "public"."domain_root" AS ENUM('page', 'link', 'none');--> statement-breakpoint
 CREATE TYPE "public"."link_flag" AS ENUM('none', 'warned', 'blocked');--> statement-breakpoint
 CREATE TYPE "public"."link_status" AS ENUM('active', 'paused');--> statement-breakpoint
 CREATE TYPE "public"."report_reason" AS ENUM('phishing', 'malware', 'spam', 'illegal', 'other');--> statement-breakpoint
@@ -79,6 +80,13 @@ CREATE TABLE "domains" (
 	"hostname" text NOT NULL,
 	"workspace_id" uuid,
 	"verified_at" timestamp with time zone,
+	"verification_token" text,
+	"last_checked_at" timestamp with time zone,
+	"removed_at" timestamp with time zone,
+	"is_default" boolean DEFAULT false NOT NULL,
+	"root_mode" "domain_root" DEFAULT 'page' NOT NULL,
+	"root_page_id" uuid,
+	"root_link_id" uuid,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "domains_hostname_unique" UNIQUE("hostname"),
 	CONSTRAINT "domains_hostname_lowercase" CHECK ("domains"."hostname" = lower("domains"."hostname"))
@@ -259,6 +267,8 @@ ALTER TABLE "sessions" ADD CONSTRAINT "sessions_user_id_users_id_fk" FOREIGN KEY
 ALTER TABLE "members" ADD CONSTRAINT "members_workspace_id_workspaces_id_fk" FOREIGN KEY ("workspace_id") REFERENCES "public"."workspaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "members" ADD CONSTRAINT "members_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "domains" ADD CONSTRAINT "domains_workspace_id_workspaces_id_fk" FOREIGN KEY ("workspace_id") REFERENCES "public"."workspaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "domains" ADD CONSTRAINT "domains_root_page_id_pages_id_fk" FOREIGN KEY ("root_page_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "domains" ADD CONSTRAINT "domains_root_link_id_links_id_fk" FOREIGN KEY ("root_link_id") REFERENCES "public"."links"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "link_tags" ADD CONSTRAINT "link_tags_link_id_links_id_fk" FOREIGN KEY ("link_id") REFERENCES "public"."links"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "link_tags" ADD CONSTRAINT "link_tags_tag_id_tags_id_fk" FOREIGN KEY ("tag_id") REFERENCES "public"."tags"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "links" ADD CONSTRAINT "links_workspace_id_workspaces_id_fk" FOREIGN KEY ("workspace_id") REFERENCES "public"."workspaces"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
@@ -285,6 +295,7 @@ CREATE INDEX "sessions_user_id_index" ON "sessions" USING btree ("user_id");--> 
 CREATE INDEX "verifications_identifier_index" ON "verifications" USING btree ("identifier");--> statement-breakpoint
 CREATE INDEX "members_user_id_index" ON "members" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "domains_workspace_id_index" ON "domains" USING btree ("workspace_id");--> statement-breakpoint
+CREATE UNIQUE INDEX "domains_one_default" ON "domains" USING btree ("workspace_id") WHERE "domains"."is_default";--> statement-breakpoint
 CREATE INDEX "link_tags_tag_id_index" ON "link_tags" USING btree ("tag_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "links_domain_id_slug_index" ON "links" USING btree ("domain_id","slug");--> statement-breakpoint
 CREATE INDEX "links_workspace_id_created_at_index" ON "links" USING btree ("workspace_id","created_at");--> statement-breakpoint

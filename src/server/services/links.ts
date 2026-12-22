@@ -17,7 +17,7 @@ import db from "@/server/db";
 import { isUniqueViolation } from "@/server/db/errors";
 import { AppError } from "@/server/errors";
 import { requireRole } from "./access";
-import { getSharedDomain } from "./domains";
+import { getDefaultDomain } from "./domains";
 import { consumeDaily, dailyLinkAllowance } from "./limits";
 import { checkDestinationShape, checkThreat } from "./safety";
 
@@ -89,7 +89,7 @@ export async function createLink(actor: Actor, input: CreateLinkInput) {
   await requireRole(actor, "editor");
   const vetted = await vetDestination(input.destination);
   const options = await optionValues(input);
-  const domain = await getSharedDomain();
+  const domain = await getDefaultDomain(actor.workspaceId);
 
   const custom = input.slug === undefined ? undefined : normalizeSlug(input.slug);
   if (custom !== undefined) {
@@ -121,7 +121,7 @@ export async function createLink(actor: Actor, input: CreateLinkInput) {
       throw error;
     });
 
-    if (typeof result === "object") return result;
+    if (typeof result === "object") return { ...result, host: domain.hostname };
     if (custom && result === "retired") {
       throw slugError("conflict", "That Slug was retired and can't be used again.");
     }
@@ -186,9 +186,9 @@ export async function checkSlug(actor: Actor, raw: string, exceptLinkId?: string
   const slug = normalizeSlug(raw);
   const problem = slugProblem(slug);
   if (problem) return { available: false, slug, reason: problem };
-  const domain = await getSharedDomain();
-  if (await isSlugRetired(db, domain.id, slug)) return { available: false, slug, reason: "That name was used before and can't be reused." };
   const own = exceptLinkId ? await findWorkspaceLink(db, actor.workspaceId, exceptLinkId) : undefined;
+  const domain = own ? { id: own.domainId } : await getDefaultDomain(actor.workspaceId);
+  if (await isSlugRetired(db, domain.id, slug)) return { available: false, slug, reason: "That name was used before and can't be reused." };
   if (own?.slug !== slug && (await isSlugInUse(db, domain.id, slug))) return { available: false, slug, reason: "That name is taken." };
   return { available: true, slug };
 }

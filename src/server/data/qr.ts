@@ -1,7 +1,7 @@
 import "server-only";
 import { and, desc, eq, exists, inArray, isNotNull, or, sql } from "drizzle-orm";
 import db from "@/server/db";
-import { analyticsEvents as e, links } from "@/server/db/schema";
+import { analyticsEvents as e, domains, links } from "@/server/db/schema";
 import type { QrStyle } from "@/lib/qr/style";
 
 const humanScan = and(eq(e.kind, "click"), eq(e.surface, "qr"), eq(e.isBot, false), eq(e.isOwner, false));
@@ -9,8 +9,9 @@ const humanScan = and(eq(e.kind, "click"), eq(e.surface, "qr"), eq(e.isBot, fals
 /** Links that are QR codes in use: styled in Ruka, or scanned at least once. */
 export async function qrCodeLinks(workspaceId: string) {
   return db
-    .select({ id: links.id, slug: links.slug, destination: links.destination, title: links.title, previewTitle: links.previewTitle, qrStyle: links.qrStyle, createdAt: links.createdAt })
+    .select({ id: links.id, slug: links.slug, host: domains.hostname, destination: links.destination, title: links.title, previewTitle: links.previewTitle, qrStyle: links.qrStyle, createdAt: links.createdAt })
     .from(links)
+    .innerJoin(domains, eq(domains.id, links.domainId))
     .where(and(
       eq(links.workspaceId, workspaceId),
       or(isNotNull(links.qrStyle), exists(db.select({ one: sql`1` }).from(e).where(and(eq(e.linkId, links.id), humanScan)))),

@@ -10,7 +10,7 @@ import { PasteAnywhere } from "@/components/links/paste-anywhere";
 import { PlusIcon } from "@/components/ruka/icons";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "cn";
-import { env } from "@/lib/env";
+import { defaultHostname } from "@/server/services/domains";
 import { summaryParts } from "@/lib/links/summary";
 import { requireMember } from "@/server/auth/session";
 import { getLinkTagNames } from "@/server/data/tags";
@@ -48,7 +48,7 @@ function toRow(l: Row): LinkTableRow {
 export default async function LinksPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
   const { actor } = await requireMember();
-  const host = env.NEXT_PUBLIC_SHORT_DOMAIN;
+  const host = await defaultHostname(actor);
   const query = {
     q: sp.q?.slice(0, 200),
     status: STATUSES.find((s) => s === sp.status) ?? "all",

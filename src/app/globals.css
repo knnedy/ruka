@@ -143,6 +143,11 @@
   50% { background-position: 100% 50%; }
 }
 
+/* The brand underline under a custom Domain draws in once (Domains page; motion-safe). */
+@keyframes draw {
+  from { transform: scaleX(0); }
+}
+
 /* Scrolls without showing a scrollbar (the New link drawer). */
 @utility no-scrollbar {
   scrollbar-width: none;
