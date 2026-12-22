@@ -37,7 +37,7 @@ describe("Link stats window", () => {
 
   it("lines up the previous period and fills gaps with zero", () => {
     const w = statsWindow("7d", NOW);
-    const s = shapeSeries(w, [{ bucket: "2027-03-10", clicks: 5, people: 4, qr: 1 }], [{ bucket: "2027-03-03", clicks: 2, people: 2, qr: 0 }]);
+    const s = shapeSeries(w, [{ bucket: "2027-03-10", clicks: 5, people: 4, qr: 1, bio: 0 }], [{ bucket: "2027-03-03", clicks: 2, people: 2, qr: 0, bio: 0 }]);
     expect(s.at(-1)).toMatchObject({ key: "2027-03-10", clicks: 5, prev: { clicks: 2 } });
     expect(s[0]).toMatchObject({ clicks: 0, prev: { clicks: 0 } });
   });

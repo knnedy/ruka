@@ -65,7 +65,7 @@ describe("Pages", () => {
     await publishPage(owner.actor, page.id);
 
     const live = await getPublishedPage("studio");
-    expect(live?.links[mine.id]).toEqual({ id: mine.id, href: `/spring-kiln?via=${page.id}`, active: true });
+    expect(live?.links[mine.id]).toEqual({ id: mine.id, href: `/spring-kiln?via=${page.id}`, active: true, host: "shop-site.com", icon: null });
     await setLinkStatus(owner.actor, mine.id, "paused");
     expect((await getPublishedPage("studio"))?.links[mine.id].active).toBe(false);
   });

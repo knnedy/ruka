@@ -48,6 +48,7 @@ anything live; nothing else.
 | `line-2` | `#D8D8D3` | `#35353B` | Input borders, the resting arc |
 | `chart-bar` | `#D6D6D0` | `#36363C` | Chart bars at rest; the best bar and anything live use `brand` |
 | `chart-prev` | `#A9A9A2` | `#66666E` | The dashed previous-period line |
+| `chart-mid` | `#8C8C86` | `#77777F` | The middle part of a stacked bar (Clicks from a link in bio), between `chart-bar` and `brand` |
 | `brand` | `#F2542D` | `#FF6A45` | Arc, live dot, logo tile, graphics. **Not for text or white-on-brand fills** |
 | `brand-fill` | `#D43C14` | `#D43C14` | Background of brand buttons (white text) |
 | `brand-ink` | `#C23A17` | `#FF9C82` | Brand-coloured text |

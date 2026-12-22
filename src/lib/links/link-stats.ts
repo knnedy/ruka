@@ -66,13 +66,14 @@ export function statsWindow(range: StatsRangeKey, now: Date): StatsWindow {
   return { unit, from, to: new Date(last + size), prevFrom, buckets: make(from.getTime()), prevBuckets: make(prevFrom.getTime()) };
 }
 
-export type SeriesRow = { bucket: string; clicks: number; people: number; qr: number };
-export type SeriesPoint = { key: string; start: string; clicks: number; people: number; qr: number; prev: { clicks: number; people: number; qr: number } };
+export type SeriesRow = { bucket: string; clicks: number; people: number; qr: number; bio: number };
+type Counts = { clicks: number; people: number; qr: number; bio: number };
+export type SeriesPoint = Counts & { key: string; start: string; prev: Counts };
 
 /** Lines the current and previous rows up bucket by bucket, filling gaps with zero. */
 export function shapeSeries(win: StatsWindow, rows: SeriesRow[], prevRows: SeriesRow[]): SeriesPoint[] {
-  const zero = { clicks: 0, people: 0, qr: 0 };
-  const index = (list: SeriesRow[]) => new Map(list.map((r) => [r.bucket, { clicks: r.clicks, people: r.people, qr: r.qr }]));
+  const zero = { clicks: 0, people: 0, qr: 0, bio: 0 };
+  const index = (list: SeriesRow[]) => new Map(list.map((r) => [r.bucket, { clicks: r.clicks, people: r.people, qr: r.qr, bio: r.bio }]));
   const cur = index(rows), prev = index(prevRows);
   return win.buckets.map((b, i) => ({
     key: b.key,
@@ -103,7 +104,7 @@ export function siteName(host: string): string | null {
 /** A source key ("qr", "page", "direct" or a referrer host) as people say it. */
 export function sourceLabel(key: string): { label: string; kind: SourceKind } {
   if (key === "qr") return { label: "QR code", kind: "qr" };
-  if (key === "page") return { label: "Your page", kind: "page" };
+  if (key === "page") return { label: "Link in bio", kind: "page" };
   if (key === "direct") return { label: "Direct", kind: "direct" };
   return { label: siteName(key) ?? key, kind: "site" };
 }

@@ -581,3 +581,14 @@ changed code, CI runs everything; no new UI tests until the app is complete.
   `getRandomValues` (unit-tested); `lib/copy-text.ts` falls back to a hidden-textarea copy and is
   used by every Copy button. Checked on the built app with both APIs removed: Link added, address
   copied, no page errors.
+- [x] 7.7 workspace Stats (`/stats`): recap sentence; Clicks, People, QR scans and Link in bio views
+  with change; one chart whose Clicks bars stack shared directly / link in bio / QR (`chart-mid`
+  token added); Top links with change, trend and surface mix, each opening Link details; Sources,
+  Places, Devices and busy times, all filterable like Link details; the busiest link in bio's views,
+  clicks, click rate and most-clicked buttons (this covers 7.4d page stats); latest clicks naming
+  the link. Data: `clickScope` takes a Link or a Workspace; `topLinks`, `clickSeriesByLink`,
+  `viewSeries`, `pageActivity`. Service `workspace-stats.ts`; shared UI in `details/stats-parts.tsx`.
+  Layout follows container width (cards were cramped at 768 with the sidebar showing); Link details
+  uses the same layout, and its header no longer squeezes the name at tablet widths. Checked at
+  320–1440, light and dark, empty and seeded. Source "page" now reads "Link in bio". Fixed a stale
+  pages test (rendered links gained host and icon earlier). e2e `stats.spec.ts` added, not run.

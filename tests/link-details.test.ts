@@ -30,7 +30,7 @@ describe("Link details", () => {
     await recordClick({ link, request: visit({ userAgent: UA.slackbot }), occurredAt: daysAgo(1) });
 
     const d = await getLinkDetails(owner.actor, id, { range: "7d", filters: {} }, NOW);
-    expect(d.totals).toEqual({ clicks: 3, people: 2, qr: 1 });
+    expect(d.totals).toEqual({ clicks: 3, people: 2, qr: 1, bio: 0 });
     expect(d.breakdowns.source.items.map((s) => [s.label, s.clicks, s.share])).toEqual([["Instagram", 2, 67], ["QR code", 1, 33]]);
     expect(d.breakdowns.city.items[0]).toMatchObject({ value: "Nairobi", clicks: 3, country: "KE" });
     expect(d.series).toHaveLength(7);

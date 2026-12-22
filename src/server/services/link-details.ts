@@ -1,4 +1,5 @@
 import "server-only";
+import type { SQL } from "drizzle-orm";
 import type { Actor } from "@/server/auth/session";
 import { clickBreakdown, clickHeat, clickScope, clickSeries, clickTotals, recentClicks } from "@/server/data/link-stats";
 import { getLinkTagNames } from "@/server/data/tags";
@@ -15,7 +16,7 @@ import { getLink } from "./links";
 
 export type BreakdownItem = { value: string; label: string; clicks: number; share: number; country?: string | null };
 export type Breakdown = { items: BreakdownItem[]; distinct: number };
-export type RecentClick = { id: string; at: string; place: string | null; country: string | null; device: string | null; source: string };
+export type RecentClick = { id: string; at: string; place: string | null; country: string | null; device: string | null; source: string; slug: string };
 
 const countryNames = new Intl.DisplayNames(["en"], { type: "region" });
 export function countryName(code: string) {
@@ -35,6 +36,31 @@ function label(key: FilterKey, value: string) {
 
 const BREAKDOWNS = ["source", "campaign", "country", "city", "browser", "os", "device"] as const satisfies FilterKey[];
 
+/** The top values of every dimension, each with its share of all Clicks in scope. */
+export async function breakdownsFor(scope: SQL) {
+  const [totals, ...lists] = await Promise.all([clickTotals(scope), ...BREAKDOWNS.map((key) => clickBreakdown(scope, key))]);
+  return Object.fromEntries(BREAKDOWNS.map((key, i) => {
+    const { rows: top, distinct } = lists[i];
+    return [key, {
+      distinct,
+      items: top.map((r) => ({ value: r.value, label: label(key, r.value), clicks: r.clicks, share: percentOf(r.clicks, totals.clicks), country: r.country })),
+    }];
+  })) as Record<(typeof BREAKDOWNS)[number], Breakdown>;
+}
+
+type RecentRow = Awaited<ReturnType<typeof recentClicks>>[number];
+export function recentView(r: RecentRow): RecentClick {
+  return {
+    id: r.id,
+    at: r.occurredAt.toISOString(),
+    place: r.city ?? (r.country ? countryName(r.country) : null),
+    country: r.country,
+    device: r.os ?? (r.deviceType ? label("device", r.deviceType) : null),
+    source: r.source,
+    slug: r.slug,
+  };
+}
+
 /** Everything the Link details screen shows, for one range and set of filters. */
 export async function getLinkDetails(actor: Actor, id: string, query: StatsQuery, now = new Date()) {
   const link = await getLink(actor, id);
@@ -44,7 +70,7 @@ export async function getLinkDetails(actor: Actor, id: string, query: StatsQuery
   // The weekly pattern needs a full week even when the range is a day.
   const heatScope = query.range === "24h" ? clickScope(id, new Date(win.to.getTime() - 7 * 86_400_000), win.to, query.filters) : scope;
 
-  const [tags, totals, previous, rows, prevRows, heat, recent, lastHour, ...lists] = await Promise.all([
+  const [tags, totals, previous, rows, prevRows, heat, recent, lastHour, breakdowns] = await Promise.all([
     getLinkTagNames(id),
     clickTotals(scope),
     clickTotals(prevScope),
@@ -53,16 +79,8 @@ export async function getLinkDetails(actor: Actor, id: string, query: StatsQuery
     clickHeat(heatScope),
     recentClicks(id),
     clickTotals(clickScope(id, new Date(now.getTime() - 3_600_000), now)),
-    ...BREAKDOWNS.map((key) => clickBreakdown(scope, key)),
+    breakdownsFor(scope),
   ]);
-
-  const breakdowns = Object.fromEntries(BREAKDOWNS.map((key, i) => {
-    const { rows: top, distinct } = lists[i];
-    return [key, {
-      distinct,
-      items: top.map((r) => ({ value: r.value, label: label(key, r.value), clicks: r.clicks, share: percentOf(r.clicks, totals.clicks), country: r.country })),
-    }];
-  })) as Record<(typeof BREAKDOWNS)[number], Breakdown>;
 
   return {
     link,
@@ -74,14 +92,7 @@ export async function getLinkDetails(actor: Actor, id: string, query: StatsQuery
     heat,
     breakdowns,
     lastHour: lastHour.clicks,
-    recent: recent.map((r): RecentClick => ({
-      id: r.id,
-      at: r.occurredAt.toISOString(),
-      place: r.city ?? (r.country ? countryName(r.country) : null),
-      country: r.country,
-      device: r.os ?? (r.deviceType ? label("device", r.deviceType) : null),
-      source: r.source,
-    })),
+    recent: recent.map(recentView),
   };
 }
 
