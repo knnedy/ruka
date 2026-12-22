@@ -568,3 +568,6 @@ changed code, CI runs everything; no new UI tests until the app is complete.
   wraps to two lines); editor on tablets (md) shows outline and inspector side by side with an
   Edit/Preview switch, phones keep Page/Edit/Preview; phone top bar shows only the page name and
   "Publish". Checked on the built app at 320, 375, 600, 768 and 1024 px, no horizontal overflow.
+- [x] Link in bio empty state fits small screens: the hero lays out by container width (sample
+  phone beside the form only at 46rem+, under it otherwise, smaller); the address form stacks the
+  button under the field below 24rem, with a 16px input so iOS doesn't zoom. Checked at 320 to 1280.

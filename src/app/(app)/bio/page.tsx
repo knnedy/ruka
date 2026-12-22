@@ -116,14 +116,18 @@ export default async function PagesPage() {
       <div className={pageFontVariables}>
         <PageHeader title="Link in bio" />
         <PageBody>
-          <section className="grid items-center gap-10 overflow-hidden rounded-[18px] bg-surface p-6 shadow-[0_0_0_1px_var(--line)] md:grid-cols-[minmax(0,1fr)_auto] md:p-10">
-            <div className="max-w-[480px]">
-              <h2 className="text-[28px] leading-tight font-bold tracking-[-0.03em]">One page for everything you share</h2>
-              <p className="mt-2 mb-6 text-[15px] text-ink-2">Put your links, socials and latest work at one address you can drop in any bio. Every click shows up in your stats.</p>
-              <CreatePageForm host={host} suggestion={suggestion} />
-            </div>
-            <div className="hidden justify-center rounded-[14px] p-6 md:flex" style={{ background: "radial-gradient(var(--line-2) 1px, transparent 1.2px) 0 0 / 14px 14px, var(--bg)" }}>
-              <MiniPhone doc={sample.doc} refs={sample.refs} scale={0.48} />
+          {/* Lays out by its own width: the sample sits beside the form only when there's room. */}
+          <section className="@container overflow-hidden rounded-[18px] bg-surface shadow-[0_0_0_1px_var(--line)]">
+            <div className="grid grid-cols-1 items-center gap-6 p-5 @[30rem]:p-8 @[46rem]:grid-cols-[minmax(0,1fr)_auto] @[46rem]:gap-10 @[46rem]:p-10">
+              <div className="min-w-0 max-w-[480px]">
+                <h2 className="text-[24px] leading-tight font-bold tracking-[-0.03em] @[30rem]:text-[28px]">One page for everything you share</h2>
+                <p className="mt-2 mb-6 text-[15px] text-ink-2">Put your links, socials and latest work at one address you can drop in any bio. Every click shows up in your stats.</p>
+                <CreatePageForm host={host} suggestion={suggestion} />
+              </div>
+              <div className="flex justify-center rounded-[14px] p-5 @[46rem]:p-6" style={{ background: "radial-gradient(var(--line-2) 1px, transparent 1.2px) 0 0 / 14px 14px, var(--bg)" }}>
+                <div className="@[46rem]:hidden"><MiniPhone doc={sample.doc} refs={sample.refs} scale={0.4} /></div>
+                <div className="hidden @[46rem]:block"><MiniPhone doc={sample.doc} refs={sample.refs} scale={0.48} /></div>
+              </div>
             </div>
           </section>
         </PageBody>
