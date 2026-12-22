@@ -124,3 +124,16 @@ describe("the summary sentence", () => {
     );
   });
 });
+
+describe("tags for the sidebar", () => {
+  it("counts Links per tag and gives every tag a steady colour", async () => {
+    const { listTags } = await import("@/server/services/link-list");
+    const { tagColor } = await import("@/lib/links/tag-color");
+    const { actor } = await createMember();
+    await createLink(actor, { destination: "https://a-site.com/", tags: ["events", "nye"] });
+    await createLink(actor, { destination: "https://b-site.com/", tags: ["events"] });
+    expect((await listTags(actor)).map((t) => [t.name, t.count])).toEqual([["events", 2], ["nye", 1]]);
+    expect(tagColor("events")).toBe(tagColor("Events"));
+    expect(tagColor("events", "#123456")).toBe("#123456");
+  });
+});

@@ -12,9 +12,12 @@ export type Storage = {
 };
 
 export const STORAGE_KEY = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.webp$/;
+// Site icons cached by Ruka, keyed by a hash of the hostname.
+export const FAVICON_KEY = /^favicons\/[0-9a-f]{64}\.(png|none)$/;
+const VALID = (key: string) => STORAGE_KEY.test(key) || FAVICON_KEY.test(key);
 
 function localPath(key: string) {
-  if (!STORAGE_KEY.test(key)) throw new Error("Invalid storage key");
+  if (!VALID(key)) throw new Error("Invalid storage key");
   return path.join(path.resolve(env.LOCAL_STORAGE_DIR), key);
 }
 
@@ -25,7 +28,7 @@ const local: Storage = {
     await writeFile(file, body);
   },
   async get(key) {
-    if (!STORAGE_KEY.test(key)) return null;
+    if (!VALID(key)) return null;
     return readFile(localPath(key)).catch(() => null);
   },
   async delete(key) {

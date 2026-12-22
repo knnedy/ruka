@@ -470,3 +470,19 @@ the editor with one Page and lists Pages when there are more (default from the p
   rule), which the growing e2e suite tripped; `AUTH_RATE_LIMIT=off` (env, e2e server only, ignored
   when `VERCEL_ENV=production`). Deploy note: Better Auth's limiter is in-memory by default; use its
   database storage on Vercel. e2e: editor journey (30/30).
+
+### UI round: Links page v2 (user feedback 2026-12-22)
+
+User rejected the Links page UI (logo too close to the row icons, sidebar and icons, table, raw tag
+dropdown, the scrolling New link pop-up and default scrollbars). Approved redesign:
+https://claude.ai/artifact/Q5mxzvPXkaCzcX3zocikwN (sources `../ruka-design/v2`). Testing rule from
+the user: no Playwright or full suites on the laptop; locally lint + typecheck + the unit tests for
+changed code, CI runs everything; no new UI tests until the app is complete.
+
+- [x] Site icons and tag counts. `guardedFetch` (one SSRF-guarded GET used by previews and icons);
+  `preview/favicon.ts`: declared icons first (touch icon, larger PNGs; SVG skipped), then
+  `/favicon.ico` (PNG extracted from ICO), normalised to 64px PNG with sharp, cached per host in
+  storage (`favicons/<sha256>.png|.none`, misses retried weekly, in-flight dedupe);
+  `GET /api/favicon?host=` members only (not an open proxy), private cache. `listTags` returns link
+  counts; `lib/links/tag-color.ts` gives uncoloured tags a steady colour. Local: lint, typecheck,
+  favicon/preview/link-list tests.

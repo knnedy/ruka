@@ -144,5 +144,11 @@ export async function topLinkInWindow(workspaceId: string, from: string, to: str
 }
 
 export async function listWorkspaceTags(workspaceId: string) {
-  return db.select({ id: tags.id, name: tags.name }).from(tags).where(eq(tags.workspaceId, workspaceId)).orderBy(asc(tags.name));
+  return db
+    .select({ id: tags.id, name: tags.name, color: tags.color, count: sql<number>`count(${linkTags.linkId})::int` })
+    .from(tags)
+    .leftJoin(linkTags, eq(linkTags.tagId, tags.id))
+    .where(eq(tags.workspaceId, workspaceId))
+    .groupBy(tags.id)
+    .orderBy(asc(tags.name));
 }
