@@ -229,7 +229,7 @@ export function LinkSheet({ host, link }: { host: string; link?: EditableLink })
             <button type="button" onClick={close} aria-label="Close" className="-mr-1.5 ml-auto grid size-8 place-items-center rounded-lg text-muted-foreground hover:bg-sunken hover:text-ink focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"><XIcon /></button>
           </header>
 
-          <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-[22px] pt-1 pb-4">
+          <div className="no-scrollbar flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-[22px] pt-1 pb-4">
             <div>
               <label htmlFor="link-destination" className="mb-1.5 block text-[13px] font-semibold">Where should it go?</label>
               <div className={cn("flex h-10 items-center gap-2.5 rounded-[10px] bg-surface pr-2 pl-3 shadow-[inset_0_0_0_1px_var(--line-2)] focus-within:shadow-[inset_0_0_0_1.5px_var(--ink),0_0_0_3px_var(--sunken)]", (destCheck.state === "error" || errors.destination) && "shadow-[inset_0_0_0_1.5px_var(--danger)]")}>

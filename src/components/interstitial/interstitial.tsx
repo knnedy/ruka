@@ -1,5 +1,13 @@
 import Link from "next/link";
-import { Clock, Lock, Pause, ShieldCheck, TriangleAlert, X, type LucideIcon } from "lucide-react";
+import {
+  Clock,
+  Lock,
+  Pause,
+  ShieldCheck,
+  TriangleAlert,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import { cn } from "cn";
 import { LogoMark } from "@/components/ruka/logo";
 
@@ -29,22 +37,37 @@ export function Interstitial({
   const { icon: Icon, tone } = ICONS[icon];
   return (
     <div className="flex min-h-screen flex-col bg-bg px-5">
-      <main className="mx-auto my-auto w-full max-w-[360px] py-12 text-center">
-        <div className={cn("mx-auto mb-4 grid size-12 place-items-center rounded-[14px]", tone)}>
+      <main className="mx-auto my-auto w-full max-w-90 py-12 text-center">
+        <div
+          className={cn(
+            "mx-auto mb-4 grid size-12 place-items-center rounded-[14px]",
+            tone,
+          )}>
           <Icon className="size-6" aria-hidden />
         </div>
         <h1 className="text-[22px] font-bold tracking-[-0.02em]">{title}</h1>
-        {description && <p className="mt-1.5 text-[15px] text-ink-2">{description}</p>}
-        {children && <div className="mt-5 flex flex-col gap-3 text-left">{children}</div>}
+        {description && (
+          <p className="mt-1.5 text-[15px] text-ink-2">{description}</p>
+        )}
+        {children && (
+          <div className="mt-5 flex flex-col gap-3 text-left">{children}</div>
+        )}
       </main>
       <footer className="flex items-center justify-center gap-1.5 pb-6 text-[12.5px] text-muted-foreground">
-        <LogoMark className="size-[18px] rounded-[5px]" />
+        <LogoMark className="size-4.5 rounded-[5px]" />
         <span>
-          Short link by <Link href="/" className="underline-offset-2 hover:underline">Ruka</Link>
+          Short link by{" "}
+          <Link href="/" className="underline-offset-2 hover:underline">
+            Ruka
+          </Link>
           {reportSlug && (
             <>
               {" · "}
-              <a href={`/${reportSlug}+`} className="underline underline-offset-2 hover:text-ink">Report this link</a>
+              <a
+                href={`/${reportSlug}+`}
+                className="underline underline-offset-2 hover:text-ink">
+                Report this link
+              </a>
             </>
           )}
         </span>
@@ -54,10 +77,18 @@ export function Interstitial({
 }
 
 /** A destination URL, set apart so visitors can read exactly where it goes. */
-export function DestinationBox({ label = "It goes to", url }: { label?: string; url: string }) {
+export function DestinationBox({
+  label = "It goes to",
+  url,
+}: {
+  label?: string;
+  url: string;
+}) {
   return (
     <div className="rounded-xl border bg-surface px-3 py-2.5 text-sm break-all">
-      <small className="mb-0.5 block text-[12.5px] text-muted-foreground">{label}</small>
+      <small className="mb-0.5 block text-[12.5px] text-muted-foreground">
+        {label}
+      </small>
       {url}
     </div>
   );

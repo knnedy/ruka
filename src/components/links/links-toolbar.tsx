@@ -38,15 +38,28 @@ export function LinksToolbar({ counts, tags }: { counts: Counts; tags: { id: str
   }, [q]);
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5 border-b px-2 md:px-4">
-      <nav aria-label="Filter by status" className="flex overflow-x-auto">
-        {STATUSES.map(([value, label]) => (
-          <button key={value} type="button" aria-pressed={status === value} onClick={() => go({ status: value === "all" ? null : value })} className={cn("relative h-10 shrink-0 px-2 text-[13.5px] font-semibold text-muted-foreground transition-colors hover:text-ink focus-visible:text-ink focus-visible:outline-none", status === value && "text-ink after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:rounded-full after:bg-ink")}>
-            {label}<span className="ml-1 font-normal text-muted-foreground/80">{counts[value]}</span>
-          </button>
-        ))}
-      </nav>
-      <div className="ml-auto flex items-center gap-1.5 py-1.5 max-md:w-full max-md:pb-2">
+    <div className="flex flex-wrap items-center gap-2 border-b px-4 py-2 md:px-6">
+      <div role="group" aria-label="Filter by status" className="flex items-center gap-0.5 rounded-[10px] bg-sunken p-[3px] max-md:w-full">
+        {STATUSES.map(([value, label]) => {
+          const on = status === value;
+          return (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={on}
+              onClick={() => go({ status: value === "all" ? null : value })}
+              className={cn(
+                "inline-flex h-7 items-center justify-center gap-1.5 rounded-[7px] px-2.5 text-[13px] font-semibold whitespace-nowrap text-muted-foreground transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none max-md:flex-1",
+                on && "bg-surface text-ink shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_var(--line)]",
+              )}
+            >
+              {label}
+              <span className={cn("rounded-full px-1.5 text-[11px] leading-[18px] font-semibold tabular-nums", on ? "bg-sunken text-ink-2" : "text-muted-foreground/80")}>{counts[value]}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="ml-auto flex items-center gap-1.5 max-md:w-full">
         <label className="flex h-[30px] items-center gap-2 rounded-lg bg-sunken px-2.5 text-muted-foreground focus-within:shadow-[0_0_0_1.5px_var(--ink)] max-md:flex-1 md:w-[220px]">
           <SearchIcon width={15} height={15} />
           <span className="sr-only">Search links</span>
