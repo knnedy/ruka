@@ -576,3 +576,8 @@ changed code, CI runs everything; no new UI tests until the app is complete.
   "Shorten and add"; Enter picks). The label starts as the link's title, else the site's name
   (`lib/pages/link-label.ts`, `siteName` in `lib/links/link-stats.ts`), never the slug. Editor
   links now carry `title` (link title or share-preview title). Unit tests added; editor e2e updated.
+- [x] Phone testing over plain http (LAN dev URL) is an insecure context: no `crypto.randomUUID`,
+  no `navigator.clipboard`. Adding a Block crashed there. `lib/uuid.ts` falls back to
+  `getRandomValues` (unit-tested); `lib/copy-text.ts` falls back to a hidden-textarea copy and is
+  used by every Copy button. Checked on the built app with both APIs removed: Link added, address
+  copied, no page errors.

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { shortenLink } from "@/app/(app)/links/actions";
+import { copyText } from "@/lib/copy-text";
 
 /** Pasting a URL while not typing in a field shortens it, copies it and says so. */
 export function PasteAnywhere({ host }: { host: string }) {
@@ -18,7 +19,7 @@ export function PasteAnywhere({ host }: { host: string }) {
       const r = await shortenLink({ destination: text });
       if (!r.ok) return void toast.error(r.error.fields?.destination?.[0] ?? r.error.message, { id: pending });
       const short = `${host}/${r.data.slug}`;
-      const copied = await navigator.clipboard?.writeText(`https://${short}`).then(() => true, () => false);
+      const copied = await copyText(`https://${short}`);
       toast.success(`${short} is live`, { id: pending, description: copied ? "Copied. Paste it anywhere." : undefined });
       router.refresh();
     };

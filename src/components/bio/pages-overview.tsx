@@ -7,6 +7,7 @@ import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { CreatePageForm } from "./create-page-form";
+import { copyText } from "@/lib/copy-text";
 
 /** Copies a Page's public address and confirms in place. */
 export function CopyAddress({ url, label }: { url: string; label: string }) {
@@ -16,7 +17,8 @@ export function CopyAddress({ url, label }: { url: string; label: string }) {
       type="button"
       aria-label={`Copy ${label}`}
       title="Copy address"
-      onClick={() => navigator.clipboard.writeText(url).then(() => {
+      onClick={() => copyText(url).then((ok) => {
+        if (!ok) return void toast("Couldn't copy the address");
         setDone(true);
         toast("Address copied");
         setTimeout(() => setDone(false), 1500);

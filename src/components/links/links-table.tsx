@@ -8,6 +8,7 @@ import { Arc } from "@/components/ruka/arc";
 import { CopyIcon, LockIcon, PencilIcon, QrSmallIcon } from "@/components/ruka/icons";
 import { tagColor } from "@/lib/links/tag-color";
 import { Favicon } from "./favicon";
+import { copyText } from "@/lib/copy-text";
 
 export type LinkTableRow = {
   id: string;
@@ -29,7 +30,7 @@ export function LinksTable({ rows }: { rows: LinkTableRow[] }) {
   const router = useRouter();
   async function copy(r: LinkTableRow) {
     const short = `${r.host}/${r.slug}`;
-    const ok = await navigator.clipboard?.writeText(`https://${short}`).then(() => true, () => false);
+    const ok = await copyText(`https://${short}`);
     toast(ok ? `Copied ${short}` : `Couldn't copy. The link is ${short}`);
   }
   return (

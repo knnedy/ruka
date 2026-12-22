@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { GENERATED_SLUG_ALPHABET, GENERATED_SLUG_LENGTH } from "@/lib/links/slug";
+import { copyText } from "@/lib/copy-text";
 
 export type EditableLink = {
   id: string;
@@ -195,7 +196,7 @@ export function LinkSheet({ host, link }: { host: string; link?: EditableLink })
       const short = `${host}/${result.data.slug}`;
       if (editing) toast(`Saved ${short}`);
       else {
-        const copied = await navigator.clipboard?.writeText(`https://${short}`).then(() => true, () => false);
+        const copied = await copyText(`https://${short}`);
         toast(`${short} is live`, { description: copied ? "Copied. Paste it anywhere." : undefined });
       }
       close();

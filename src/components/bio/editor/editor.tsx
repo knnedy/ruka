@@ -19,6 +19,8 @@ import { BlockInspector, InspectorShell, ProfileInspector } from "./inspector";
 import { Outline, type AddBlock } from "./outline";
 import type { PickedLink } from "./link-picker";
 import { defaultLinkLabel } from "@/lib/pages/link-label";
+import { uuid } from "@/lib/uuid";
+import { copyText } from "@/lib/copy-text";
 import { SettingsPanel } from "./settings-panel";
 
 const viewTab = "h-8 flex-1 rounded-[7px] text-[13px] font-semibold text-muted-foreground";
@@ -38,7 +40,7 @@ export type EditorProps = {
 type Status = { kind: "saved" } | { kind: "saving" } | { kind: "dirty" } | { kind: "invalid"; message: string } | { kind: "error"; message: string };
 const HISTORY = 60;
 
-const base = () => ({ id: crypto.randomUUID(), hidden: false, featured: false, sensitive: false, showFrom: null, hideAfter: null, size: "auto" as const });
+const base = () => ({ id: uuid(), hidden: false, featured: false, sensitive: false, showFrom: null, hideAfter: null, size: "auto" as const });
 
 // New Blocks start incomplete (no Link, no upload); the status bar names what's missing.
 function makeBlock(type: Block["type"], picked?: PickedLink): Block {
@@ -268,7 +270,7 @@ export function PageEditor({ page, initial, links: initialLinks, images: initial
     return { ...d, blocks };
   });
   const duplicateBlock = (id: string) => {
-    const copy = { ...structuredClone(doc.blocks.find((b) => b.id === id) as Block), id: crypto.randomUUID() };
+    const copy = { ...structuredClone(doc.blocks.find((b) => b.id === id) as Block), id: uuid() };
     update((d) => {
       const i = d.blocks.findIndex((b) => b.id === id);
       return { ...d, blocks: [...d.blocks.slice(0, i + 1), copy, ...d.blocks.slice(i + 1)] };
@@ -443,7 +445,7 @@ export function PageEditor({ page, initial, links: initialLinks, images: initial
           <div className="absolute bottom-3 left-1/2 flex h-8 -translate-x-1/2 items-center gap-2 rounded-full bg-surface pr-1 pl-3 text-[12.5px] font-semibold whitespace-nowrap shadow-[0_0_0_1px_var(--line)]">
             <span><span className="font-normal text-muted-foreground">{host}/</span>@{handle}</span>
             {published ? <span className="flex items-center gap-1 text-[12px] text-ok"><Check className="size-3" aria-hidden />Live</span> : <span className="text-[12px] text-muted-foreground">Not published</span>}
-            <button type="button" aria-label="Copy page address" onClick={() => navigator.clipboard.writeText(`https://${host}/@${handle}`).then(() => toast("Address copied"))} className="grid size-7 place-items-center rounded-full text-muted-foreground hover:bg-sunken hover:text-ink"><Copy className="size-3.5" aria-hidden /></button>
+            <button type="button" aria-label="Copy page address" onClick={() => copyText(`https://${host}/@${handle}`).then((ok) => toast(ok ? "Address copied" : "Couldn't copy the address"))} className="grid size-7 place-items-center rounded-full text-muted-foreground hover:bg-sunken hover:text-ink"><Copy className="size-3.5" aria-hidden /></button>
           </div>
         </main>
 

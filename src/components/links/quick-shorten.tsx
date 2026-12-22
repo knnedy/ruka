@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import { shortenLink } from "@/app/(app)/links/actions";
+import { copyText } from "@/lib/copy-text";
 
 /** Paste a long link, get a short one: created, copied and announced in one step. */
 export function QuickShorten({ host, size = "default", autoFocus }: { host: string; size?: "default" | "large"; autoFocus?: boolean }) {
@@ -24,7 +25,7 @@ export function QuickShorten({ host, size = "default", autoFocus }: { host: stri
         return;
       }
       const short = `${host}/${result.data.slug}`;
-      const copied = await navigator.clipboard?.writeText(`https://${short}`).then(() => true, () => false);
+      const copied = await copyText(`https://${short}`);
       toast(`${short} is live`, { description: copied ? "Copied. Paste it anywhere." : undefined });
       if (input.current) input.current.value = "";
       router.refresh();

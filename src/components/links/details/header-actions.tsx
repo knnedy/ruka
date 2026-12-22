@@ -5,14 +5,11 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { CopyIcon, PencilIcon, QrSmallIcon, ShareIcon } from "@/components/ruka/icons";
+import { copyText } from "@/lib/copy-text";
 
 async function copy(url: string) {
-  try {
-    await navigator.clipboard.writeText(url);
-    toast("Link copied");
-  } catch {
-    toast("Couldn't copy. Select the link and copy it yourself.");
-  }
+  if (await copyText(url)) toast("Link copied");
+  else toast("Couldn't copy. Select the link and copy it yourself.");
 }
 
 /** Edit, Share and Copy for the Link; pressing C anywhere outside a field copies it too. */
