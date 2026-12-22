@@ -1,8 +1,8 @@
 import "server-only";
-import { and, eq, gte, isNotNull, lt, sql } from "drizzle-orm";
+import { and, between, eq, gte, inArray, isNotNull, lt, sql } from "drizzle-orm";
 import db from "@/server/db";
-import { analyticsEvents } from "@/server/db/schema";
-import type { BlockStatRow } from "@/lib/pages/block-stats";
+import { analyticsEvents, dailyPageStats } from "@/server/db/schema";
+import type { BlockStatRow, PageDayRow } from "@/lib/pages/block-stats";
 
 const day = sql<string>`to_char(${analyticsEvents.occurredAt} at time zone 'UTC', 'YYYY-MM-DD')`;
 
@@ -23,4 +23,18 @@ export async function pageClicksByLinkDay(workspaceId: string, pageId: string, f
     ))
     .groupBy(analyticsEvents.linkId, day);
   return rows.map((r) => ({ linkId: r.linkId as string, day: r.day, clicks: r.clicks }));
+}
+
+/** Daily Page views and Clicks from the rollups, for several Pages at once. */
+export async function pageTotalsByDay(workspaceId: string, pageIds: string[], from: string, to: string): Promise<PageDayRow[]> {
+  if (!pageIds.length) return [];
+  return db
+    .select({ pageId: dailyPageStats.pageId, day: dailyPageStats.day, views: dailyPageStats.views, clicks: dailyPageStats.clicks })
+    .from(dailyPageStats)
+    .where(and(
+      eq(dailyPageStats.workspaceId, workspaceId),
+      inArray(dailyPageStats.pageId, pageIds),
+      eq(dailyPageStats.dimension, "total"),
+      between(dailyPageStats.day, from, to),
+    ));
 }

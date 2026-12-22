@@ -3,7 +3,7 @@ import { FileText, Globe, QrCode } from "lucide-react";
 import { QuickShorten } from "./quick-shorten";
 
 const STARTS = [
-  { href: "/bio", icon: FileText, title: "Build your bio page", text: "All your links on one page, 12 themes" },
+  { href: "/bio", icon: FileText, title: "Make your page", text: "All your links on one page, 12 themes" },
   { href: "/qr", icon: QrCode, title: "Make a QR code", text: "For menus, posters and packaging" },
   { href: "/domains", icon: Globe, title: "Use your own domain", text: "Like go.yourbrand.com" },
 ];

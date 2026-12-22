@@ -44,3 +44,19 @@ describe("Grid tile sizes", () => {
     expect(tileSize(block({ type: "heading", text: "Hi", size: "small" }))).toBe("wide");
   });
 });
+
+describe("Pages overview weeks", () => {
+  it("splits each Page's views and Clicks into this week and last week", async () => {
+    const { shapePageWeeks } = await import("@/lib/pages/block-stats");
+    const { days } = statWindows(new Date("2027-03-10T12:00:00Z"));
+    const weeks = shapePageWeeks([
+      { pageId: "p", day: "2027-03-10", views: 40, clicks: 12 },
+      { pageId: "p", day: "2027-03-05", views: 10, clicks: 2 },
+      { pageId: "p", day: "2027-03-01", views: 30, clicks: 9 },
+      { pageId: "other", day: "2027-03-10", views: 99, clicks: 99 },
+    ], ["p", "q"], days);
+    expect(weeks.p).toEqual({ views: 50, previousViews: 30, clicks: 14, previousClicks: 9, dailyViews: [0, 10, 0, 0, 0, 0, 40] });
+    expect(weeks.q.views).toBe(0);
+    expect(weeks.other).toBeUndefined();
+  });
+});

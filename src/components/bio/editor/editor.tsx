@@ -335,7 +335,7 @@ export function PageEditor({ page, initial, links: initialLinks, images: initial
       <header className="flex min-w-0 items-center gap-2.5 px-3">
         <Link href="/links" aria-label="Back to your workspace" title="Back to your workspace" className="rounded-md p-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"><LogoMark className="h-[19px] w-[26px]" /></Link>
         <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 font-semibold text-muted-foreground">
-          <Link href="/bio" className="shrink-0 hover:text-ink">Bio pages</Link>
+          <Link href="/bio" className="shrink-0 hover:text-ink">Pages</Link>
           <span aria-hidden>/</span>
           <span className="truncate text-ink">{page.name}</span>
         </nav>

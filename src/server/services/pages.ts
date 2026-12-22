@@ -2,12 +2,12 @@ import "server-only";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { siteHost } from "@/lib/links/site-color";
 import { normalizeSlug, slugProblem } from "@/lib/links/slug";
-import { shapeBlockStats, statWindows, type BlockStats } from "@/lib/pages/block-stats";
+import { shapeBlockStats, shapePageWeeks, statWindows, type BlockStats } from "@/lib/pages/block-stats";
 import { pageDocumentSchema, type PageDocument } from "@/lib/pages/document";
 import { checkPageContrast, effectiveTheme, pageFonts, pageThemes, type ContrastIssue } from "@/lib/pages/themes";
 import type { Actor } from "@/server/auth/session";
 import db from "@/server/db";
-import { pageClicksByLinkDay } from "@/server/data/page-stats";
+import { pageClicksByLinkDay, pageTotalsByDay } from "@/server/data/page-stats";
 import { isUniqueViolation } from "@/server/db/errors";
 import { links, pages, uploads } from "@/server/db/schema";
 import { AppError } from "@/server/errors";
@@ -49,6 +49,34 @@ export async function listPages(actor: Actor) {
     .from(pages)
     .where(eq(pages.workspaceId, actor.workspaceId))
     .orderBy(asc(pages.createdAt));
+}
+
+/** Everything the Pages overview shows: each Page's draft for a preview, status and its week. */
+export async function listPageSummaries(actor: Actor, now = new Date()) {
+  await requireRole(actor, "viewer");
+  const rows = await db.select().from(pages).where(eq(pages.workspaceId, actor.workspaceId)).orderBy(asc(pages.createdAt));
+  const w = statWindows(now);
+  const day = (d: Date) => d.toISOString().slice(0, 10);
+  const weeks = shapePageWeeks(await pageTotalsByDay(actor.workspaceId, rows.map((r) => r.id), day(w.from), w.days[w.days.length - 1]), rows.map((r) => r.id), w.days);
+  return Promise.all(rows.map(async (row) => {
+    const draft = readDocument(row.draft);
+    const published = row.published ? readDocument(row.published) : null;
+    const clicks = shapeBlockStats(await pageClicksByLinkDay(actor.workspaceId, row.id, w.from, w.to), w.days).links;
+    const [topId, top] = Object.entries(clicks).sort((a, b) => b[1].clicks - a[1].clicks)[0] ?? [];
+    const topBlock = topId ? draft.blocks.find((b) => b.type === "link" && b.linkId === topId) : undefined;
+    return {
+      id: row.id,
+      handle: row.handle,
+      name: row.name,
+      updatedAt: row.updatedAt,
+      publishedAt: row.publishedAt,
+      hasChanges: JSON.stringify(published) !== JSON.stringify(draft),
+      draft,
+      refs: await resolveRefs(actor.workspaceId, row.id, draft),
+      week: weeks[row.id],
+      topLink: top && top.clicks > 0 ? { label: topBlock?.type === "link" ? topBlock.label : "A removed link", clicks: top.clicks } : null,
+    };
+  }));
 }
 
 export async function createPage(actor: Actor, input: { handle: string; name: string; displayName?: string }) {

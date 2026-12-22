@@ -529,3 +529,11 @@ changed code, CI runs everything; no new UI tests until the app is complete.
   editor's links to `/bio` bounced straight back, trapping people in the editor). The editor logo
   now goes to the workspace (`/links`) and "Bio pages" to the overview, on phones too. The overview
   page itself still has its old plain design.
+- [x] Pages overview redesign; "Bio page" renamed "Pages" in the sidebar, tab bar, editor breadcrumb
+  and first-link card (URL stays `/bio`). `/bio`: a card per Page with a live mini preview of the
+  draft (inert `BioPage` scaled down), Live / Draft / unpublished-changes status, address with copy,
+  views and Clicks over 7 days with change and a views sparkline (`daily_page_stats` rollups via
+  `pageTotalsByDay`, shaped by `shapePageWeeks`, unit-tested), the most-clicked Link this week, Edit
+  and View, and when it was edited; "New page" opens a dialog (header button and dashed card). No
+  Page yet: a hero with the address form and a sample page using the person's name. Quota copy
+  ("1 of 3 pages") removed. Checked on the built app: light, dark, phone, dialog, empty state.

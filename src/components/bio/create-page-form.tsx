@@ -13,7 +13,7 @@ export function CreatePageForm({ host, suggestion }: { host: string; suggestion:
   const [pending, start] = useTransition();
   return (
     <form
-      className="flex flex-col gap-2"
+      className="flex min-w-0 flex-col gap-2"
       onSubmit={(e) => {
         e.preventDefault();
         setError(null);
@@ -26,7 +26,7 @@ export function CreatePageForm({ host, suggestion }: { host: string; suggestion:
     >
       <label htmlFor="page-handle" className="text-[13.5px] font-semibold">Your page address</label>
       <div className="flex gap-2">
-        <div className="flex h-10 flex-1 items-center rounded-md border border-input bg-surface pl-3 focus-within:border-ring focus-within:ring-3 focus-within:ring-sunken">
+        <div className="flex h-10 min-w-0 flex-1 items-center rounded-md border border-input bg-surface pl-3 focus-within:border-ring focus-within:ring-3 focus-within:ring-sunken">
           <span className="text-muted-foreground">{host}/@</span>
           <input id="page-handle" value={handle} onChange={(e) => setHandle(e.target.value)} autoComplete="off" spellCheck={false} aria-invalid={error ? true : undefined} aria-describedby="page-handle-error" className="h-full min-w-0 flex-1 bg-transparent pl-px font-semibold outline-none" />
         </div>

@@ -45,3 +45,26 @@ export function compactCount(n: number) {
   if (n < 10_000) return `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k`;
   return `${Math.round(n / 1000)}k`;
 }
+
+export type PageDayRow = { pageId: string; day: string; views: number; clicks: number };
+export type PageWeek = { views: number; previousViews: number; clicks: number; previousClicks: number; dailyViews: number[] };
+
+/** This week's and last week's views and Clicks per Page, with daily views for a sparkline. */
+export function shapePageWeeks(rows: PageDayRow[], pageIds: string[], days: string[]): Record<string, PageWeek> {
+  const index = new Map(days.map((d, i) => [d, i]));
+  const out: Record<string, PageWeek> = Object.fromEntries(pageIds.map((id) => [id, { views: 0, previousViews: 0, clicks: 0, previousClicks: 0, dailyViews: days.map(() => 0) }]));
+  for (const row of rows) {
+    const week = out[row.pageId];
+    if (!week) continue;
+    const i = index.get(row.day);
+    if (i !== undefined) {
+      week.views += row.views;
+      week.clicks += row.clicks;
+      week.dailyViews[i] += row.views;
+    } else if (row.day < days[0]) {
+      week.previousViews += row.views;
+      week.previousClicks += row.clicks;
+    }
+  }
+  return out;
+}

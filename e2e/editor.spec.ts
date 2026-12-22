@@ -15,7 +15,7 @@ test("a user builds a Page, picks a theme, publishes it, and visitors see it", a
   await page.waitForURL(/\/links$/);
 
   await page.goto("/bio");
-  await expect(page.getByRole("heading", { name: "Make your bio page" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "One page for everything you share" })).toBeVisible();
   await page.getByLabel("Your page address").fill(handle);
   await page.getByRole("button", { name: "Create page" }).click();
   await page.waitForURL(/\/bio\/[0-9a-f-]{36}$/);

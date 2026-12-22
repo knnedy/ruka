@@ -1,58 +1,181 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, PenLine, TrendingUp } from "lucide-react";
 import { PageBody, PageHeader } from "@/components/app/app-shell";
+import { BioPage, type BioRefs } from "@/components/bio/bio-page";
 import { CreatePageForm } from "@/components/bio/create-page-form";
+import { CopyAddress, NewPageDialog } from "@/components/bio/pages-overview";
 import { buttonVariants } from "@/components/ui/button";
+import { cn } from "cn";
 import { env } from "@/lib/env";
+import { compactCount, percentChange, type PageWeek } from "@/lib/pages/block-stats";
+import { pageDocumentSchema, type PageDocument } from "@/lib/pages/document";
+import { pageFontVariables } from "@/lib/pages/fonts";
 import { requireMember } from "@/server/auth/session";
 import { LIMITS } from "@/server/services/limits";
-import { listPages } from "@/server/services/pages";
+import { listPageSummaries } from "@/server/services/pages";
 
-export const metadata: Metadata = { title: "Bio page · Ruka" };
+export const metadata: Metadata = { title: "Pages · Ruka" };
 
-export default async function BioPagesPage() {
+const PHONE = { width: 390, height: 760, bezel: 9 };
+
+/** A Page drawn small and inert, the way it looks on a phone right now. */
+function MiniPhone({ doc, refs, scale }: { doc: PageDocument; refs: BioRefs; scale: number }) {
+  const w = PHONE.width + PHONE.bezel * 2;
+  const h = PHONE.height + PHONE.bezel * 2;
+  return (
+    <div className="relative shrink-0" style={{ width: w * scale, height: h * scale }} aria-hidden>
+      <div className="absolute top-0 left-0 origin-top-left rounded-[54px] bg-[#0e0e10] shadow-[0_24px_48px_-24px_rgb(0_0_0/0.5)]" style={{ width: w, height: h, padding: PHONE.bezel, transform: `scale(${scale})` }}>
+        <div className="pointer-events-none h-full overflow-hidden rounded-[45px]" inert>
+          <BioPage doc={doc} refs={refs} preview />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Server-rendered only, so reading the clock here can't cause a hydration mismatch.
+function ago(date: Date) {
+  const mins = Math.round((Date.now() - date.getTime()) / 60_000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins} min ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours} h ago`;
+  const days = Math.round(hours / 24);
+  if (days < 30) return `${days} ${days === 1 ? "day" : "days"} ago`;
+  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
+function Metric({ label, value, previous }: { label: string; value: number; previous: number }) {
+  const change = percentChange(value, previous);
+  return (
+    <div>
+      <dt className="text-[12px] text-muted-foreground">{label}</dt>
+      <dd className="flex items-baseline gap-1.5">
+        <b className="text-[19px] font-bold tracking-[-0.02em]">{compactCount(value)}</b>
+        {change !== null && <small className={cn("text-[12px] font-semibold", change >= 0 ? "text-ok" : "text-danger")}>{change >= 0 ? "+" : ""}{change}%</small>}
+      </dd>
+    </div>
+  );
+}
+
+function Spark({ week }: { week: PageWeek }) {
+  if (week.views === 0) return null;
+  const max = Math.max(1, ...week.dailyViews);
+  return (
+    <div className="ml-auto flex h-8 items-end gap-[3px]" aria-hidden>
+      {week.dailyViews.map((n, i) => (
+        <i key={i} className={cn("block w-[7px] rounded-t-[2px] rounded-b-[1px]", i === week.dailyViews.length - 1 ? "bg-brand" : "bg-line-2")} style={{ height: `${Math.max(10, (n / max) * 100)}%` }} />
+      ))}
+    </div>
+  );
+}
+
+function Status({ published, hasChanges }: { published: boolean; hasChanges: boolean }) {
+  const [text, dot] = !published ? ["Draft", "bg-muted-foreground"] : hasChanges ? ["Live · changes not published", "bg-warn"] : ["Live", "bg-ok"];
+  return (
+    <span className="inline-flex items-center gap-1.5 text-[12.5px] text-muted-foreground">
+      <span className={cn("size-[7px] rounded-full", dot)} aria-hidden />
+      {text}
+    </span>
+  );
+}
+
+// A sample for the empty state; the Link buttons use made-up targets and never link anywhere.
+function sampleDocument(name: string): { doc: PageDocument; refs: BioRefs } {
+  const id = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
+  const doc = pageDocumentSchema.parse({
+    profile: { displayName: name || "Your name", bio: "Everything I make and share, in one place." },
+    layout: "list",
+    theme: { baseThemeId: "dune" },
+    seo: {},
+    blocks: [
+      { id: id(1), type: "social", items: [{ platform: "instagram", url: "#" }, { platform: "tiktok", url: "#" }, { platform: "email", url: "#" }] },
+      { id: id(2), type: "link", linkId: id(7), label: "Latest video" },
+      { id: id(3), type: "link", linkId: id(8), label: "Shop my picks" },
+      { id: id(4), type: "link", linkId: id(9), label: "Book a call" },
+    ],
+  });
+  const ref = (host: string) => ({ href: "#", active: true, host, icon: null });
+  return { doc, refs: { links: { [id(7)]: ref("youtube.com"), [id(8)]: ref("shop.example"), [id(9)]: ref("cal.com") }, images: {} } };
+}
+
+export default async function PagesPage() {
   const { actor, user } = await requireMember();
-  const pages = await listPages(actor);
+  const pages = await listPageSummaries(actor);
   const host = env.NEXT_PUBLIC_SHORT_DOMAIN;
-  const suggestion = user.name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "").slice(0, 20);
+  const canAdd = pages.length < LIMITS.pagesPerWorkspace;
 
   if (pages.length === 0) {
+    const suggestion = user.name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "").slice(0, 20);
+    const sample = sampleDocument(user.name);
     return (
-      <div className="mx-auto max-w-[560px] px-4 py-[8vh]">
-        <h1 className="text-[32px] font-bold tracking-[-0.035em]">Make your bio page</h1>
-        <p className="mt-2 mb-6 text-base text-ink-2">One page for all your links, at your own address. Pick one of 12 themes, then make it yours.</p>
-        <CreatePageForm host={host} suggestion={suggestion} />
+      <div className={pageFontVariables}>
+        <PageHeader title="Pages" />
+        <PageBody>
+          <section className="grid items-center gap-10 overflow-hidden rounded-[18px] bg-surface p-6 shadow-[0_0_0_1px_var(--line)] md:grid-cols-[minmax(0,1fr)_auto] md:p-10">
+            <div className="max-w-[480px]">
+              <h2 className="text-[28px] leading-tight font-bold tracking-[-0.03em]">One page for everything you share</h2>
+              <p className="mt-2 mb-6 text-[15px] text-ink-2">Put your links, socials and latest work at one address you can drop in any bio. Every click shows up in your stats.</p>
+              <CreatePageForm host={host} suggestion={suggestion} />
+            </div>
+            <div className="hidden justify-center rounded-[14px] p-6 md:flex" style={{ background: "radial-gradient(var(--line-2) 1px, transparent 1.2px) 0 0 / 14px 14px, var(--bg)" }}>
+              <MiniPhone doc={sample.doc} refs={sample.refs} scale={0.48} />
+            </div>
+          </section>
+        </PageBody>
       </div>
     );
   }
 
   return (
-    <>
-      <PageHeader title="Bio pages" recap={`${pages.length} of ${LIMITS.pagesPerWorkspace} pages in this workspace.`} />
+    <div className={pageFontVariables}>
+      <PageHeader title="Pages" recap="Each page lives at its own address and shows the links you choose." actions={canAdd ? <NewPageDialog host={host} variant="button" /> : undefined} />
       <PageBody>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {pages.map((p) => (
-          <li key={p.id} className="flex flex-col gap-3 rounded-xl border bg-surface p-4">
-            <div>
-              <b className="block text-[15px] font-semibold">{p.name}</b>
-              <span className="text-sm text-muted-foreground">{host}/@{p.handle}</span>
-            </div>
-            <p className="text-[13px] text-muted-foreground">{p.publishedAt ? `Published ${p.publishedAt.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : "Not published yet"}</p>
-            <div className="mt-auto flex gap-2">
-              <Link href={`/bio/${p.id}`} className={buttonVariants({ size: "sm" })}>Edit</Link>
-              {p.publishedAt && <a href={`/@${p.handle}`} target="_blank" className={buttonVariants({ size: "sm", variant: "outline" })}><ExternalLink />View</a>}
-            </div>
-          </li>
-        ))}
-      </ul>
-      {pages.length < LIMITS.pagesPerWorkspace && (
-        <div className="mt-8 max-w-[560px]">
-          <h2 className="mb-3 text-[15.5px] font-bold">New page</h2>
-          <CreatePageForm host={host} suggestion="" />
-        </div>
-      )}
+        <ul className="grid gap-4 xl:grid-cols-2">
+          {pages.map((p) => {
+            const url = `${host}/@${p.handle}`;
+            const published = p.publishedAt !== null;
+            return (
+              <li key={p.id} className="group flex overflow-hidden rounded-[14px] bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.04),0_0_0_1px_var(--line)]">
+                <Link href={`/bio/${p.id}`} aria-label={`Edit ${p.name}`} className="relative hidden w-[200px] shrink-0 items-center justify-center border-r border-line py-5 sm:flex focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset" style={{ background: "radial-gradient(var(--line-2) 1px, transparent 1.2px) 0 0 / 14px 14px, var(--bg)" }}>
+                  <div className="transition-transform duration-200 ease-out group-hover:-translate-y-1 motion-reduce:transform-none">
+                    <MiniPhone doc={p.draft} refs={p.refs} scale={0.36} />
+                  </div>
+                </Link>
+                <div className="flex min-w-0 flex-1 flex-col gap-3 p-4 sm:p-5">
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <div className="flex items-center gap-2">
+                      <h2 className="min-w-0 truncate text-[16px] font-semibold"><Link href={`/bio/${p.id}`} className="hover:underline hover:underline-offset-2">{p.name}</Link></h2>
+                    </div>
+                    <Status published={published} hasChanges={p.hasChanges} />
+                  </div>
+                  <div className="flex h-9 items-center gap-1 rounded-[9px] bg-sunken pr-1 pl-3 text-[13.5px]">
+                    <span className="min-w-0 flex-1 truncate"><span className="text-muted-foreground">{host}/</span><b className="font-semibold">@{p.handle}</b></span>
+                    <CopyAddress url={`https://${url}`} label={`${p.name}'s address`} />
+                  </div>
+                  <dl className="flex items-end gap-6">
+                    <Metric label="Views · 7 days" value={p.week.views} previous={p.week.previousViews} />
+                    <Metric label="Clicks · 7 days" value={p.week.clicks} previous={p.week.previousClicks} />
+                    <Spark week={p.week} />
+                  </dl>
+                  <p className="flex min-w-0 items-center gap-2 text-[13px] text-muted-foreground">
+                    {p.topLink ? (
+                      <><TrendingUp className="size-4 shrink-0 text-brand" aria-hidden /><span className="shrink-0">Most clicked:</span><b className="min-w-0 truncate font-semibold text-ink">{p.topLink.label}</b><span className="shrink-0">{compactCount(p.topLink.clicks)} clicks</span></>
+                    ) : published ? "No clicks this week yet. Share the address to get some." : "Publish it to put it live at its address."}
+                  </p>
+                  <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-line pt-3">
+                    <Link href={`/bio/${p.id}`} className={buttonVariants({ size: "sm" })}><PenLine />Edit page</Link>
+                    {published && <a href={`/@${p.handle}`} target="_blank" rel="noopener" className={buttonVariants({ size: "sm", variant: "outline" })}><ExternalLink />View</a>}
+                    <span className="ml-auto text-[12px] text-muted-foreground">Edited {ago(p.updatedAt)}</span>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+          {canAdd && <li><NewPageDialog host={host} variant="card" /></li>}
+        </ul>
       </PageBody>
-    </>
+    </div>
   );
 }
