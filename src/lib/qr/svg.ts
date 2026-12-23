@@ -35,7 +35,8 @@ export function qrSvg(text: string, style: QrStyle, { image = null, framed = tru
       : `<rect x="${qr.logo.x + 0.25}" y="${qr.logo.y + 0.25}" width="${s + 0.5}" height="${s + 0.5}" rx="${s * 0.28}" fill="#fff"/><image href="${escapeXml(image)}" x="${qr.logo.x + 0.75}" y="${qr.logo.y + 0.75}" width="${s - 0.5}" height="${s - 0.5}" preserveAspectRatio="xMidYMid meet"/>`;
   }
   const text_ = caption
-    ? `<text x="${w / 2}" y="${pad + box + capH * 0.62}" text-anchor="middle" font-family="'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif" font-weight="700" font-size="${(capH * 0.62).toFixed(2)}" fill="${fg}">${escapeXml(caption)}</text>`
+    // Its own clipped strip, so a missing font or a long caption can never cover the code.
+    ? `<svg x="0" y="${pad + box}" width="${w}" height="${capH}" overflow="hidden"><text x="${w / 2}" y="${capH * 0.62}" text-anchor="middle" font-family="'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif" font-weight="700" font-size="${(capH * 0.62).toFixed(2)}" fill="${fg}">${escapeXml(caption)}</text></svg>`
     : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${escapeXml(label ?? `QR code for ${text}`)}" shape-rendering="${style.dots === "square" ? "crispEdges" : "geometricPrecision"}">`
     + `<rect width="${w}" height="${h}" rx="${framed ? 2.2 : 0}" fill="${bg}"/>`
