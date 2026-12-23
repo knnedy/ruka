@@ -635,6 +635,10 @@ changed code, CI runs everything; no new UI tests until the app is complete.
   (preview, import, report; downloads), Export CSV in the Stats and Link details toolbars, an
   import line on the first-run screen (which also said 12 themes; now 24). Tests: 336 unit; e2e:
   import journey with an axe check (39).
+  Fixed after: the content `<main>` wasn't positioned, so the sr-only file input placed itself
+  against the window and Settings scrolled the whole page (sidebar too); `main` is now `relative`,
+  and `e2e/shell.spec.ts` checks no app page scrolls the window on desktop (40). The Settings icon
+  was a sun (circle and rays); now a cog.
 - [x] 7.10 Settings and Domains (2026-12-23), from the two mockups. **Migration regenerated**
   (single file): `domains` gains `verification_token`, `last_checked_at`, `removed_at`,
   `is_default` (one per Workspace, partial unique index), `root_mode` (page/link/none),

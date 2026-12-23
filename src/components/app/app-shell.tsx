@@ -30,7 +30,8 @@ export function AppShell({ user, workspace, linkCount, tags, children }: { user:
           <Link href="/links"><Logo className="text-xl" /></Link>
           <div className="ml-auto flex items-center gap-1"><MobileSearch /><AccountMenu name={user.name} detail={user.email} image={user.image} compact /></div>
         </header>
-        <main className="min-h-0 flex-1 overflow-y-auto bg-surface pb-24 md:rounded-[14px] md:pb-0 md:shadow-[0_0_0_1px_var(--line),0_1px_2px_rgb(0_0_0/0.04)]">{children}</main>
+        {/* relative: absolutely placed children (sr-only inputs) stay inside the scroller, so the window never scrolls. */}
+        <main className="relative min-h-0 flex-1 overflow-y-auto bg-surface pb-24 md:rounded-[14px] md:pb-0 md:shadow-[0_0_0_1px_var(--line),0_1px_2px_rgb(0_0_0/0.04)]">{children}</main>
       </div>
       <TabBar />
       <JumpMenu />
