@@ -639,6 +639,15 @@ changed code, CI runs everything; no new UI tests until the app is complete.
   against the window and Settings scrolled the whole page (sidebar too); `main` is now `relative`,
   and `e2e/shell.spec.ts` checks no app page scrolls the window on desktop (40). The Settings icon
   was a sun (circle and rays); now a cog.
+
+## Logo files (2026-12-23)
+
+- [x] `scripts/make-icons.mts` renders every icon from the logo mark: `app/favicon.ico` (16/32/48,
+  PNG entries), `app/icon.svg` (bare mark, `#FF6A45` on dark tabs), `app/apple-icon.png` (180, white
+  mark on the brand tile), `public/icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (mark
+  inside the 80% safe circle); `app/manifest.ts` (start `/links`). Removed Linksy's favicon and the
+  create-next-app SVGs (`file`, `globe`, `next`, `vercel`, `window`); `analytics.png` goes with the
+  old landing page. e2e: the head links and manifest icons are served (41).
 - [x] 7.10 Settings and Domains (2026-12-23), from the two mockups. **Migration regenerated**
   (single file): `domains` gains `verification_token`, `last_checked_at`, `removed_at`,
   `is_default` (one per Workspace, partial unique index), `root_mode` (page/link/none),

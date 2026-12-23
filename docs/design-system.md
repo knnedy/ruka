@@ -20,7 +20,7 @@ A dot (where the click starts), a curve, and an arrowhead (where it lands).
 
 | Where | How |
 | --- | --- |
-| Logo | White arc on a `brand` tile, next to the lowercase wordmark `ruka` |
+| Logo | The jump (dot, arc, arrowhead) in `brand` with no tile, next to the lowercase wordmark `ruka`; no tile so it never reads as a link's site icon. App icons: the bare mark for browser tabs (brighter in dark mode), a white mark on a `brand` tile for home screens. All rendered by `scripts/make-icons.mts` |
 | Link rows | Small arc between short link and destination, read as "goes to". `line-2` at rest, `brand` on the hovered or selected row |
 | New link | Dotted arc from the destination field down to the short link field |
 | Link details, visitor pages | Short link, arc, destination |
