@@ -16,6 +16,7 @@ test("Stats adds up the workspace's clicks and opens a top link's details", asyn
 
   await page.goto("/links");
   await page.getByRole("row").filter({ hasText: "example.com/stats" }).getByRole("link").first().click();
+  await expect(page).toHaveURL(/\/links\/[0-9a-f-]{36}$/);
   const slug = (await page.getByRole("heading", { level: 1 }).innerText()).split("/")[1].split(/\s/)[0];
   // A visitor without the owner's session counts; the Click is written after the redirect.
   await request.get(`/${slug}?qr=1`, { maxRedirects: 0 });

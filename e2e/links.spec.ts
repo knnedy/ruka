@@ -41,7 +41,7 @@ test("the New link dialog creates a link with options, and edits it", async ({ p
   await page.getByLabel("Preview title").fill("Tickets are up");
   await page.getByRole("button", { name: "Create link" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
-  await expect(page.getByText("nye", { exact: true })).toBeVisible();
+  await expect(page.getByRole("table").getByText("nye", { exact: true })).toBeVisible();
 
   // Chat apps get the custom card; browsers are redirected.
   const bot = await request.get(`/${slug}`, { headers: { "user-agent": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)" }, maxRedirects: 0 });

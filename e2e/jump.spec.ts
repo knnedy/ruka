@@ -20,7 +20,7 @@ test("jump to a link, copy it, and go anywhere from the jump menu", async ({ pag
 
   await page.keyboard.press("ControlOrMeta+k");
   await page.keyboard.type("settings");
-  await expect(page.getByRole("option", { name: "Settings" })).toHaveAttribute("data-selected", "true");
+  await expect(page.getByRole("option", { name: "Settings", exact: true })).toHaveAttribute("data-selected", "true");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/settings$/);
 
