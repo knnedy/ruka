@@ -48,7 +48,9 @@ describe("QR code style", () => {
     for (const dots of ["round", "dot", "square"] as const) {
       const svg = Buffer.from(qrSvg(text, { ...DEFAULT_QR_STYLE, dots, foreground: "#1F3D2B", background: "#FBF6EC", caption: "Scan for the menu" }));
       for (const width of [2048, 240]) {
-        const { data, info } = await sharp(svg, { density: 300 }).resize({ width }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+        // Drawn at the target size, as the browser does for downloads; enlarging a small raster only tests the blur.
+        const viewWidth = Number(svg.toString().match(/viewBox="0 0 ([\d.]+)/)?.[1]);
+        const { data, info } = await sharp(svg, { density: (72 * width) / viewWidth }).resize({ width }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
         expect(jsQR(new Uint8ClampedArray(data), info.width, info.height)?.data, `${dots} at ${width}px`).toBe(text);
       }
     }
