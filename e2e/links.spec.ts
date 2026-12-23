@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 test("a new user shortens a link from the empty state and finds it in the list", async ({ page }) => {
@@ -86,4 +87,48 @@ test("Link details shows a visit, filters by source and pauses the link", async 
 
   await page.getByRole("button", { name: "Pause" }).click();
   await expect(page.getByText("Paused", { exact: true })).toBeVisible();
+});
+
+test("select several links, tag and pause them together, then delete them", async ({ page }) => {
+  await page.goto("/sign-up");
+  await page.getByLabel("Name").fill("Wambui Kariuki");
+  await page.getByLabel("Email").fill(`bulk-${Date.now()}@ruka.test`);
+  await page.getByLabel("Password", { exact: true }).fill("strong pass phrase 1");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByLabel("Paste a long link to shorten it").fill("https://example.com/one");
+  await page.getByRole("button", { name: "Shorten" }).click();
+  const row = (text: string) => page.getByRole("row").filter({ hasText: text });
+  await expect(row("example.com/one")).toBeVisible();
+  for (const path of ["two", "three"]) {
+    await page.goto("/links?new=1");
+    await page.getByLabel("Where should it go?").fill(`https://example.com/${path}`);
+    await page.getByRole("button", { name: "Create link" }).click();
+    await expect(row(`example.com/${path}`)).toBeVisible();
+  }
+
+  await row("example.com/one").getByRole("checkbox").check();
+  await row("example.com/two").getByRole("checkbox").check();
+  const bar = page.getByRole("toolbar", { name: "Selected links" });
+  await expect(bar).toContainText("2 selected");
+
+  await bar.getByRole("button", { name: "Tags" }).click();
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+  await page.getByLabel("Find or add a tag").fill("launch");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Added “launch” to 2 links")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(row("example.com/one").getByText("launch")).toBeVisible();
+  await expect(row("example.com/three").getByText("launch")).toHaveCount(0);
+
+  await bar.getByRole("button", { name: "Pause" }).click();
+  await expect(page.getByText("Paused 2 links")).toBeVisible();
+  await expect(row("example.com/two").getByText("Paused", { exact: true })).toBeVisible();
+
+  await bar.getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("button", { name: "Delete 2 links" }).click();
+  await expect(page.getByText("Deleted 2 links")).toBeVisible();
+  await expect(row("example.com/one")).toHaveCount(0);
+  await expect(row("example.com/three")).toBeVisible();
+  await expect(page.locator('[role=toolbar][aria-label="Selected links"]')).toHaveAttribute("inert", "");
 });

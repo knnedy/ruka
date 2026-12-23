@@ -9,6 +9,7 @@ import { z } from "zod";
 import { action } from "@/server/action";
 import { requireMember } from "@/server/auth/session";
 import { checkDestination } from "@/server/services/link-preview";
+import { BULK_MAX, bulkDeleteLinks, bulkUpdateLinks } from "@/server/services/bulk-links";
 import { checkSlug, createLink, deleteLink, setLinkStatus, updateLink } from "@/server/services/links";
 
 // Fetch the site's icon after responding, so it's usually cached before the list asks for it.
@@ -80,4 +81,28 @@ export const deleteLinkAction = action(z.object({ id: z.uuid() }), async ({ id }
   await deleteLink(actor, id);
   revalidatePath("/links");
   return { id };
+});
+
+const bulkIds = z.array(z.uuid()).min(1).max(BULK_MAX);
+
+export const bulkUpdateLinksAction = action(
+  z.object({
+    ids: bulkIds,
+    status: z.enum(["active", "paused"]).optional(),
+    addTags: z.array(z.string().max(64)).max(10).optional(),
+    removeTagIds: z.array(z.uuid()).max(50).optional(),
+  }),
+  async ({ ids, ...change }) => {
+    const { actor } = await requireMember();
+    const result = await bulkUpdateLinks(actor, ids, change);
+    revalidatePath("/links");
+    return result;
+  },
+);
+
+export const bulkDeleteLinksAction = action(z.object({ ids: bulkIds }), async ({ ids }) => {
+  const { actor } = await requireMember();
+  const result = await bulkDeleteLinks(actor, ids);
+  revalidatePath("/links");
+  return result;
 });

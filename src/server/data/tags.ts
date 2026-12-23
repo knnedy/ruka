@@ -17,6 +17,36 @@ export function normalizeTagNames(names: string[]) {
   return [...seen.values()].slice(0, TAGS_PER_LINK);
 }
 
+async function upsertTagIds(tx: Tx, workspaceId: string, names: string[]) {
+  await tx.insert(tags).values(names.map((name) => ({ workspaceId, name }))).onConflictDoNothing();
+  const rows = await tx
+    .select({ id: tags.id, name: tags.name })
+    .from(tags)
+    .where(and(eq(tags.workspaceId, workspaceId), inArray(sql`lower(${tags.name})`, names.map((n) => n.toLowerCase()))));
+  // Keep the caller's order, so a Link near the cap gets the first tags asked for.
+  return names.map((n) => rows.find((r) => r.name.toLowerCase() === n.toLowerCase())!.id);
+}
+
+/** Adds tags to several Links, keeping what they have and stopping at ten per Link. */
+export async function addTagsToLinks(tx: Tx, workspaceId: string, linkIds: string[], names: string[]) {
+  const wanted = normalizeTagNames(names);
+  if (wanted.length === 0 || linkIds.length === 0) return;
+  const tagIds = await upsertTagIds(tx, workspaceId, wanted);
+  const existing = await tx.select({ linkId: linkTags.linkId, tagId: linkTags.tagId }).from(linkTags).where(inArray(linkTags.linkId, linkIds));
+  const rows: { linkId: string; tagId: string }[] = [];
+  for (const linkId of linkIds) {
+    const has = new Set(existing.filter((e) => e.linkId === linkId).map((e) => e.tagId));
+    const room = TAGS_PER_LINK - has.size;
+    rows.push(...tagIds.filter((t) => !has.has(t)).slice(0, Math.max(0, room)).map((tagId) => ({ linkId, tagId })));
+  }
+  if (rows.length) await tx.insert(linkTags).values(rows).onConflictDoNothing();
+}
+
+export async function removeTagsFromLinks(tx: Tx, linkIds: string[], tagIds: string[]) {
+  if (linkIds.length === 0 || tagIds.length === 0) return;
+  await tx.delete(linkTags).where(and(inArray(linkTags.linkId, linkIds), inArray(linkTags.tagId, tagIds)));
+}
+
 /** Replaces a Link's tags, creating any the Workspace doesn't have yet. */
 export async function setLinkTags(tx: Tx, workspaceId: string, linkId: string, names: string[]) {
   const wanted = normalizeTagNames(names);

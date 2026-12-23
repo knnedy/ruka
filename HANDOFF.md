@@ -581,6 +581,16 @@ changed code, CI runs everything; no new UI tests until the app is complete.
   `getRandomValues` (unit-tested); `lib/copy-text.ts` falls back to a hidden-textarea copy and is
   used by every Copy button. Checked on the built app with both APIs removed: Link added, address
   copied, no page errors.
+- [x] 7.6 Tags and bulk actions (2026-12-23). `services/bulk-links.ts`: `bulkUpdateLinks` (pause or
+  resume, add tags by name, remove tags by id; ≤100 ids, others' Links skipped and not counted, the
+  10-tag cap kept) and `bulkDeleteLinks` (every Slug retired in one transaction, locks in a fixed
+  order). Data: `findWorkspaceLinks`, `setLinksStatus`, `addTagsToLinks`, `removeTagsFromLinks`.
+  Actions `bulkUpdateLinksAction`/`bulkDeleteLinksAction`. UI: the site icon becomes a checkbox on
+  hover/focus (tap on phones); header checkbox selects the page; while selecting, tapping a row
+  toggles it and Esc clears. `BulkBar` floats above the list (above the tab bar on phones): Tags
+  menu with all/some/none per tag and "Add …", Pause/Resume, Delete with a confirmation naming what
+  is lost. Fixed on the way: toast descriptions were #3f3f3f on ink (1.69:1); now 75% of the toast
+  text. Tests: 9 new (316); e2e: bulk journey with an axe check while the bar is open (38).
 - [x] 7.7 workspace Stats (`/stats`): recap sentence; Clicks, People, QR scans and Link in bio views
   with change; one chart whose Clicks bars stack shared directly / link in bio / QR (`chart-mid`
   token added); Top links with change, trend and surface mix, each opening Link details; Sources,

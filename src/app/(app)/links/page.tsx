@@ -42,7 +42,7 @@ function toRow(l: Row): LinkTableRow {
     : l.expired && l.expiresAt ? { label: `Expired ${date(l.expiresAt)}`, tone: "muted", inactive: true }
     : l.expiresAt ? { label: `Ends ${date(l.expiresAt)}`, tone: "muted", inactive: false }
     : null;
-  return { id: l.id, host: l.host, slug: l.slug, destHost, destPath, tags: l.tags, clicks: l.clicks, weekClicks: l.weekClicks, created: date(l.createdAt), state, hasPassword: l.hasPassword };
+  return { id: l.id, host: l.host, slug: l.slug, destHost, destPath, tags: l.tags, clicks: l.clicks, weekClicks: l.weekClicks, created: date(l.createdAt), state, hasPassword: l.hasPassword, paused: l.status === "paused" };
 }
 
 export default async function LinksPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -115,7 +115,7 @@ export default async function LinksPage({ searchParams }: { searchParams: Promis
         <Suspense><LinksToolbar counts={list.counts} tags={tags} /></Suspense>
       </div>
       {list.links.length > 0 ? (
-        <LinksTable rows={list.links.map(toRow)} />
+        <LinksTable rows={list.links.map(toRow)} tags={tags} />
       ) : (
         <div className="m-6 rounded-xl border border-dashed p-10 text-center">
           <p className="font-semibold">{query.q ? `No links match “${query.q}”` : "No links here"}</p>

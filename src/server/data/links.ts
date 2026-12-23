@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { links, retiredSlugs } from "@/server/db/schema";
 import type { Db, Tx } from "./workspaces";
 
@@ -47,4 +47,17 @@ export async function updateLinkRow(tx: Tx, id: string, values: Partial<NewLink>
 export async function retireAndDeleteLink(tx: Tx, link: { id: string; domainId: string; slug: string }) {
   await tx.insert(retiredSlugs).values({ domainId: link.domainId, slug: link.slug }).onConflictDoNothing();
   await tx.delete(links).where(eq(links.id, link.id));
+}
+
+/** The subset of ids that belong to the Workspace, with what deleting them needs. */
+export async function findWorkspaceLinks(client: Db | Tx, workspaceId: string, ids: string[]) {
+  if (ids.length === 0) return [];
+  return client
+    .select({ id: links.id, domainId: links.domainId, slug: links.slug })
+    .from(links)
+    .where(and(eq(links.workspaceId, workspaceId), inArray(links.id, ids)));
+}
+
+export async function setLinksStatus(tx: Tx, ids: string[], status: "active" | "paused") {
+  await tx.update(links).set({ status }).where(inArray(links.id, ids));
 }

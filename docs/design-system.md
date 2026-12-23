@@ -102,6 +102,7 @@ sentences (it spaces out punctuation in this font).
 | Recap line | One sentence under the page title, key facts in `ink` 650 |
 | Segmented control | Filters (All, Active, Paused, Expired) with counts |
 | Toast | Ink background, white text, one action: "ruka.to/winter is live. Copied" |
+| Bulk bar | Floats at the bottom while Links are selected; ink like a toast: count, Select all, Tags (each tag shows all, some or none of the selection), Pause or Resume, Delete. The site-icon tile turns into a checkbox on hover, focus or tap |
 | QR code | Rounded modules, rounded finder eyes, Ruka tile in the centre (error correction H) |
 | App shell | Sidebar (232px) on desktop; under 760px a bottom tab bar: Links, Bio page, New, Stats, Settings |
 
