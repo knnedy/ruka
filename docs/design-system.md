@@ -26,7 +26,7 @@ A dot (where the click starts), a curve, and an arrowhead (where it lands).
 | Link details, visitor pages | Short link, arc, destination |
 | Stats | Source-to-link chart drawn as arcs; the selected link's arcs in `brand` |
 | Empty and 404 | One large dotted arc as the illustration (404: the arc lands on nothing) |
-| Home page | Hero: the short link pill, one arc drawn on load (0.9 s, skipped with reduced motion) to the destination card. Section points use the small row arc; the closing call to action uses the dotted arc |
+| Home page | Hero: the short link pill, one arc drawn on load (0.9 s) to the destination page; clicks then travel along it as dots and are counted. All still with reduced motion. Section points use the small row arc; the closing call to action uses the dotted arc |
 
 Rules: never more than one arc per component; the arc always points from short link to
 destination (left to right, or top to bottom); never use it as a loading spinner or bullet.

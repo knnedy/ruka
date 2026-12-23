@@ -52,7 +52,7 @@ export function LinksSection() {
             <span className="min-w-0 flex-1">
               <span className="flex items-center gap-2">
                 <b className="truncate text-[14.5px] font-semibold tracking-[-0.01em]"><span className="font-medium text-muted-foreground">ruka.to/</span>{l.slug}</b>
-                {l.state && <span className="inline-flex h-5 shrink-0 items-center rounded-md bg-sunken px-1.5 text-[11.5px] font-semibold text-ink-2">{l.state}</span>}
+                {l.state && <span className="max-sm:hidden inline-flex h-5 shrink-0 items-center rounded-md bg-sunken px-1.5 text-[11.5px] font-semibold text-ink-2">{l.state}</span>}
               </span>
               <span className="flex min-w-0 items-center gap-2 text-[13px] text-muted-foreground">
                 <Arc className="h-[10px] w-5 text-line-2 max-sm:hidden" />
@@ -117,10 +117,10 @@ export function QrSection() {
         </Heading>
         <Points items={["Round, dot or square, in your colours", "A caption under the code, like “Scan for the menu”", "PNG sharp enough for an A4 poster, or SVG for print"]} />
       </div>
-      <div className="grid grid-cols-3 items-end gap-3 sm:gap-6">
+      <div className="grid grid-cols-2 items-end gap-4 sm:grid-cols-3 sm:gap-6">
         {codes.map((style, i) => (
           <div key={style.caption} role="img" aria-label={`QR code: ${style.caption}`}
-            className={cn("overflow-hidden rounded-2xl shadow-[0_0_0_1px_var(--line),0_18px_40px_-24px_rgb(0_0_0/0.3)] [&>svg]:block [&>svg]:h-auto [&>svg]:w-full", i === 1 && "-translate-y-5")}
+            className={cn("overflow-hidden rounded-2xl shadow-[0_0_0_1px_var(--line),0_18px_40px_-24px_rgb(0_0_0/0.3)] [&>svg]:block [&>svg]:h-auto [&>svg]:w-full", i === 1 && "-translate-y-5", i === 2 && "max-sm:hidden")}
             dangerouslySetInnerHTML={{ __html: qrSvg(`https://ruka.to/${["winter", "kiln", "rooftop"][i]}?qr=1`, style) }} />
         ))}
       </div>
@@ -190,7 +190,7 @@ export function FinalCta({ signedIn }: { signedIn: boolean }) {
         <path d="M12 46C28 -2 84 -6 104 40" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeDasharray="0.1 10" />
         <path d="m93 38 11.5 4 2.5-12" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      <h2 id="cta-h" className="text-[36px] leading-[1.05] font-extrabold tracking-[-0.04em] sm:text-[48px]">Make your first link</h2>
+      <h2 id="cta-h" className="text-balance text-[36px] leading-[1.05] font-extrabold tracking-[-0.04em] sm:text-[48px]">Make your first link</h2>
       <p className="mx-auto mt-4 max-w-[440px] text-[16px] text-ink-2">It takes a minute. Paste a long link and share the short one.</p>
       <Link href={signedIn ? "/links" : "/sign-up"} className={cn(buttonVariants({ variant: "brand" }), "mt-8 h-12 px-7 text-[15px]")}>{signedIn ? "Open Ruka" : "Get started"}</Link>
     </section>

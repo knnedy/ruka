@@ -157,3 +157,18 @@
 @keyframes ruka-rise {
   from { opacity: 0; transform: translateY(8px); }
 }
+/* Home hero: a click travels along the arc (offset-path set inline), the button press, the count tick. */
+@keyframes ruka-travel {
+  from { offset-distance: 0%; opacity: 0; }
+  12% { opacity: 1; }
+  to { offset-distance: 100%; opacity: 1; }
+}
+@keyframes ruka-press {
+  50% { transform: scale(0.94); }
+}
+@keyframes ruka-tick {
+  from { transform: translateY(35%); opacity: 0.2; }
+}
+@keyframes ruka-flash {
+  from { background-color: color-mix(in oklab, var(--brand) 18%, transparent); }
+}

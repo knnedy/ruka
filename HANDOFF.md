@@ -702,6 +702,13 @@ changed code, CI runs everything; no new UI tests until the app is complete.
   `(marketing)/components`, `public/analytics.png` and the unused `theme-toggle.tsx`.
   e2e `home.spec.ts`: axe in light and dark, fits 360 px, sign-up from the hero, signed-in state.
   Checked at 1440 and 390, light and dark; the arc animation checked to start and finish.
+- [x] Hero demo redone (user: "mid"). `components/home/hero-demo.tsx`: the paste field's Shorten
+  press, the short link pill, an arc measured from the real pill and menu page (ResizeObserver, so
+  it fits any layout), a café menu page as the destination, and a stats card. Clicks travel along
+  the arc (`offset-path`) every 1–3 s while it's on screen; each one bumps the count and flashes
+  its source. Still under reduced motion. The hero stacks below 1280 px. Checked for sideways
+  overflow at 320, 360, 390, 430, 600, 768, 900, 1024, 1180, 1280, 1440 and 1920; small-phone fixes
+  (no link state badge, two QR codes, balanced closing heading).
 - [x] Cleanup (user asked): deleted 21 unused shadcn primitives (alert, avatar, badge, calendar,
   card, chart, color-picker, command, input-group, progress, scroll-area, select, separator,
   sidebar, skeleton, slider, table, tabs, toggle, toggle-group, tooltip), `hooks/use-mobile.ts`,
