@@ -50,11 +50,13 @@ test("the New link dialog creates a link with options, and edits it", async ({ p
   const person = await request.get(`/${slug}`, { maxRedirects: 0 });
   expect(person.status()).toBe(302);
 
+  // Row actions appear on hover or keyboard focus.
+  await page.getByRole("row").filter({ hasText: slug }).hover();
   await page.getByRole("link", { name: new RegExp(`Edit .*/${slug}`) }).click();
   await expect(page.getByLabel("Short link")).toBeDisabled();
   await page.getByLabel("Where should it go?").fill("https://eventbrite.com/e/new-years-day");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.getByText("/e/new-years-day")).toBeVisible();
+  await expect(page.getByRole("row").filter({ hasText: "eventbrite.com/e/new-years-day" })).toBeVisible();
 });
 
 test("Link details shows a visit, filters by source and pauses the link", async ({ page, request }) => {

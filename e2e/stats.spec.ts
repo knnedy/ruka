@@ -25,7 +25,7 @@ test("Stats adds up the workspace's clicks and opens a top link's details", asyn
     await page.goto("/stats");
     return page.getByText("1 click across your links in the last 30 days").isVisible();
   }).toBe(true);
-  await page.getByRole("link", { name: /^QR code/ }).click();
+  await page.getByRole("link", { name: /^QR code \d/ }).click();
   await expect(page.getByRole("link", { name: "Remove filter: Source is QR code" })).toBeVisible();
   await page.getByRole("link", { name: new RegExp(`/${slug}`) }).first().click();
   await expect(page).toHaveURL(/\/links\/[0-9a-f-]{36}$/);

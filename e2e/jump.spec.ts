@@ -23,6 +23,8 @@ test("jump to a link, copy it, and go anywhere from the jump menu", async ({ pag
   await expect(page.getByRole("option", { name: "Settings", exact: true })).toHaveAttribute("data-selected", "true");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/settings$/);
+  // "/" is ignored while the closing menu's search box still has focus.
+  await expect(page.getByRole("dialog")).toBeHidden();
 
   await page.keyboard.press("/");
   await page.keyboard.type("example.com/menu");
