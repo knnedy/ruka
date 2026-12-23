@@ -306,7 +306,7 @@ Stage 4 complete (pending user review).
   expired page; password gate (wrong, right, remembered); warning Continue; `+` inspector with
   report; unknown Slug 404. 6/6 passing twice. Chromium doesn't apply `route()` interception to
   redirected navigations, so test Destinations point at the test server (`/sign-in?reached=…`),
-  inserted directly. CI: `.github/workflows/ci.yml` (Postgres 18 service, Node 24, pnpm from
+  inserted directly. CI: `.github/workflows/ci.yaml` (Postgres 18 service, Node 24, pnpm from
   `packageManager`): lint, typecheck, Vitest, build, Playwright; traces uploaded on failure. Runs on
   pushes to main and on PRs. Action majors (checkout v5, setup-node v5, pnpm/action-setup v4,
   upload-artifact v4): medium confidence they're the newest; first CI run will confirm.
