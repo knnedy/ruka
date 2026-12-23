@@ -10,6 +10,7 @@ import { siteHost } from "@/lib/links/site-color";
 import { downloadPng, downloadSvg } from "@/lib/qr/export";
 import { qrSvg } from "@/lib/qr/svg";
 import type { QrStyle } from "@/lib/qr/style";
+import { shortUrl } from "@/lib/links/short-url";
 import { qrTarget } from "@/lib/qr/target";
 import { useQrImage } from "./use-qr-image";
 
@@ -18,7 +19,6 @@ export type GalleryCode = {
   scans: number; change: number | null; trend: number[]; lastScan: string | null; href: string;
 };
 
-export const shortUrl = (host: string, slug: string) => `${host.startsWith("localhost") ? "http" : "https"}://${host}/${slug}`;
 const fmt = (n: number) => n.toLocaleString("en-GB");
 const strip = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "");
 

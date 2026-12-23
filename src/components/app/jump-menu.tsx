@@ -8,13 +8,13 @@ import { jumpSearchAction } from "@/app/(app)/jump-actions";
 import { GearIcon, GlobeIcon, LinksIcon, PageIcon, PlusIcon, QrSmallIcon, SearchIcon, StatsIcon, QrIcon } from "@/components/ruka/icons";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { copyText } from "@/lib/copy-text";
+import { shortUrl } from "@/lib/links/short-url";
 import type { JumpResults } from "@/server/services/jump";
 
 export const JUMP_EVENT = "ruka:jump";
 export const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
 export const openJumpMenu = () => window.dispatchEvent(new Event(JUMP_EVENT));
 
-const shortUrl = (host: string, slug: string) => `${host.startsWith("localhost") ? "http" : "https"}://${host}/${slug}`;
 const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
 const GO = [
