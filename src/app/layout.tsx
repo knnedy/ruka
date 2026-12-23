@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
-import { GeistSans } from "geist/font/sans";
+import { Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
-import { ThemeProvider } from "@/app/components/theme-provider";
+import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "sonner";
 
+const schibsted = Schibsted_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-schibsted",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Linksy",
+  title: "Ruka",
   description:
-    "Linksy is a link management tool that helps you create beautiful and customizable link pages.",
+    "Short links, QR codes and a bio page, with stats that don't track people.",
   keywords: [
     "link management",
     "link shortener",
@@ -24,17 +30,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${GeistSans.className} antialiased`}>
-        <script src="https://unpkg.com/react-scan/dist/auto.global.js" defer />
-
+    <html lang="en" className={schibsted.variable} suppressHydrationWarning>
+      <body className="antialiased">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
           enableSystem
           disableTransitionOnChange>
           {children}
-          <Toaster richColors />
+          <Toaster position="bottom-right" toastOptions={{ className: "!rounded-xl !border-line-2 !bg-ink !text-bg !font-sans", classNames: { description: "!text-bg/75" } }} />
         </ThemeProvider>
       </body>
     </html>

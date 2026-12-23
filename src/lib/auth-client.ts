@@ -1,9 +1,6 @@
 import { createAuthClient } from "better-auth/react";
-import { usernameClient } from "better-auth/client/plugins";
 
-const authClient = createAuthClient({
-  baseURL: process.env.BETTER_AUTH_URL as string,
-  plugins: [usernameClient()],
-});
+// Same-origin by default; Better Auth's API lives under /api/auth.
+const authClient = createAuthClient();
 
-export const { signUp, signIn, signOut, useSession } = authClient;
+export const { signUp, signIn, signOut, useSession, changePassword, revokeSession, revokeOtherSessions, deleteUser } = authClient;

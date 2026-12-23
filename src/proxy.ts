@@ -1,70 +1,31 @@
-import { betterFetch } from "@better-fetch/fetch";
-import type { auth } from "@/lib/auth";
-import { NextRequest, NextResponse } from "next/server";
+import { getSessionCookie } from "better-auth/cookies";
+import { type NextRequest, NextResponse } from "next/server";
 
-type Session = typeof auth.$Infer.Session;
+// Ruka's own hosts; any other host on "/" is a custom Domain. LAN addresses are dev phones.
+const OWN = new Set([process.env.NEXT_PUBLIC_SHORT_DOMAIN, process.env.BETTER_AUTH_URL && new URL(process.env.BETTER_AUTH_URL).host].filter(Boolean).map((h) => String(h).toLowerCase()));
+const isCustomHost = (host: string) => !OWN.has(host) && !/^(localhost|127\.|\d+\.\d+\.\d+\.\d+)(:|$)/.test(host);
 
-const RESERVED_ROUTES = [
-  "/",
-  "/sign-in",
-  "/sign-up",
-  "/auth",
-  "/about",
-  "/pricing",
-  "/terms",
-  "/privacy",
-];
-
-export async function proxy(request: NextRequest) {
-  const url = request.nextUrl.clone();
-  const { pathname } = url;
-
-  // Skip middleware for reserved routes
-  if (
-    RESERVED_ROUTES.some(
-      (route) => pathname === route || pathname.startsWith(route + "/")
-    )
-  ) {
-    return NextResponse.next();
+// Optimistic check only: no network or database call. Layouts verify the real session.
+export function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname === "/") {
+    const host = request.headers.get("host")?.toLowerCase() ?? "";
+    return isCustomHost(host) ? NextResponse.rewrite(new URL("/domain-root", request.url)) : NextResponse.next();
   }
-
-  // Skip middleware for files with extensions (images, svg, etc.)
-  if (pathname.includes(".")) {
-    return NextResponse.next();
+  if (!getSessionCookie(request)) {
+    return NextResponse.redirect(new URL("/sign-in", request.url));
   }
-
-  // Handle /@username pattern - rewrite to /username (public)
-  if (pathname.match(/^\/@[^/]+$/)) {
-    const username = pathname.slice(2); // Remove the /@ prefix
-    url.pathname = `/${username}`;
-    return NextResponse.rewrite(url);
-  }
-
-  // Auth check only for /dashboard routes
-  if (pathname.startsWith("/dashboard")) {
-    const { data: session } = await betterFetch<Session>(
-      "/api/auth/get-session",
-      {
-        baseURL: request.nextUrl.origin,
-        headers: {
-          cookie: request.headers.get("cookie") || "",
-        },
-      }
-    );
-
-    if (!session) {
-      return NextResponse.redirect(new URL("/sign-in", request.url));
-    }
-  }
-
   return NextResponse.next();
 }
 
 export const config = {
   matcher: [
+    "/",
     "/dashboard/:path*",
-    "/@:username*",
-    // Exclude: api, Next.js internals, static files, and reserved routes
-    "/((?!api|_next/static|_next/image|.*\\..*|sign-in|sign-up|auth|about|pricing|terms|privacy).*)",
+    "/links/:path*",
+    "/bio/:path*",
+    "/qr/:path*",
+    "/stats/:path*",
+    "/domains/:path*",
+    "/settings/:path*",
   ],
 };

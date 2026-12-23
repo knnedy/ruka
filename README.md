@@ -1,588 +1,174 @@
-# Linksy - Modern Link Management Platform
+<p align="center">
+  <img src="src/app/icon.svg" width="56" height="56" alt="">
+</p>
 
-![Linksy](https://linksy.vercel.app)
-is a modern, full-featured URL shortening and link management platform built with Next.js, React, and TypeScript. It allows users to shorten, customize, and track links with comprehensive analytics.
+<h1 align="center">Ruka</h1>
 
-## ✨ Features
+<p align="center">
+  Short links, QR codes and a link in bio, with stats that count clicks, not people.
+  <br>
+  <sub><i>Ruka</i> is Swahili for “jump”.</sub>
+</p>
 
-- **URL Shortening**: Transform long URLs into clean, memorable links
-- **Custom Links**: Personalize your shortened URLs with custom slugs
-- **Advanced Analytics**: Track clicks, geographic data, referral sources, and more
-- **Link Management**: Organize, edit, and manage all your links from a single dashboard
-- **QR Code Generation**: Generate QR codes for your shortened links
-- **User Authentication**: Secure user accounts with authentication
-- **Responsive Design**: Works seamlessly across all devices
-- **Dark/Light Mode**: Choose between light and dark themes
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-dark.png">
+  <img src="docs/screenshots/home-light.png" alt="Ruka's home page: a long link becomes ruka.to/winter and an arc jumps to the café menu it opens, with a live click count beside it.">
+</picture>
 
-## 🛠️ Tech Stack
+## What it does
 
-- **Frontend**:
+**Short links.** Paste a link anywhere in the app and it's shortened and copied. Choose the
+ending or let Ruka make one. Links can expire, sit behind a password, use a 301 or 302 redirect,
+carry UTM tags, and show their own title, description and image when shared. Search, filter,
+tag, and pause, tag or delete many links at once.
 
-  - [Next.js 14](https://nextjs.org/) - React framework with App Router
-  - [React](https://reactjs.org/) - UI library
-  - [TypeScript](https://www.typescriptlang.org/) - Type safety
-  - [Tailwind CSS](https://tailwindcss.com/) - Utility-first CSS
-  - [shadcn/ui](https://ui.shadcn.com/) - UI component library
+**Link in bio.** Build pages at `/@you` from link buttons, headings, text, social icons, images
+and YouTube, Spotify or SoundCloud embeds. Start from 24 themes, then change any colour, font,
+button shape or background (gradients, images, grain, a slow animated gradient). Blocks can be
+scheduled, hidden or marked sensitive. The editor shows a live preview, and changes stay in a
+draft until you publish.
 
-- **Backend**:
+**QR codes.** Dynamic codes point at a short link, so you can change where they go after
+printing, and scans show up in stats. Static codes encode the address directly and keep working
+without Ruka. Pick the dot style, colours, logo and a caption. Download a PNG sharp enough for
+an A4 poster, or an SVG. Ruka reads every design back the way a phone would and tells you if
+it won't scan.
 
-  - [Next.js API Routes](https://nextjs.org/docs/api-routes/introduction) - API endpoints
-  - [PostgreSQL](https://www.postgresql.org/) - Database
-  - [Drizzle ORM](https://orm.drizzle.team/) - TypeScript ORM
-  - [Better Auth](https://www.better-auth.com/) - Authentication
+**Stats.** Clicks over time, by source, location, device, browser and UTM campaign, with
+unique visitors next to total clicks. AI assistants (ChatGPT, Perplexity, Claude and others)
+appear as their own source. Filter by any of these, compare with the previous period and export
+to CSV. Link in bio pages count views, and each block shows its own clicks.
 
-- **Deployment**:
-  - [Vercel](https://vercel.com/) - Hosting platform
+**Custom domains.** Connect `go.yourbrand.com` by DNS. Ruka checks the records and tells you
+which one is still missing. You choose what the bare domain opens: your link in bio, a link or
+nothing.
 
-## 📋 Prerequisites
+**Your data.** Import links from a Bitly export or any CSV, with a report of what was created,
+skipped or failed. Export every link and every click whenever you like.
 
-Before you begin, ensure you have the following installed:
+## Privacy
 
-- Node.js (v18.17.0 or higher)
-- npm or yarn or pnpm
-- PostgreSQL (v14 or higher)
+- **No IP addresses.** A click stores a rough location, the device and the referring site.
+  Unique visitors are counted with an HMAC of IP, user agent and workspace under a secret that
+  changes every day and is deleted the day after. Past visitor keys can't be worked out again,
+  and a visitor can't be followed from one workspace to another.
+- **No cookies on redirects**, and nothing that waits on analytics. The redirect answers first;
+  the click is written afterwards (`after()` in Next.js).
+- **Bots are left out:** crawlers, link previews (WhatsApp, Slack, Discord), prefetches,
+  `HEAD` checks from scanners, uptime monitors and AI agents.
+- **Your own visits don't count** while you're signed in.
+- **Kept for a set time:** click events for 13 months and daily totals for 25 months, removed by
+  a daily job.
 
-## 🚀 Getting Started
+## Safety
 
-### Installation
+- Destinations are checked when saved. Non-web schemes (`javascript:`, `data:`, `file:`), raw IP
+  hosts, look-alike punycode domains, other URL shorteners and Ruka itself are refused.
+- Reserved words can't be used as endings or page handles.
+- A deleted link's ending is retired and never given to anyone else, so an old printed link
+  can't be taken over.
+- Add `+` to any short link to see where it goes before you visit, and report it from there.
+  Flagged links show a warning page; confirmed harmful ones are blocked.
+- Creating links is limited per day, and redirects are rate-limited per visitor.
 
-1. Clone the repository:
-   \`\`\`bash
-   git clone https://github.com/KennyMwendwaX/linksy.git
-   cd linksy
-   \`\`\`
+## Built with
 
-2. Install dependencies:
-   \`\`\`bash
-   npm install
+| | |
+| --- | --- |
+| Framework | Next.js 16 (App Router, Turbopack), React 19, TypeScript |
+| UI | Tailwind CSS v4, shadcn/ui on Base UI, Lucide icons |
+| Data | PostgreSQL 18, Drizzle ORM (node-postgres), UUIDv7 keys |
+| Auth | Better Auth (email and password, sessions per device) |
+| Validation | Zod 4, shared by forms, server actions and route handlers |
+| Images | sharp for uploads and the QR PNG export |
+| Testing | Vitest against a real Postgres, Playwright with axe accessibility checks |
+| Hosting | Vercel (cron for maintenance, Vercel API for custom domains) |
 
-   # or
+## How it's put together
 
-   yarn install
+Code runs in one direction: **schema → data access → services → route handlers and server
+actions → UI**.
 
-   # or
+- `src/server/data`: Drizzle queries only. No permission checks.
+- `src/server/services`: the rules. Every call takes an actor, checks its role against the
+  database, and throws a typed `AppError` (`invalid`, `conflict`, `forbidden`, `not_found`,
+  `limit_exceeded`).
+- `src/app/**/actions.ts`: server actions wrapped by `action(zodSchema, fn)`, which validates
+  input and turns errors into results the UI can show.
+- `src/app/(public)/[slug]`: redirects live in a route handler, not a page, so they stay small
+  and fast.
+- `src/proxy.ts`: sends custom domains and `/@handle` to the right routes.
 
-   pnpm install
-   \`\`\`
+Decisions are recorded as ADRs in [`docs/adr`](docs/adr). These ones explain the most:
 
-3. Set up environment variables:
-   Create a `.env.local` file in the root directory with the following variables:
-   \`\`\`
+- [0002](docs/adr/0002-click-events-without-ip.md) Click events without IP addresses
+- [0004](docs/adr/0004-slugs-are-per-domain-and-never-reissued.md) Endings are per domain and never reissued
+- [0008](docs/adr/0008-redirects-in-a-route-handler.md) Redirects in a route handler
+- [0009](docs/adr/0009-data-access-services-and-action-results.md) Data access, services and action results
+- [0012](docs/adr/0012-custom-domains-are-claimed-by-dns-and-never-freed.md) Custom domains are claimed by DNS
 
-   # Database
+The design system, "the arc", is documented in [`docs/design-system.md`](docs/design-system.md).
+Domain terms are defined in [`GLOSSARY.md`](GLOSSARY.md).
 
-   DATABASE_URL=postgresql://username:password@localhost:5432/linksy
+## Running it locally
 
-   # BetterAuth
+You need Node.js 24 or newer, pnpm and PostgreSQL.
 
-   - BETTER_AUTH_URL=http://localhost:3000
-   - BETTER_AUTH_SECRET=your-secret-key
+```bash
+git clone git@github.com:knnedy/ruka.git
+cd ruka
+pnpm install
+```
 
-   # Optional: OAuth providers
+Create `.env.local`:
 
-   - GOOGLE_CLIENT_ID=your-google-client-id
-   - GOOGLE_CLIENT_SECRET=your-google-client-secret
+```bash
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/ruka
+BETTER_AUTH_SECRET=   # at least 32 random characters: openssl rand -base64 32
+BETTER_AUTH_URL=http://localhost:3000
+NEXT_PUBLIC_SHORT_DOMAIN=localhost:3000
+```
 
-   # Base URL for shortened links
+Then set up the database and start the app:
 
-   NEXT_PUBLIC_BASE_URL=http://localhost:3000
-   \`\`\`
-
-### Database Setup
-
-1. Create a PostgreSQL database:
-   \`\`\`bash
-   createdb linksy
-   \`\`\`
-
-2. Run database migrations:
-   \`\`\`bash
-   npm run db:migrate
-
-   # or
-
-   yarn db:migrate
-
-   # or
-
-   pnpm db:migrate
-   \`\`\`
-
-3. (Optional) Seed the database with initial data:
-   \`\`\`bash
-   npm run db:seed
-   # or
-   yarn db:seed
-   # or
-   pnpm db:seed
-   \`\`\`
-
-### Development
-
-Start the development server:
-\`\`\`bash
-npm run dev
-
-# or
-
-yarn dev
-
-# or
-
+```bash
+pnpm db:migrate
+pnpm db:seed    # optional: dev@ruka.test / ruka-dev-password, with links and a page
 pnpm dev
-\`\`\`
-
-Open [http://localhost:3000](http://localhost:3000) in your browser to see the application.
-
-## 📁 Project Structure
-
-\`\`\`
-linksy/
-├── app/ # Next.js App Router
-│ ├── api/ # API routes
-│ ├── (auth)/ # Authentication routes
-│ ├── dashboard/ # Dashboard routes
-│ └── [...slug]/ # Dynamic link redirect route
-├── components/ # React components
-│ ├── ui/ # shadcn/ui components
-│ └── ... # Custom components
-├── db/ # Database configuration
-│ ├── schema/ # Drizzle schema definitions
-│ ├── migrations/ # Database migrations
-│ └── index.ts # Database client
-├── lib/ # Utility functions
-│ ├── auth.ts # Authentication utilities
-│ ├── utils.ts # General utilities
-│ └── ... # Other utilities
-├── public/ # Static assets
-├── styles/ # Global styles
-├── types/ # TypeScript type definitions
-├── .env.example # Example environment variables
-├── .eslintrc.json # ESLint configuration
-├── .gitignore # Git ignore file
-├── drizzle.config.ts # Drizzle ORM configuration
-├── next.config.mjs # Next.js configuration
-├── package.json # Project dependencies
-├── postcss.config.js # PostCSS configuration
-├── README.md # Project documentation
-├── tailwind.config.ts # Tailwind CSS configuration
-└── tsconfig.json # TypeScript configuration
-\`\`\`
-
-## 🗄️ Database Schema
-
-\`\`\`typescript
-// Example schema definition with Drizzle ORM
-import { pgTable, serial, text, timestamp, integer, boolean } from 'drizzle-orm/pg-core';
-
-export const users = pgTable('users', {
-id: serial('id').primaryKey(),
-name: text('name'),
-email: text('email').notNull().unique(),
-password: text('password'),
-createdAt: timestamp('created_at').defaultNow(),
-updatedAt: timestamp('updated_at').defaultNow(),
-});
-
-export const links = pgTable('links', {
-id: serial('id').primaryKey(),
-userId: integer('user_id').references(() => users.id),
-originalUrl: text('original_url').notNull(),
-shortCode: text('short_code').notNull().unique(),
-title: text('title'),
-isActive: boolean('is_active').default(true),
-expiresAt: timestamp('expires_at'),
-createdAt: timestamp('created_at').defaultNow(),
-updatedAt: timestamp('updated_at').defaultNow(),
-});
-
-export const clicks = pgTable('clicks', {
-id: serial('id').primaryKey(),
-linkId: integer('link_id').references(() => links.id),
-referrer: text('referrer'),
-userAgent: text('user_agent'),
-ipAddress: text('ip_address'),
-country: text('country'),
-city: text('city'),
-device: text('device'),
-browser: text('browser'),
-os: text('os'),
-createdAt: timestamp('created_at').defaultNow(),
-});
-\`\`\`
-
-## 🔄 API Routes
-
-### URL Shortening
-
-- `POST /api/links` - Create a new shortened link
-- `GET /api/links` - Get all links for the authenticated user
-- `GET /api/links/:id` - Get a specific link by ID
-- `PUT /api/links/:id` - Update a link
-- `DELETE /api/links/:id` - Delete a link
-
-### Analytics
-
-- `GET /api/links/:id/stats` - Get analytics for a specific link
-- `GET /api/dashboard/stats` - Get aggregated stats for the dashboard
-
-### Authentication
-
-- `POST /api/auth/register` - Register a new user
-- `POST /api/auth/login` - Login a user
-- `GET /api/auth/me` - Get the current authenticated user
-
-## 🧪 Testing
-
-Run tests with:
-\`\`\`bash
-npm run test
-
-# or
-
-yarn test
-
-# or
-
-pnpm test
-\`\`\`
-
-## 🚢 Deployment
-
-### Deploying to Vercel
-
-The easiest way to deploy Linksy is to use the [Vercel Platform](https://vercel.com).
-
-1. Push your code to a GitHub repository
-2. Import the project to Vercel
-3. Add the required environment variables
-4. Deploy
-
-### Database Deployment
-
-For production, we recommend using:
-
-- [Vercel Postgres](https://vercel.com/docs/storage/vercel-postgres)
-- [Neon](https://neon.tech/)
-- [Supabase](https://supabase.com/)
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgements
-
-- [Next.js](https://nextjs.org/)
-- [shadcn/ui](https://ui.shadcn.com/)
-- [Tailwind CSS](https://tailwindcss.com/)
-- [Drizzle ORM](https://orm.drizzle.team/)
-- [Lucide Icons](https://lucide.dev/)
-
----
-
-Built with ❤️ by [Your Name](https://github.com/yourusername)
-
-# Linksy - Modern Link Management Platform
-
-![Linksy](https://via.placeholder.com/1200x630?text=Linksy+-+Modern+Link+Management)
-
-Linksy is a modern, full-featured URL shortening and link management platform built with Next.js, React, and TypeScript. It allows users to shorten, customize, and track links with comprehensive analytics.
-
-## ✨ Features
-
-- **URL Shortening**: Transform long URLs into clean, memorable links
-- **Custom Links**: Personalize your shortened URLs with custom slugs
-- **Advanced Analytics**: Track clicks, geographic data, referral sources, and more
-- **Link Management**: Organize, edit, and manage all your links from a single dashboard
-- **QR Code Generation**: Generate QR codes for your shortened links
-- **User Authentication**: Secure user accounts with authentication
-- **Responsive Design**: Works seamlessly across all devices
-- **Dark/Light Mode**: Choose between light and dark themes
-
-## 🛠️ Tech Stack
-
-- **Frontend**:
-
-  - [Next.js 14](https://nextjs.org/) - React framework with App Router
-  - [React](https://reactjs.org/) - UI library
-  - [TypeScript](https://www.typescriptlang.org/) - Type safety
-  - [Tailwind CSS](https://tailwindcss.com/) - Utility-first CSS
-  - [shadcn/ui](https://ui.shadcn.com/) - UI component library
-
-- **Backend**:
-
-  - [Next.js API Routes](https://nextjs.org/docs/api-routes/introduction) - API endpoints
-  - [PostgreSQL](https://www.postgresql.org/) - Database
-  - [Drizzle ORM](https://orm.drizzle.team/) - TypeScript ORM
-  - [NextAuth.js](https://next-auth.js.org/) - Authentication
-
-- **Deployment**:
-  - [Vercel](https://vercel.com/) - Hosting platform
-
-## 📋 Prerequisites
-
-Before you begin, ensure you have the following installed:
-
-- Node.js (v18.17.0 or higher)
-- npm or yarn or pnpm
-- PostgreSQL (v14 or higher)
-
-## 🚀 Getting Started
-
-### Installation
-
-1. Clone the repository:
-   \`\`\`bash
-   git clone https://github.com/yourusername/linksy.git
-   cd linksy
-   \`\`\`
-
-2. Install dependencies:
-   \`\`\`bash
-   npm install
-
-   # or
-
-   yarn install
-
-   # or
-
-   pnpm install
-   \`\`\`
-
-3. Set up environment variables:
-   Create a `.env.local` file in the root directory with the following variables:
-   \`\`\`
-
-   # Database
-
-   DATABASE_URL=postgresql://username:password@localhost:5432/linksy
-
-   # NextAuth
-
-   NEXTAUTH_URL=http://localhost:3000
-   NEXTAUTH_SECRET=your-secret-key
-
-   # Optional: OAuth providers
-
-   GOOGLE_CLIENT_ID=your-google-client-id
-   GOOGLE_CLIENT_SECRET=your-google-client-secret
-
-   # Base URL for shortened links
-
-   NEXT_PUBLIC_BASE_URL=http://localhost:3000
-   \`\`\`
-
-### Database Setup
-
-1. Create a PostgreSQL database:
-   \`\`\`bash
-   createdb linksy
-   \`\`\`
-
-2. Run database migrations:
-   \`\`\`bash
-   npm run db:migrate
-
-   # or
-
-   yarn db:migrate
-
-   # or
-
-   pnpm db:migrate
-   \`\`\`
-
-3. (Optional) Seed the database with initial data:
-   \`\`\`bash
-   npm run db:seed
-   # or
-   yarn db:seed
-   # or
-   pnpm db:seed
-   \`\`\`
-
-### Development
-
-Start the development server:
-\`\`\`bash
-npm run dev
-
-# or
-
-yarn dev
-
-# or
-
-pnpm dev
-\`\`\`
-
-Open [http://localhost:3000](http://localhost:3000) in your browser to see the application.
-
-## 📁 Project Structure
-
-\`\`\`
-linksy/
-├── app/ # Next.js App Router
-│ ├── api/ # API routes
-│ ├── (auth)/ # Authentication routes
-│ ├── dashboard/ # Dashboard routes
-│ └── [...slug]/ # Dynamic link redirect route
-├── components/ # React components
-│ ├── ui/ # shadcn/ui components
-│ └── ... # Custom components
-├── db/ # Database configuration
-│ ├── schema/ # Drizzle schema definitions
-│ ├── migrations/ # Database migrations
-│ └── index.ts # Database client
-├── lib/ # Utility functions
-│ ├── auth.ts # Authentication utilities
-│ ├── utils.ts # General utilities
-│ └── ... # Other utilities
-├── public/ # Static assets
-├── styles/ # Global styles
-├── types/ # TypeScript type definitions
-├── .env.example # Example environment variables
-├── .eslintrc.json # ESLint configuration
-├── .gitignore # Git ignore file
-├── drizzle.config.ts # Drizzle ORM configuration
-├── next.config.mjs # Next.js configuration
-├── package.json # Project dependencies
-├── postcss.config.js # PostCSS configuration
-├── README.md # Project documentation
-├── tailwind.config.ts # Tailwind CSS configuration
-└── tsconfig.json # TypeScript configuration
-\`\`\`
-
-## 🗄️ Database Schema
-
-\`\`\`typescript
-// Example schema definition with Drizzle ORM
-import { pgTable, serial, text, timestamp, integer, boolean } from 'drizzle-orm/pg-core';
-
-export const users = pgTable('users', {
-id: serial('id').primaryKey(),
-name: text('name'),
-email: text('email').notNull().unique(),
-password: text('password'),
-createdAt: timestamp('created_at').defaultNow(),
-updatedAt: timestamp('updated_at').defaultNow(),
-});
-
-export const links = pgTable('links', {
-id: serial('id').primaryKey(),
-userId: integer('user_id').references(() => users.id),
-originalUrl: text('original_url').notNull(),
-shortCode: text('short_code').notNull().unique(),
-title: text('title'),
-isActive: boolean('is_active').default(true),
-expiresAt: timestamp('expires_at'),
-createdAt: timestamp('created_at').defaultNow(),
-updatedAt: timestamp('updated_at').defaultNow(),
-});
-
-export const clicks = pgTable('clicks', {
-id: serial('id').primaryKey(),
-linkId: integer('link_id').references(() => links.id),
-referrer: text('referrer'),
-userAgent: text('user_agent'),
-ipAddress: text('ip_address'),
-country: text('country'),
-city: text('city'),
-device: text('device'),
-browser: text('browser'),
-os: text('os'),
-createdAt: timestamp('created_at').defaultNow(),
-});
-\`\`\`
-
-## 🔄 API Routes
-
-### URL Shortening
-
-- `POST /api/links` - Create a new shortened link
-- `GET /api/links` - Get all links for the authenticated user
-- `GET /api/links/:id` - Get a specific link by ID
-- `PUT /api/links/:id` - Update a link
-- `DELETE /api/links/:id` - Delete a link
-
-### Analytics
-
-- `GET /api/links/:id/stats` - Get analytics for a specific link
-- `GET /api/dashboard/stats` - Get aggregated stats for the dashboard
-
-### Authentication
-
-- `POST /api/auth/register` - Register a new user
-- `POST /api/auth/login` - Login a user
-- `GET /api/auth/me` - Get the current authenticated user
-
-## 🧪 Testing
-
-Run tests with:
-\`\`\`bash
-npm run test
-
-# or
-
-yarn test
-
-# or
-
-pnpm test
-\`\`\`
-
-## 🚢 Deployment
-
-### Deploying to Vercel
-
-The easiest way to deploy Linksy is to use the [Vercel Platform](https://vercel.com).
-
-1. Push your code to a GitHub repository
-2. Import the project to Vercel
-3. Add the required environment variables
-4. Deploy
-
-### Database Deployment
-
-For production, we recommend using:
-
-- [Vercel Postgres](https://vercel.com/docs/storage/vercel-postgres)
-- [Neon](https://neon.tech/)
-- [Supabase](https://supabase.com/)
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgements
-
-- [Next.js](https://nextjs.org/)
-- [shadcn/ui](https://ui.shadcn.com/)
-- [Tailwind CSS](https://tailwindcss.com/)
-- [Drizzle ORM](https://orm.drizzle.team/)
-- [Lucide Icons](https://lucide.dev/)
-
----
-
-Built with ❤️ by [Kennedy Mwendwa](https://github.com/KennyMwendwax)
+```
+
+### Optional settings
+
+| Variable | What it does |
+| --- | --- |
+| `DATABASE_URL_DIRECT` | A direct connection for migrations when `DATABASE_URL` goes through a pooler |
+| `DEV_FAKE_GEO` | A location for local clicks, as `COUNTRY/REGION/CITY` (for example `KE/30/Nairobi`) |
+| `LOCAL_STORAGE_DIR` | Where uploaded images are kept (default `.storage`) |
+| `CRON_SECRET` | Protects the daily maintenance route; Vercel sends it to cron jobs |
+| `VERCEL_API_TOKEN`, `VERCEL_PROJECT_ID`, `VERCEL_TEAM_ID` | Attach custom domains to a Vercel project. Without them, every domain is accepted locally |
+
+## Scripts
+
+| Command | |
+| --- | --- |
+| `pnpm dev` | Start the dev server |
+| `pnpm build`, `pnpm start` | Production build and server |
+| `pnpm lint`, `pnpm typecheck` | ESLint and TypeScript |
+| `pnpm test` | Unit and service tests (Vitest) |
+| `pnpm test:e2e` | Browser tests (Playwright); builds the app and serves it on port 3100 |
+| `pnpm db:generate`, `pnpm db:migrate` | Create and apply migrations |
+| `pnpm db:seed`, `pnpm db:reset` | Fill or empty a local database |
+| `pnpm db:maintenance` | Run the daily cleanup by hand |
+| `pnpm db:studio` | Browse the database with Drizzle Studio |
+
+## Tests
+
+`pnpm test` runs against a real Postgres database called `ruka_test`, and `pnpm test:e2e` uses
+`ruka_e2e_test`. Both are created next to your `DATABASE_URL` database and reset by the test
+setup. Tests refuse to run against any database whose name doesn't end in `_test`.
+
+The browser tests walk through each feature as a user would: signing up, shortening, editing a
+page and publishing it, designing a QR code, reading stats, bulk changes, import and export,
+custom domains and settings. The main screens and public pages are checked with axe for WCAG
+2.1 AA in light and dark. CI on GitHub Actions runs lint, typecheck, both test suites and a
+production build on every pull request and every push to `main`.
