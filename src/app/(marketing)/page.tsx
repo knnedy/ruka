@@ -1,29 +1,29 @@
-import AnalyticsSection from "./components/analytics-section";
-import CtaSection from "./components/cta-section";
-import FeaturesSection from "./components/features-section";
-import Footer from "./components/footer";
-import HeroSection from "./components/hero-section";
-import HowItWorksSection from "./components/how-it-works-section";
-import Header from "./components/header";
-import PricingSection from "./components/pricing-section";
-import TestimonialsSection from "./components/testimonials-section";
+import type { Metadata } from "next";
+import { HomeHeader } from "@/components/home/home-header";
+import { Hero } from "@/components/home/hero";
+import { BioSection, DataSection, FinalCta, HomeFooter, LinksSection, QrSection, StatsSection } from "@/components/home/sections";
 import { getSession } from "@/server/auth/session";
 
+export const metadata: Metadata = {
+  title: "Ruka · Short links, QR codes and a link in bio",
+  description: "Short links, QR codes and a link in bio, with stats that count clicks, not people.",
+};
+
 export default async function Home() {
-  const session = await getSession();
+  const signedIn = Boolean(await getSession());
   return (
-    <div className="flex min-h-screen flex-col">
-      <Header session={session} />
-      <main className="flex-grow">
-        <HeroSection />
-        <FeaturesSection />
-        <HowItWorksSection />
-        <AnalyticsSection />
-        <TestimonialsSection />
-        <PricingSection />
-        <CtaSection />
+    <div className="min-h-screen bg-bg text-ink">
+      <HomeHeader signedIn={signedIn} />
+      <main>
+        <Hero signedIn={signedIn} />
+        <LinksSection />
+        <BioSection />
+        <QrSection />
+        <StatsSection />
+        <DataSection />
+        <FinalCta signedIn={signedIn} />
       </main>
-      <Footer />
+      <HomeFooter signedIn={signedIn} />
     </div>
   );
 }

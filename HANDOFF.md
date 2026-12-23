@@ -689,3 +689,19 @@ changed code, CI runs everything; no new UI tests until the app is complete.
   Moda); page fonts are no longer preloaded, so a page downloads only the fonts it uses. Theme
   cards in the editor show each theme's title type, texture and real buttons. All 24 pass WCAG AA
   (test). Checked every theme rendered side by side and the picker in light and dark UI.
+
+## Home page (2026-12-23)
+
+- [x] Replaced Linksy's landing page (`app/(marketing)/page.tsx`, `components/home/`). Header with
+  section links; hero "Make it short. See where it lands." with a demo of a long link becoming
+  `ruka.to/winter`, the arc drawing to its destination and a few stats; sections for Links (sample
+  rows), Link in bio (three sample pages rendered by the real `BioPage` at phone width, Dune,
+  Night and Pop), QR codes (real `qrSvg` output), Stats (privacy facts) and import/export; closing
+  call to action; footer. Signed-in visitors get "Open Ruka" instead of sign-up buttons. No
+  pricing or testimonials (portfolio, and the old reviews were made up). Removed the old
+  `(marketing)/components`, `public/analytics.png` and the unused `theme-toggle.tsx`.
+  e2e `home.spec.ts`: axe in light and dark, fits 360 px, sign-up from the hero, signed-in state.
+  Checked at 1440 and 390, light and dark; the arc animation checked to start and finish.
+  Not done: 22 shadcn primitives in `components/ui` are unused (alert, card, sidebar, table, …);
+  worth a cleanup pass.
+
