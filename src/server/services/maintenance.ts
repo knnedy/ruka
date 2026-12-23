@@ -18,7 +18,7 @@ export const RETENTION = { eventMonths: 13, rollupMonths: 25 } as const;
 const BATCH = 5_000;
 const RECHECK_BATCH = 200;
 
-function monthsBefore(now: Date, months: number) {
+export function monthsBefore(now: Date, months: number) {
   const d = new Date(now);
   d.setUTCMonth(d.getUTCMonth() - months);
   return d;

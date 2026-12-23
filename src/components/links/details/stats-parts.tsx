@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Download } from "lucide-react";
 import { cn } from "cn";
 import { PageIcon, QrSmallIcon, RedirectIcon, XIcon } from "@/components/ruka/icons";
 import { Favicon } from "@/components/links/favicon";
@@ -44,7 +45,7 @@ export function breakdownRows(b: Breakdown, key: FilterKey, base: string, query:
 }
 
 /** The range switch, the active filters as removable chips, and the counting note. */
-export function StatsToolbar({ base, query }: { base: string; query: StatsQuery }) {
+export function StatsToolbar({ base, query, exportHref }: { base: string; query: StatsQuery; exportHref?: string }) {
   const filtered = Object.keys(query.filters).length > 0;
   return (
     <div className="mt-5 mb-3 flex flex-wrap items-center gap-2.5">
@@ -68,6 +69,11 @@ export function StatsToolbar({ base, query }: { base: string; query: StatsQuery 
       })}
       <span className="text-[12.5px] text-muted-foreground">{filtered ? "" : "Click any row below to filter."}</span>
       <span className="ml-auto text-[12.5px] text-muted-foreground max-md:hidden">Bots and your own visits aren&apos;t counted</span>
+      {exportHref && (
+        <a href={exportHref} download title="Every click from the last 13 months, as a spreadsheet" className="inline-flex h-[30px] items-center gap-1.5 rounded-[9px] px-2.5 text-[12.5px] font-semibold text-ink-2 hover:bg-sunken hover:text-ink focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none max-md:ml-auto">
+          <Download className="size-3.5" aria-hidden />Export CSV
+        </a>
+      )}
     </div>
   );
 }

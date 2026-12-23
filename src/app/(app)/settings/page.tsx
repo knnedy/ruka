@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Bot, ShieldCheck, UserRound } from "lucide-react";
 import { PageHeader } from "@/components/app/app-shell";
 import { AppearanceCard } from "@/components/settings/appearance-card";
+import { DataCard } from "@/components/settings/data-card";
 import { DeleteAccount } from "@/components/settings/delete-account";
 import { card, Section } from "@/components/settings/parts";
 import { ProfileCard } from "@/components/settings/profile-card";
@@ -74,6 +75,9 @@ export default async function SettingsPage() {
             </Section>
             <Section id="workspace" title="Workspace" lead="Your links, link in bio, QR codes and domains all live here.">
               <WorkspaceCard name={workspace.name} canRename={actor.role === "owner"} domains={options} defaultId={connected.find((d) => d.isDefault)?.id ?? null} />
+            </Section>
+            <Section id="data" title="Import and export" lead="Bring your links from another tool, or take everything with you.">
+              <DataCard canImport={actor.role !== "viewer"} />
             </Section>
             <Section id="privacy" title="Privacy" lead="What Ruka counts, and what it never keeps. Nothing to switch on.">
               <div className={`${card} grid sm:grid-cols-3`}>

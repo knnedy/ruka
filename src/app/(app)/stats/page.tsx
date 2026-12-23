@@ -50,7 +50,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
         }
       />
       <div className="px-4 pb-6 md:px-6">
-        <StatsToolbar base={base} query={query} />
+        <StatsToolbar base={base} query={query} exportHref="/api/export/clicks" />
         <div className="@container">
           <div className="grid items-start gap-3.5 @[60rem]:grid-cols-[minmax(0,1fr)_340px]">
             <div className="@container/main grid min-w-0 gap-3.5">

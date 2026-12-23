@@ -18,7 +18,7 @@ import { isUniqueViolation } from "@/server/db/errors";
 import { AppError } from "@/server/errors";
 import { requireRole } from "./access";
 import { getDefaultDomain } from "./domains";
-import { consumeDaily, dailyLinkAllowance } from "./limits";
+import { consumeDaily, dailyLinkAllowance, LIMITS } from "./limits";
 import { checkDestinationShape, checkThreat } from "./safety";
 
 const generateSlug = customAlphabet(GENERATED_SLUG_ALPHABET, GENERATED_SLUG_LENGTH);
@@ -85,7 +85,8 @@ async function optionValues(input: LinkOptions) {
   return values;
 }
 
-export async function createLink(actor: Actor, input: CreateLinkInput) {
+/** "import" counts toward the import allowance instead of the daily one for Links made by hand. */
+export async function createLink(actor: Actor, input: CreateLinkInput, quota: "manual" | "import" = "manual") {
   await requireRole(actor, "editor");
   const vetted = await vetDestination(input.destination);
   const options = await optionValues(input);
@@ -103,7 +104,8 @@ export async function createLink(actor: Actor, input: CreateLinkInput) {
       await lockSlug(tx, domain.id, slug);
       if (await isSlugRetired(tx, domain.id, slug)) return "retired" as const;
       if (await isSlugInUse(tx, domain.id, slug)) return "taken" as const;
-      await consumeDaily(tx, actor.workspaceId, "links_created", await dailyLinkAllowance(tx, actor.workspaceId));
+      if (quota === "import") await consumeDaily(tx, actor.workspaceId, "links_imported", LIMITS.importLinksPerDay);
+      else await consumeDaily(tx, actor.workspaceId, "links_created", await dailyLinkAllowance(tx, actor.workspaceId));
       const link = await insertLink(tx, {
         workspaceId: actor.workspaceId,
         domainId: domain.id,

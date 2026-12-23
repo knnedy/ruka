@@ -8,6 +8,7 @@ export const SECTIONS = [
   { id: "security", label: "Sign-in and devices", short: "Sign-in" },
   { id: "appearance", label: "Appearance", short: "Appearance" },
   { id: "workspace", label: "Workspace", short: "Workspace" },
+  { id: "data", label: "Import and export", short: "Import" },
   { id: "privacy", label: "Privacy", short: "Privacy" },
   { id: "delete", label: "Delete account", short: "Delete account" },
 ] as const;

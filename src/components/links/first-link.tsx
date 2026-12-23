@@ -3,7 +3,7 @@ import { FileText, Globe, QrCode } from "lucide-react";
 import { QuickShorten } from "./quick-shorten";
 
 const STARTS = [
-  { href: "/bio", icon: FileText, title: "Make your link in bio", text: "All your links on one page, 12 themes" },
+  { href: "/bio", icon: FileText, title: "Make your link in bio", text: "All your links on one page, 24 themes" },
   { href: "/qr", icon: QrCode, title: "Make a QR code", text: "For menus, posters and packaging" },
   { href: "/domains", icon: Globe, title: "Use your own domain", text: "Like go.yourbrand.com" },
 ];
@@ -31,6 +31,9 @@ export function FirstLink({ host }: { host: string }) {
           </Link>
         ))}
       </div>
+      <p className="mt-6 text-[13.5px] text-muted-foreground">
+        Moving from Bitly or another tool? <Link href="/settings#data" className="font-semibold text-ink underline underline-offset-4 hover:text-brand">Import your links</Link>
+      </p>
     </div>
   );
 }

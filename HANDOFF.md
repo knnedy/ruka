@@ -619,6 +619,22 @@ changed code, CI runs everything; no new UI tests until the app is complete.
   pinned to the card edge near either side (it was cut off); measured inside the card at 1440
   and 375. Checked at 320–1440, light and dark. No migration (`qr_style` already exists). e2e
   `qr.spec.ts` added, not run.
+- [x] 7.9 Import and export (2026-12-23). `lib/csv` (RFC 4180 reader; writer quotes and prefixes
+  `= + - @` cells so spreadsheets don't run them), `lib/import/rows.ts` (`readImport`: header names
+  matched case-insensitively; Bitly's two seen header sets, Bitlink/Custom Bitlink/Long URL and
+  Link/Custom Link/Destination URL; Bitly's own help pages refuse automated fetches, so both are
+  accepted; a custom back-half becomes the Slug, the old address goes in the description).
+  `services/link-import.ts` runs every row through `createLink(…, "import")`: its own allowance
+  of 5,000 a day (`links_imported`, user decision), the manual 100/500 a day untouched; report of
+  created, skipped (Slug taken, Destination or Slug rejected) and failed rows by line; ≤5,000 rows,
+  ≤2 MB. `services/data-export.ts`: Links CSV (first four columns are the import columns, so it
+  round-trips) and Clicks CSV (13-month retention, no bots or owner visits, workspace or one Link),
+  streamed in pages of 1,000 by `server/http/csv-response.ts` (BOM for Excel). Routes: `POST
+  /api/import` (route handler, like uploads, so the action body limit stays 1 MB; maxDuration
+  300), `GET /api/export/links`, `GET /api/export/clicks[?link=]`. UI: Settings "Import and export"
+  (preview, import, report; downloads), Export CSV in the Stats and Link details toolbars, an
+  import line on the first-run screen (which also said 12 themes; now 24). Tests: 336 unit; e2e:
+  import journey with an axe check (39).
 - [x] 7.10 Settings and Domains (2026-12-23), from the two mockups. **Migration regenerated**
   (single file): `domains` gains `verification_token`, `last_checked_at`, `removed_at`,
   `is_default` (one per Workspace, partial unique index), `root_mode` (page/link/none),

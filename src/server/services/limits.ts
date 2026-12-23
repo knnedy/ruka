@@ -14,6 +14,9 @@ export const LIMITS = {
   customDomainsPerWorkspace: 1,
   uploadMaxBytes: 5 * 1024 * 1024,
   importMaxRows: 5_000,
+  importMaxBytes: 2 * 1024 * 1024,
+  // Its own allowance, so moving from another tool works in one go (decided 2026-12-23).
+  importLinksPerDay: 5_000,
 } as const;
 
 const utcToday = sql`(now() at time zone 'utc')::date`;

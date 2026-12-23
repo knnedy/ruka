@@ -107,7 +107,7 @@ export default async function LinkPage({ params, searchParams }: { params: Promi
         {filtered && <span className="text-muted-foreground"> Filtered.</span>}
       </p>
 
-      <StatsToolbar base={base} query={query} />
+      <StatsToolbar base={base} query={query} exportHref={`/api/export/clicks?link=${link.id}`} />
 
       <div className="@container">
         <div className="grid items-start gap-3.5 @[60rem]:grid-cols-[minmax(0,1fr)_340px]">
