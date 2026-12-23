@@ -32,7 +32,8 @@ test("a published Page shows its Blocks, counts the view, and routes Link Clicks
   await page.getByRole("button", { name: /Play on YouTube/ }).click();
   await expect(page.locator("iframe")).toHaveAttribute("src", /youtube-nocookie\.com\/embed\/dQw4w9WgXcQ/);
 
-  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+  // The YouTube player is YouTube's markup, not ours; check everything around it.
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).exclude("iframe").analyze();
   expect(violations.map((v) => v.id)).toEqual([]);
 
   await page.getByRole("link", { name: "Shop the spring kiln" }).click();

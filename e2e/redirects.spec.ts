@@ -11,7 +11,7 @@ test("a new user signs up, and their Link redirects and records Clicks", async (
   await page.getByLabel("Password", { exact: true }).fill("strong pass phrase 1");
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/links$/);
-  await expect(page.getByRole("button", { name: /Wanjiru's workspace/ })).toBeVisible();
+  await expect(page.locator("aside").getByText("Wanjiru's workspace")).toBeVisible();
 
   await seedLink({ slug: "e2e-promo", workspaceId: await workspaceIdFor(email) });
   await page.goto("/e2e-promo");

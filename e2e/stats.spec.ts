@@ -8,13 +8,14 @@ test("Stats adds up the workspace's clicks and opens a top link's details", asyn
   await page.getByRole("button", { name: "Create account" }).click();
   await page.getByLabel("Paste a long link to shorten it").fill("https://example.com/stats");
   await page.getByRole("button", { name: "Shorten" }).click();
+  await expect(page.getByRole("row").filter({ hasText: "example.com/stats" })).toBeVisible();
 
   await page.goto("/stats");
   await expect(page.getByText("0 clicks across your links in the last 30 days")).toBeVisible();
   await expect(page.getByRole("link", { name: "Make your link in bio" })).toBeVisible();
 
   await page.goto("/links");
-  await page.getByText("example.com/stats").first().click();
+  await page.getByRole("row").filter({ hasText: "example.com/stats" }).getByRole("link").first().click();
   const slug = (await page.getByRole("heading", { level: 1 }).innerText()).split("/")[1].split(/\s/)[0];
   // A visitor without the owner's session counts; the Click is written after the redirect.
   await request.get(`/${slug}?qr=1`, { maxRedirects: 0 });

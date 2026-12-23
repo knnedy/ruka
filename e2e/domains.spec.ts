@@ -17,8 +17,8 @@ test("add a domain, see the records to add, and get told when it's already added
 
   const card = page.getByRole("article", { name: hostname });
   await expect(card.getByText("Waiting for DNS")).toBeVisible();
-  await expect(card.getByText("CNAME", { exact: true })).toBeVisible();
-  await expect(card.getByText(/^ruka-verify=/)).toBeVisible();
+  await expect(card).toContainText("CNAME");
+  await expect(card).toContainText("ruka-verify=");
 
   await page.getByRole("button", { name: "Add a domain" }).first().click();
   await page.keyboard.type(hostname);

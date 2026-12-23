@@ -8,6 +8,7 @@ test("make a QR code, style it, see it saved and download it", async ({ page }) 
   await page.getByRole("button", { name: "Create account" }).click();
   await page.getByLabel("Paste a long link to shorten it").fill("https://example.com/menu");
   await page.getByRole("button", { name: "Shorten" }).click();
+  await expect(page.getByRole("row").filter({ hasText: "example.com/menu" })).toBeVisible();
 
   await page.goto("/qr");
   await expect(page.getByRole("heading", { name: "Make your first QR code" })).toBeVisible();

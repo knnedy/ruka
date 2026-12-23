@@ -11,7 +11,7 @@ test("a new user shortens a link from the empty state and finds it in the list",
   await page.getByLabel("Paste a long link to shorten it").fill("https://www.cafezawadi.co.ke/winter-menu.pdf");
   await page.getByRole("button", { name: "Shorten" }).click();
   await expect(page.getByRole("heading", { name: "Links" })).toBeVisible();
-  await expect(page.getByText("cafezawadi.co.ke/winter-menu.pdf")).toBeVisible();
+  await expect(page.getByRole("row").filter({ hasText: "cafezawadi.co.ke/winter-menu.pdf" })).toBeVisible();
 
   await page.goto("/links?new=1");
   await page.getByLabel("Where should it go?").fill("javascript:alert(1)");
@@ -34,7 +34,7 @@ test("the New link dialog creates a link with options, and edits it", async ({ p
   await page.goto("/links?new=1");
   await page.getByLabel("Where should it go?").fill("https://eventbrite.com/e/winter-rooftop");
   await page.getByLabel("Short link").fill(slug);
-  await expect(page.getByText(`is free. Once it’s yours`)).toBeVisible();
+  await expect(page.getByText("Available. Once it’s yours")).toBeVisible();
   await page.getByRole("button", { name: "None" }).click();
   await page.getByLabel("Tags, separated by commas").fill("events, nye");
   await page.getByRole("switch", { name: "Custom social preview" }).click();
@@ -65,7 +65,7 @@ test("Link details shows a visit, filters by source and pauses the link", async 
   await page.getByRole("button", { name: "Create account" }).click();
   await page.getByLabel("Paste a long link to shorten it").fill("https://example.com/details");
   await page.getByRole("button", { name: "Shorten" }).click();
-  await page.getByText("example.com/details").first().click();
+  await page.getByRole("row").filter({ hasText: "example.com/details" }).getByRole("link").first().click();
   await expect(page).toHaveURL(/\/links\/[0-9a-f-]{36}$/);
   await expect(page.getByText("0 clicks in the last 30 days")).toBeVisible();
 

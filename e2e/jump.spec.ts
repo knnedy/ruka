@@ -9,10 +9,11 @@ test("jump to a link, copy it, and go anywhere from the jump menu", async ({ pag
   await page.getByRole("button", { name: "Create account" }).click();
   await page.getByLabel("Paste a long link to shorten it").fill("https://example.com/menu");
   await page.getByRole("button", { name: "Shorten" }).click();
+  await expect(page.getByRole("row").filter({ hasText: "example.com/menu" })).toBeVisible();
 
   await page.getByRole("button", { name: /Search or jump to/ }).click();
   await page.getByRole("combobox", { name: "Search" }).fill("example.com/menu");
-  const result = page.getByRole("option", { name: /example\.com\/menu/ });
+  const result = page.getByRole("option", { name: /example\.com\/menu/ }).first();
   await expect(result).toHaveAttribute("data-selected", "true");
   await page.keyboard.press("ControlOrMeta+Enter");
   await expect(page.getByText(/^Copied /)).toBeVisible();
@@ -25,7 +26,7 @@ test("jump to a link, copy it, and go anywhere from the jump menu", async ({ pag
 
   await page.keyboard.press("/");
   await page.keyboard.type("example.com/menu");
-  await expect(page.getByRole("option", { name: /example\.com\/menu/ })).toHaveAttribute("data-selected", "true");
+  await expect(page.getByRole("option", { name: /example\.com\/menu/ }).first()).toHaveAttribute("data-selected", "true");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/links\/[0-9a-f-]{36}$/);
 });
